@@ -29,6 +29,7 @@ var attack_type = 0 #0 = slash
 var direction = 0 #0 = side 1 = up 2 = down
 var hit_this_swing = [] #bodies already damaged by the current swing
 var swing_time = -1.0 #seconds since the current swing started, -1 = not swinging
+var cleaving = false #the current swing belongs to a cleave, which draws its own slash
 
 func _ready():
 	#keep the sword in the hand whenever the hero's frame changes
@@ -45,7 +46,7 @@ func _process(delta):
 		velocity.x += 1
 	if Input.is_action_pressed("ui_down"):
 		velocity.y += 1
-	var attacking = Input.is_action_just_pressed("attack")
+	var attacking = Input.is_action_just_pressed("attack") and not $cleave.charging()
 	#the hero keeps facing the way he swings until the swing is over
 	if swing_time < 0 or attacking:
 		face_movement()
@@ -59,7 +60,7 @@ func _process(delta):
 		$no_energy_icon.visible = true
 		Global.no_energy = false
 	else:
-		$no_energy_icon.visible = false
+		$no_energy_icon.visible = $cleave.no_energy_time > 0
 	
 	if (Global.on_powerup and Global.speed > Global.STARTING_SPD and Global.damage > Global.STARTING_DMG):
 		$hero.speed_scale = 3
@@ -81,6 +82,8 @@ func _process(delta):
 	checkDmgPowerup()
 	
 	velocity = velocity.normalized() * Global.speed
+	if $cleave.charging():
+		velocity *= 0.5
 	var running = sprinting(delta)
 	if running:
 		velocity = velocity.limit_length(1) * minf(Global.speed * SPRINT_BOOST, Global.MAX_SPEED)
@@ -99,7 +102,7 @@ func sprinting(delta):
 	if not Input.is_action_pressed("sprint"):
 		exhausted = false
 		return false
-	if exhausted or velocity == Vector2.ZERO:
+	if exhausted or velocity == Vector2.ZERO or $cleave.charging():
 		return false
 	if Global.energy <= 0:
 		exhausted = true
@@ -156,6 +159,7 @@ func attack_animation(type):
 		$slash_sound.play()
 		$swordd/hitbox_timer.start(0)
 		Global.energy -= 5
+		cleaving = false
 		swing_time = 0.0
 		update_swing(0)
 
@@ -188,7 +192,7 @@ func update_swing(delta):
 	var arc_frame = 0
 	while arc_frame < ARC_FRAMES.size() and swing_time >= ARC_FRAMES[arc_frame]:
 		arc_frame += 1
-	$swordd/arc.visible = pose > 0 and arc_frame < ARC_FRAMES.size()
+	$swordd/arc.visible = not cleaving and pose > 0 and arc_frame < ARC_FRAMES.size()
 	if $swordd/arc.visible:
 		$swordd/arc.frame = arc_frame
 		place_arc()
@@ -231,6 +235,22 @@ func place_arc():
 	else:
 		arc.rotation_degrees = 0
 		arc.scale = Vector2(-size.x if $hero.flip_h else size.x, size.y)
+
+#the side the player looks at
+func facing():
+	if direction == 1:
+		return Vector2.UP
+	if direction == 2:
+		return Vector2.DOWN
+	return Vector2.RIGHT if $hero.flip_h else Vector2.LEFT
+
+#swing the sword along with the cleave, without the normal sword hit
+func cleave_pose():
+	$swordd/hitbox_timer.stop()
+	_on_hitbox_timer_timeout() #end the current swing
+	cleaving = true
+	swing_time = SWING_POSES[0] #the cleave has its own wind-up
+	update_swing(0)
 
 func _on_energy_timer_timeout(): #energy regen. Add regen rate(?)
 	Global.energy += 3*Global.rate
