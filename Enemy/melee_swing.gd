@@ -1,3 +1,4 @@
+class_name MeleeSwing
 extends Node
 #A sword attack that can be dodged. Once it starts the enemy stands still and keeps its direction:
 #it raises its sword, which heats up, then strikes. The strike misses if the player left the reach
@@ -9,27 +10,24 @@ signal struck #the sword came down, hit or miss
 const GLOW = Color(2.6, 2.0, 1.2) #brightest right before the strike
 const MAX_ANGLE = 1.05 #radians to either side of the direction, 60 degrees
 
-var windup = 0.6 #seconds to react
-var recover = 0.5 #seconds after the strike, a chance to hit back
+var windup: float = 0.6 #seconds to react
+var recover: float = 0.5 #seconds after the strike, a chance to hit back
 #frames of the attack_ animations
-var windup_frame = 0
-var strike_frame = 1
-var rest_frame = 0 #after the slash
-var windup_art = false #has windup_ animations that show the heat. Without them the whole enemy lights up
-var view = "side"
-var sprite
-var reach #Area2D
-var time = -1.0 #seconds since the attack started, -1 = not attacking
-var aim = Vector2.LEFT
-var rest_position
+var windup_frame: int = 0
+var strike_frame: int = 1
+var rest_frame: int = 0 #after the slash
+var windup_art: bool = false #has windup_ animations that show the heat. Without them the whole enemy lights up
+var view: String = "side"
+var sprite: AnimatedSprite2D
+var reach: Area2D
+var time: float = -1.0 #seconds since the attack started, -1 = not attacking
+var aim: Vector2 = Vector2.LEFT
+var rest_position: Vector2
 
-func busy():
+func busy() -> bool:
 	return time >= 0
 
-func winding_up():
-	return time >= 0 and time < windup
-
-func start(player):
+func start(player: Node2D) -> void:
 	time = 0.0
 	rest_position = sprite.position
 	aim = (player.global_position - reach.global_position).normalized()
@@ -45,25 +43,25 @@ func start(player):
 	else:
 		show_frame("attack_", windup_frame)
 
-func show_frame(kind, frame):
+func show_frame(kind: String, frame: int) -> void:
 	sprite.animation = kind + view
 	sprite.pause()
 	sprite.frame = frame
 
-func stop():
+func stop() -> void:
 	if busy():
 		time = -1.0
 		sprite.position = rest_position
 		sprite.offset.x = 0
 		sprite.self_modulate = Color.WHITE
 
-func _physics_process(delta):
+func _physics_process(delta: float) -> void:
 	if not busy():
 		return
-	var before = time
+	var before: float = time
 	time += delta
 	if time < windup:
-		var done = time / windup
+		var done: float = time / windup
 		sprite.position = rest_position - aim * 5 * done
 		if windup_art:
 			show_frame("windup_", int(done * 4))

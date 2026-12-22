@@ -1,0 +1,341 @@
+extends Node
+#Plays small pieces of the real level and checks the rules. Every method that starts with test_ is run in a
+#fresh level. The README says how to run it
+#Ends with exit code 1 if a check failed
+
+const LEVEL = preload("res://Levels/level.tscn")
+const SOLDIER = preload("res://Enemy/enemy1.tscn")
+const ARCHER = preload("res://Enemy/archer.tscn")
+const MINI_BOSS = preload("res://Enemy/mini_boss.tscn")
+const POWERUP = preload("res://Levels/powerups.tscn")
+const TEST_SAVE = "user://test_highscore.cfg"
+
+var level: Node
+var player: Player
+var spawner: Node
+var current: String
+var checks: int = 0
+var failures: int = 0
+
+func _ready() -> void:
+	AudioServer.set_bus_mute(0, true)
+	Global.save_path = TEST_SAVE #never touch the real high score
+	for method in get_method_list():
+		if method.name.begins_with("test_"):
+			current = method.name
+			start_level()
+			await call(current)
+			await end_level()
+	DirAccess.remove_absolute(TEST_SAVE)
+	print("%d checks, %d failed" % [checks, failures])
+	get_tree().quit(1 if failures > 0 else 0)
+
+func start_level() -> void:
+	Global.reset()
+	Global.high_score = 0
+	level = LEVEL.instantiate()
+	add_child(level)
+	player = level.get_node("ysort/Player")
+	spawner = level.get_node("spawner")
+	for thing in level.get_node("ysort").get_children():
+		if thing is Enemy:
+			thing.free()
+
+func end_level() -> void:
+	for action in ["ui_left", "ui_right", "ui_up", "ui_down", "sprint", "attack", "cleave"]:
+		Input.action_release(action)
+	Engine.time_scale = 1
+	Global.touch_mode = false
+	level.queue_free()
+	await get_tree().process_frame
+
+func check(value: Variant, expected: Variant, what: String) -> void:
+	checks += 1
+	if value != expected:
+		failures += 1
+		printerr("FAILED %s: %s is %s, expected %s" % [current, what, value, expected])
+
+func check_near(value: float, expected: float, margin: float, what: String) -> void:
+	checks += 1
+	if absf(value - expected) > margin:
+		failures += 1
+		printerr("FAILED %s: %s is %s, expected about %s" % [current, what, value, expected])
+
+func add_enemy(scene: PackedScene, offset: Vector2) -> Enemy:
+	var enemy: Enemy = scene.instantiate()
+	enemy.position = player.position + offset
+	level.get_node("ysort").add_child(enemy)
+	return enemy
+
+func frames(count: int) -> void:
+	for i in count:
+		await get_tree().physics_frame
+
+func press(action: String) -> void:
+	await get_tree().process_frame
+	Input.action_press(action)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	Input.action_release(action)
+
+#--- Global ---
+
+func test_stats_stay_in_range() -> void:
+	Global.energy = 150
+	check(Global.energy, 100, "energy")
+	Global.health = -5
+	check(Global.health, 0, "health")
+	Global.speed = 900
+	check(Global.speed, Global.MAX_SPEED, "speed")
+	Global.health = 100
+
+func test_high_score_is_saved() -> void:
+	Global.score = 120
+	check(Global.submit_score(), true, "new high score")
+	check(Global.submit_score(), false, "same score again")
+	Global.high_score = 0
+	Global.load_high_score()
+	check(Global.high_score, 120, "loaded high score")
+
+func test_touch_mode_turns_the_mouse_attack_off() -> void:
+	var click: InputEventMouseButton = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	Global.touch_mode = true
+	check(InputMap.action_has_event("attack", click), false, "mouse attack in touch mode")
+	Global.touch_mode = false
+	check(InputMap.action_has_event("attack", click), true, "mouse attack after touch mode")
+
+func test_hud_shows_the_stats() -> void:
+	Global.score = 45
+	Global.health = 60
+	Global.damage += 20
+	var hud: CanvasLayer = level.get_node("CanvasLayer")
+	check(hud.get_node("score_texture/score").text, ": 45", "score")
+	check(hud.get_node("health_bar").value, 60.0, "health bar")
+	check(hud.get_node("poweruplabel1").text, "DAMAGE UP!", "damage label")
+	check(hud.get_node("poweruplabel2").text, "", "speed label")
+
+#--- Enemies ---
+
+func test_enemies_walk_at_their_speed() -> void:
+	for scene: PackedScene in [SOLDIER, MINI_BOSS]:
+		var enemy: Enemy = add_enemy(scene, Vector2(0, 400)) #nothing in the way
+		await frames(1)
+		var start: Vector2 = enemy.position
+		await frames(60)
+		check_near(start.distance_to(enemy.position), enemy.speed, 2, "distance in one second")
+		enemy.speed *= 2
+		start = enemy.position
+		await frames(60)
+		check_near(start.distance_to(enemy.position), enemy.speed, 3, "distance at double speed")
+		enemy.free()
+
+func test_soldier_dies_and_gives_points() -> void:
+	var soldier: Enemy = add_enemy(SOLDIER, Vector2(-300, 100))
+	soldier.health = 35
+	soldier.take_damage(20)
+	check(soldier.dead, false, "dead after the first hit")
+	Global.energy = 50
+	soldier.take_damage(20)
+	soldier.take_damage(20) #a dead enemy can't die again
+	check(soldier.dead, true, "dead after the second hit")
+	await frames(60)
+	check(is_instance_valid(soldier), false, "still there")
+	check(Global.score, 10, "score")
+
+func test_archer_dies_in_one_hit() -> void:
+	var archer: Enemy = add_enemy(ARCHER, Vector2(-300, 100))
+	archer.take_damage(1)
+	check(archer.dead, true, "dead")
+	await frames(60)
+	check(Global.score, 15, "score")
+
+func test_boss_shows_his_health() -> void:
+	var boss: Enemy = add_enemy(MINI_BOSS, Vector2(-300, 100))
+	boss.take_damage(60)
+	check(boss.health, 90, "health")
+	check(boss.get_node("health_bar").value, 90.0, "health bar")
+	boss.take_damage(90)
+	await frames(120)
+	check(Global.score, 50, "score")
+
+func test_soldier_hurts_the_player() -> void:
+	add_enemy(SOLDIER, Vector2(-30, 10))
+	await frames(80)
+	check(Global.health, 96, "health after one hit")
+
+func test_archer_shoots() -> void:
+	add_enemy(ARCHER, Vector2(-150, 60))
+	await frames(170)
+	check(Global.health, 95, "health after one arrow")
+
+#--- Player ---
+
+func test_attack_costs_energy_and_hits_once() -> void:
+	player.hero.face(Vector2.LEFT)
+	var boss: Enemy = add_enemy(MINI_BOSS, Vector2(-45, 10))
+	await frames(3)
+	await press("attack")
+	await frames(15)
+	check(Global.energy, 95, "energy")
+	check(boss.health, 135, "boss health")
+	await frames(10)
+	await press("attack")
+	await frames(15)
+	check(boss.health, 120, "boss health after a second hit in the same place")
+
+func test_no_attack_without_energy() -> void:
+	Global.energy = 4
+	await press("attack")
+	check(player.hero.swinging(), false, "swinging")
+	check(Global.energy, 4, "energy")
+	check(player.get_node("no_energy_icon").visible, true, "no energy icon")
+
+func test_every_direction_uses_its_hitbox() -> void:
+	var expected: Dictionary = {Vector2.LEFT: "sword_hitbox_side_left", Vector2.RIGHT: "sword_hitbox_side_right",
+		Vector2.UP: "sword_hitbox_up", Vector2.DOWN: "sword_hitbox_down"}
+	for side: Vector2 in expected:
+		player.hero.face(side)
+		check(player.hero.facing(), side, "facing")
+		check(String(player.active_hitbox().name), expected[side], "hitbox")
+
+func test_sprint_is_faster_and_uses_energy() -> void:
+	Input.action_press("ui_down")
+	Input.action_press("sprint")
+	await frames(60)
+	check_near(player.velocity.length(), 240, 1, "speed")
+	check_near(Global.energy, 92, 3, "energy")
+
+func test_player_dies_once() -> void:
+	Global.score = 80
+	player.take_damage(200)
+	await frames(3)
+	check(level.dying, true, "dying")
+	check(player.dead, true, "dead")
+	check(spawner.get_node("enemy_spawn_1").is_stopped(), true, "spawning stopped")
+
+#--- Powerups ---
+
+func pick_up(kind: int) -> Node2D:
+	var powerup: Node2D = POWERUP.instantiate()
+	level.get_node("ysort").add_child(powerup)
+	powerup.id = kind
+	powerup._on_area_entered(null)
+	return powerup
+
+func test_powerups() -> void:
+	Global.health = 50
+	pick_up(2)
+	check(Global.health, 65, "health")
+	Global.energy = 50
+	pick_up(1)
+	check(Global.rate, 3, "energy rate")
+	var damage: Node2D = pick_up(0)
+	pick_up(3)
+	check(Global.damage, 35, "damage")
+	check(Global.speed, 250, "speed")
+	await frames(2)
+	check(player.get_node("powerup_icon/both").visible, true, "double icon")
+	damage._on_buff_timer_timeout()
+	await frames(2)
+	check(Global.damage, 15, "damage afterwards")
+	check(player.get_node("powerup_icon/both").visible, false, "double icon with one powerup left")
+
+#--- Difficulty ---
+
+func test_difficulty_follows_the_score() -> void:
+	await frames(2)
+	check(spawner.tier_index, 0, "tier at the start")
+	Global.score = 260
+	await frames(2)
+	check(spawner.tier_index, 2, "tier at 260")
+	check(Global.damage, 20, "damage at 260")
+	check(spawner.get_node("enemy_spawn_5").is_stopped(), false, "fifth spawn point used")
+	Global.score = 1300
+	await frames(2)
+	check(spawner.endless_level, 2, "endless level at 1300")
+	check(spawner.boss_health, 390, "boss health at 1300")
+
+func test_new_tier_keeps_damage_up() -> void:
+	await frames(2)
+	pick_up(0)
+	Global.score = 260
+	await frames(2)
+	check(Global.damage, 40, "damage")
+
+func test_enemy_limits() -> void:
+	for i in 60:
+		spawner.spawn_soldier("Marker2D")
+		spawner.spawn_boss("Marker2D2")
+		spawner.spawn_archer()
+	check(get_tree().get_nodes_in_group("soldiers").size(), spawner.MAX_SOLDIERS, "soldiers")
+	check(get_tree().get_nodes_in_group("bosses").size(), spawner.MAX_BOSSES, "bosses")
+	check(get_tree().get_nodes_in_group("archers").size(), spawner.MAX_ARCHERS, "archers")
+
+#--- Cleave ---
+
+func test_cleave_hits_everything_in_front() -> void:
+	player.hero.face(Vector2.LEFT)
+	player.cleave.uses_mouse = false
+	var boss: Enemy = add_enemy(MINI_BOSS, Vector2(-130, 0))
+	var behind: Enemy = add_enemy(MINI_BOSS, Vector2(200, 0))
+	await press("cleave")
+	check(player.cleave.aiming, true, "aiming")
+	check(Global.energy, 100, "energy while aiming")
+	await press("attack")
+	check(player.cleave.charging(), true, "charging")
+	check(Global.energy, 70, "energy")
+	await frames(60)
+	check(boss.health, 105, "health in front")
+	check(behind.health, 150, "health behind")
+	check(player.cleave.cooldown > 25, true, "cooling down")
+
+func test_cleave_needs_energy() -> void:
+	Global.energy = 20
+	await press("cleave")
+	check(player.cleave.busy(), false, "aiming")
+	check(player.get_node("cleave_note").text, "NEEDS 30 ENERGY", "note")
+
+func test_cleave_with_the_touch_pad() -> void:
+	level.get_node("CanvasLayer/pause_menu/enable_touch/Touch").button_pressed = true
+	check(level.touch_controls.size(), 2, "touch controls")
+	var pad: Control = level.touch_controls[1].get_node("Base/Cleave")
+	await get_tree().process_frame
+	var touch: InputEventScreenTouch = InputEventScreenTouch.new()
+	touch.position = pad.center()
+	touch.pressed = true
+	pad._input(touch)
+	var drag: InputEventScreenDrag = InputEventScreenDrag.new()
+	drag.position = pad.center() + Vector2(0, 40)
+	pad._input(drag)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(player.cleave.aiming, true, "aiming")
+	check(player.hero.view, "front", "view")
+	touch.pressed = false
+	pad._input(touch)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(player.cleave.charging(), true, "charging")
+	level.get_node("CanvasLayer/pause_menu/enable_touch/Touch").button_pressed = false
+	check(level.touch_controls.size(), 0, "touch controls afterwards")
+
+#--- Touch ---
+
+func tap(button: TouchScreenButton, pressed: bool) -> void:
+	var touch: InputEventScreenTouch = InputEventScreenTouch.new()
+	touch.position = button.get_global_transform_with_canvas() * (button.texture_normal.get_size() / 2)
+	touch.pressed = pressed
+	get_viewport().push_input(touch, true) #true: the position is already in the game's 1280x720
+
+func test_every_tap_on_the_touch_button_attacks() -> void:
+	level.get_node("CanvasLayer/pause_menu/enable_touch/Touch").button_pressed = true
+	await frames(2)
+	var button: TouchScreenButton = level.touch_controls[1].get_node("Base/Tip")
+	for energy_left: int in [95, 90]:
+		tap(button, true)
+		await frames(3)
+		check(Global.energy, energy_left, "energy")
+		tap(button, false)
+		await frames(20)
+	check(Global.energy, 90, "energy when nothing is pressed")

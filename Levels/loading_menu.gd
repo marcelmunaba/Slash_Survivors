@@ -1,5 +1,5 @@
 extends Control
-var tips = ["Tip : It costs 5 energy to attack. Use and time your attacks wisely!", 
+const TIPS = ["Tip : It costs 5 energy to attack. Use and time your attacks wisely!", 
 			"Tip : Killing an enemy grants you a small amount of energy.",
 			"Tip : It may be wise to stack powerups at the right time.",
 			"Tip : You can attack while moving by using mouse left click.",
@@ -13,40 +13,37 @@ const LEVEL = "res://Levels/level.tscn"
 const PRELOADED = ["res://Enemy/enemy1.tscn", "res://Enemy/mini_boss.tscn", "res://Enemy/archer.tscn", "res://Enemy/arrow.tscn",
 			"res://Levels/powerups.tscn", "res://Levels/game_over.tscn", "res://joystick/virtual_joystick.tscn", "res://joystick/attack_joystick.tscn"]
 const FRAME_BUDGET = 10 #ms of loading per frame, so that the background keeps moving
-var files = [] #everything the level needs, the level itself last
-var loaded = [] #keeps the files in memory until the level starts
-var done = false
-var index
+var files: Array[String] = [] #everything the level needs, the level itself last
+var loaded: Array[Resource] = [] #keeps the files in memory until the level starts
+var done: bool = false
 
-func _ready():
-	randomize()
-	index = randi_range(0,tips.size()-1)
+func _ready() -> void:
 	$bg.play("default")
-	$tip.text = tips[index]
+	$tip.text = TIPS.pick_random()
 	for path in PRELOADED:
 		add_file(path)
 	add_file(LEVEL)
 
 #lists a file after the files it depends on
-func add_file(path):
+func add_file(path: String) -> void:
 	if path in files:
 		return
 	for dependency in ResourceLoader.get_dependencies(path):
 		#"uid::type::path" or only the path
-		var parts = dependency.split("::")
-		var file = parts[parts.size() - 1]
+		var parts: PackedStringArray = dependency.split("::")
+		var file: String = parts[parts.size() - 1]
 		if file != path and ResourceLoader.exists(file):
 			add_file(file)
 	files.append(path)
 
 #The web build has no threads, so the level is loaded in small steps here. The bar shows how many files are done
-func load_files():
-	var start = Time.get_ticks_msec()
+func load_files() -> void:
+	var start: int = Time.get_ticks_msec()
 	while loaded.size() < files.size() and Time.get_ticks_msec() - start < FRAME_BUDGET:
 		loaded.append(load(files[loaded.size()]))
 	$ProgressBar.value = 100.0 * loaded.size() / files.size()
 
-func _process(_delta):
+func _process(_delta: float) -> void:
 	if loaded.size() < files.size():
 		load_files()
 		return
@@ -60,9 +57,5 @@ func _process(_delta):
 	if Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("mouse left click"):
 		get_tree().change_scene_to_packed(loaded[-1])
 
-
-func _on_flashing_timer_timeout():
-	if $loading.visible:
-		$loading.visible = false
-	else:
-		$loading.visible = true
+func _on_flashing_timer_timeout() -> void:
+	$loading.visible = not $loading.visible

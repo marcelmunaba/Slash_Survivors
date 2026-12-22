@@ -19,10 +19,6 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_yw6ph")
 
-[node name="Timer" type="Timer" parent="."]
-wait_time = 0.15
-one_shot = true
-
 [node name="Base" type="Control" parent="."]
 modulate = Color(1, 1, 1, 0.784314)
 layout_mode = 1
@@ -105,5 +101,4 @@ offset_right = 100.0
 offset_bottom = 100.0
 framed = false
 
-[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
 [connection signal="pressed" from="Base/Tip" to="." method="_on_tip_pressed"]

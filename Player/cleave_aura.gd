@@ -4,16 +4,16 @@ extends Node2D
 
 const PIXEL = 4.0
 const GOLD = Color(1, 0.78, 0.3)
-var charge = -1.0 #0 to 1, -1 = off
-var wave = 1.0 #0 to 1, 1 = over
-var steps = 0
-var was_busy = false
-@onready var cleave = $"../../cleave"
+var charge: float = -1.0 #0 to 1, -1 = off
+var wave: float = 1.0 #0 to 1, 1 = over
+var steps: int = 0
+var was_busy: bool = false
+@onready var cleave: Cleave = $"../../cleave"
 
-func _ready():
+func _ready() -> void:
 	global_scale = Vector2.ONE
 
-func show_charge(amount):
+func show_charge(amount: float) -> void:
 	if amount < charge or charge < 0:
 		steps = 0
 	charge = amount
@@ -21,31 +21,31 @@ func show_charge(amount):
 		steps = int(charge * 3)
 		wave = 0.0
 
-func release():
+func release() -> void:
 	charge = -1.0
 	wave = 0.0
 
-func _process(delta):
+func _process(delta: float) -> void:
 	if charge >= 0 or wave < 1 or cleave.visible or was_busy:
 		was_busy = cleave.visible
 		wave = minf(wave + delta * 4, 1)
 		queue_redraw()
 
-func dot(point, color, pixels = 1):
-	draw_rect(Rect2((point / PIXEL).floor() * PIXEL, Vector2.ONE * PIXEL * pixels), color)
+func dot(point: Vector2, color: Color) -> void:
+	draw_rect(Rect2((point / PIXEL).floor() * PIXEL, Vector2.ONE * PIXEL), color)
 
-func ring(radius, count, turn, color):
+func ring(radius: float, count: int, turn: float, color: Color) -> void:
 	for i in count:
-		var angle = turn + i * TAU / count
+		var angle: float = turn + i * TAU / count
 		dot(Vector2(cos(angle), sin(angle) * 0.45) * radius, color)
 
 #the area that will be hit, filling up while charging
-func draw_area():
-	var done = maxf(charge, 0)
-	var area = cleave.query.shape.points
+func draw_area() -> void:
+	var done: float = maxf(charge, 0)
+	var area: PackedVector2Array = cleave.cone.duplicate()
 	draw_set_transform(cleave.global_position - global_position, cleave.rotation)
 	draw_colored_polygon(area, Color(1, 1, 1, 0.15))
-	var filled = PackedVector2Array()
+	var filled: PackedVector2Array = PackedVector2Array()
 	for point in area:
 		filled.append(point * Vector2(done, 1) if point.x == 0 else point * done)
 	if done > 0.05:
@@ -54,11 +54,11 @@ func draw_area():
 	draw_polyline(area, Color(1, 0.8, 0.3) if charge >= 0 else Color(1, 1, 1, 0.6), 3)
 	draw_set_transform(Vector2.ZERO)
 
-func _draw():
+func _draw() -> void:
 	if cleave.busy():
 		draw_area()
 	draw_set_transform(cleave.global_position - global_position)
-	cleave.draw_sweep(self, false)
+	cleave.get_node("effect").draw_sweep(self, false)
 	draw_set_transform(Vector2.ZERO)
 	if wave < 1:
 		ring(20 + 75 * wave, 48, 0, Color(1, 0.95, 0.7, 1 - wave))
