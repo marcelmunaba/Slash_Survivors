@@ -1,14 +1,28 @@
 extends Control
 
+const SWORD = Vector2(-72, 33) #where the sword stands, in background pixels from the middle
+const INTRO_ZOOM = 5.0 #times the normal size
+const INTRO_HOLD = 0.7 #seconds that only the sword is shown
+const INTRO_TIME = 2.6 #seconds to zoom out
+
 var next_scene: String = ""
+var intro: Tween
+@onready var bg_place: Vector2 = $bg.position
+@onready var bg_scale: Vector2 = $bg.scale
+@onready var menu: Array[CanvasItem] = [$TextureRect, $Button, $Button2, $Button3, $settings]
 
 func _ready() -> void:
 	$bg.play("default")
 	if Global.mobile:
 		$start_screen/Label.text = "Tap to start"
 	$start_screen.visible = OS.has_feature("web") and not JavaScriptBridge.eval("!!(navigator.userActivation && navigator.userActivation.hasBeenActive)", true)
+	if not Global.intro_played: #already in place behind the start screen
+		zoom_to_sword(INTRO_ZOOM)
+		fade_menu(0)
 	if $start_screen.visible:
 		check_sound()
+	else:
+		start_menu()
 
 #browsers can mute a page until the first click or key press. If so, ask for
 #one before showing the menu, so that the menu has music
@@ -18,14 +32,49 @@ func check_sound() -> void:
 	var allowed: bool = JavaScriptBridge.eval("soundTest.state === 'running'", true)
 	JavaScriptBridge.eval("soundTest.close()", true)
 	if allowed:
-		$start_screen.hide()
+		start_menu()
 	else:
 		$start_screen/Label.show()
+
+#when the game starts: from the sword in the hill out to the whole background, then the menu appears
+func start_menu() -> void:
+	$start_screen.hide()
+	if Global.intro_played:
+		return
+	Global.intro_played = true
+	intro = create_tween()
+	$bg.modulate = Color.BLACK
+	intro.tween_property($bg, "modulate", Color.WHITE, 0.4)
+	intro.tween_interval(INTRO_HOLD)
+	#the zoom shrinks by the same factor every moment, or the end would look slower than the start
+	intro.tween_method(func(done: float) -> void: zoom_to_sword(pow(INTRO_ZOOM, 1 - done)), 0.0, 1.0, INTRO_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	intro.tween_method(fade_menu, 0.0, 1.0, 0.5)
+
+#at INTRO_ZOOM the sword is in the middle of the screen, at 1 the background is in its normal place
+func zoom_to_sword(zoom: float) -> void:
+	var focus: Vector2 = SWORD * (1 - 1 / zoom) / (1 - 1 / INTRO_ZOOM)
+	$bg.scale = bg_scale * zoom
+	$bg.position = bg_place - focus * $bg.scale
+
+func fade_menu(amount: float) -> void:
+	for item in menu:
+		item.modulate.a = amount
+
+func skip_intro() -> void:
+	intro.kill()
+	$bg.modulate = Color.WHITE
+	zoom_to_sword(1)
+	fade_menu(1)
 
 #wait for the release, so that the click doesn't also press a button behind the screen
 func _input(event: InputEvent) -> void:
 	if $start_screen.visible and event.is_released() and (event is InputEventMouseButton or event is InputEventKey or event is InputEventScreenTouch or event is InputEventJoypadButton):
-		$start_screen.hide()
+		start_menu()
+		get_viewport().set_input_as_handled()
+	#the buttons can't be seen yet, so a click or key only skips the intro
+	elif intro and intro.is_running() and not event is InputEventMouseMotion:
+		if event.is_pressed():
+			skip_intro()
 		get_viewport().set_input_as_handled()
 
 func _on_button_pressed() -> void:

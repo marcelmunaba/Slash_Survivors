@@ -35,6 +35,7 @@ var base_speed: int = START_SPEED
 var rate: int = 1 #energy rate
 var high_score: int = 0
 var save_path: String = "user://highscore.cfg"
+var intro_played: bool = false #the menu zooms out from the sword only when the game starts
 var mobile: bool = false #on a phone or tablet, as an app or in the browser
 #In touch mode a tap anywhere would also count as a mouse click, so only the touch button attacks
 var touch_mode: bool = false:
