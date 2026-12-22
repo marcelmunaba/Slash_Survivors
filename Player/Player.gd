@@ -61,7 +61,7 @@ func _process(delta):
 		velocity.y += 1
 		direction = 2
 		$"swordd/sword".position = Vector2(-29, 37)
-	if Input.is_action_just_pressed("attack"):
+	if Input.is_action_just_pressed("attack") and not $cleave.charging():
 		if $swordd/hitbox_timer.time_left > 0:
 			$swordd/hitbox_timer.stop()
 			_on_hitbox_timer_timeout() #end the current swing cleanly before starting a new one
@@ -95,6 +95,8 @@ func _process(delta):
 	checkDmgPowerup()
 	
 	velocity = velocity.normalized() * Global.speed
+	if $cleave.charging():
+		velocity *= 0.5
 	if sprinting(delta):
 		velocity = velocity.limit_length(1) * minf(Global.speed * SPRINT_BOOST, Global.MAX_SPEED)
 		if $swordd/hitbox_timer.is_stopped():
@@ -109,7 +111,7 @@ func sprinting(delta):
 	if not Input.is_action_pressed("sprint"):
 		exhausted = false
 		return false
-	if exhausted or velocity == Vector2.ZERO:
+	if exhausted or velocity == Vector2.ZERO or $cleave.charging():
 		return false
 	if Global.energy <= 0:
 		exhausted = true
