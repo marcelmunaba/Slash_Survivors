@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://bxvsjpyahyjah"]
+[gd_scene load_steps=11 format=3 uid="uid://bxvsjpyahyjah"]
 
 [ext_resource type="Script" path="res://Levels/loading_menu.gd" id="1_v6twl"]
 [ext_resource type="PackedScene" uid="uid://u0bkmsttce0b" path="res://Levels/bg.tscn" id="2_4n7kb"]
@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://dw4egytktc2ex" path="res://assets/GUI/move_keys.png" id="5_hqsvo"]
 [ext_resource type="Texture2D" uid="uid://bnbrjmo3y854i" path="res://assets/GUI/attack_keys.png" id="6_jrywu"]
 [ext_resource type="Texture2D" uid="uid://b7wxgduu8up3k" path="res://assets/GUI/Keyboard & Mouse/Light/Esc_Key_Light.png" id="7_url8s"]
+[ext_resource type="Texture2D" uid="uid://djnrjougthvef" path="res://assets/GUI/Keyboard & Mouse/Light/Shift_Key_Light.png" id="sprint_key"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lafiw"]
 bg_color = Color(0.447059, 0.447059, 0.447059, 0.447059)
@@ -94,9 +95,9 @@ bus = &"Sfx"
 [node name="Control" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 0
-offset_left = 43.0
+offset_left = 3.0
 offset_top = 285.0
-offset_right = 83.0
+offset_right = 43.0
 offset_bottom = 325.0
 scale = Vector2(0.717183, 0.717183)
 
@@ -126,9 +127,9 @@ text = "move"
 [node name="Control2" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 0
-offset_left = 480.0
+offset_left = 365.0
 offset_top = 257.0
-offset_right = 520.0
+offset_right = 405.0
 offset_bottom = 297.0
 scale = Vector2(0.707072, 0.707072)
 
@@ -186,6 +187,29 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = ExtResource("2_oo8a0")
 text = "pause / unpause"
+
+[node name="sprint_key" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 655
+offset_top = 500
+offset_right = 785
+offset_bottom = 630
+texture = ExtResource("sprint_key")
+expand_mode = 1
+
+[node name="sprint" type="Label" parent="."]
+layout_mode = 0
+offset_left = 590
+offset_top = 617
+offset_right = 850
+offset_bottom = 667
+theme_override_colors/font_color = Color(0.913725, 0.913725, 0.913725, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_outline_size = 3
+theme_override_fonts/font = ExtResource("2_oo8a0")
+theme_override_font_sizes/font_size = 38
+text = "sprint"
+horizontal_alignment = 1
 
 [node name="flashing_timer" type="Timer" parent="."]
 wait_time = 0.4

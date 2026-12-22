@@ -1,5 +1,8 @@
 extends CharacterBody2D
 
+const SPRINT_BOOST = 1.6 #times the normal speed
+const SPRINT_COST = 10.0 #energy per second
+
 #Where the hero's sword hand is in each frame of the sprite sheets: x and y in sprite pixels
 #(a frame is 36x36), then the sword's rotation in degrees. Measured with the sword arm on the
 #left; the view from behind is mirrored
@@ -20,6 +23,8 @@ const SWING_POSES = [0.04, 0.11, 0.22]
 const ARC_FRAMES = [0.07, 0.14, 0.19]
 
 var speed = Global.speed
+var sprint_used = 0.0 #energy used by sprinting that is not yet taken from the bar
+var exhausted = false #ran out of energy while sprinting: let go of sprint to use it again
 var attack_type = 0 #0 = slash
 var direction = 0 #0 = side 1 = up 2 = down
 var hit_this_swing = [] #bodies already damaged by the current swing
@@ -75,7 +80,11 @@ func _process(delta):
 
 	checkDmgPowerup()
 	
-	velocity = velocity.normalized() * Global.speed			
+	velocity = velocity.normalized() * Global.speed
+	if sprinting(delta):
+		velocity = velocity.limit_length(1) * minf(Global.speed * SPRINT_BOOST, Global.MAX_SPEED)
+		if $swordd/hitbox_timer.is_stopped():
+			$hero.speed_scale = maxf($hero.speed_scale, 2)
 	move_and_slide() #in godot 4 does not have arguments!
 	if swing_time >= 0:
 		update_swing(delta)
@@ -83,6 +92,23 @@ func _process(delta):
 		move_animation()
 	if Global.energy > 100: #avoid energy overload
 		Global.energy = 100
+
+#uses energy and returns true while the player is sprinting
+func sprinting(delta):
+	if not Input.is_action_pressed("sprint"):
+		exhausted = false
+		return false
+	if exhausted or velocity == Vector2.ZERO:
+		return false
+	if Global.energy <= 0:
+		exhausted = true
+		$AudioStreamPlayer.play() #no energy sound
+		return false
+	if get_real_velocity().length() > 10: #free while stuck behind something
+		sprint_used += SPRINT_COST * delta
+	Global.energy = maxi(Global.energy - int(sprint_used), 0)
+	sprint_used -= int(sprint_used)
+	return true
 
 func face_movement():
 	if Input.is_action_pressed("ui_left"):
