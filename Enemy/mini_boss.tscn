@@ -585,6 +585,8 @@ radius = 161.154
 scale = Vector2(0.379332, 0.379332)
 collision_layer = 64
 collision_mask = 39
+motion_mode = 1
+wall_min_slide_angle = 0.0
 script = ExtResource("1_15nvh")
 
 [node name="health_bar" type="TextureProgressBar" parent="."]

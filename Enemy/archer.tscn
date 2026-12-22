@@ -316,6 +316,8 @@ radius = 294.491
 scale = Vector2(0.733903, 0.733903)
 collision_layer = 128
 collision_mask = 231
+motion_mode = 1
+wall_min_slide_angle = 0.0
 script = ExtResource("1_oqm0y")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
