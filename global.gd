@@ -1,95 +1,101 @@
 extends Node
+#The state of the current run, the high score and the music. Kept while the scenes change
 
-var health = 100
+signal stats_changed #health, energy, score, damage or speed
+
 const MAX_HEALTH = 100
-var energy = 100
 const MAX_ENERGY = 100
-var rate = 1 #energy rate
-var damage = 15
-var STARTING_DMG = 15
-var speed = 150
-var STARTING_SPD = 150
-var MAX_SPEED = 500
-var no_energy = false
-var on_powerup = false
-var score = 0
-var touch_mode = false
-var cleave_cooldown = 0.0 #seconds until the cleave can be used again
-var cleave_cost = 30 #set by Player/cleave.gd
-var cleave_denied = 0.0 #seconds left to show that the cleave could not be used
-var cleave_aim = Vector2.ZERO #direction from the touch pad, zero when it isn't used
-var cleave_held = false #a finger is on the touch pad
-var high_score = 0
-const SAVE_PATH = "user://highscore.cfg"
+const MAX_SPEED = 500
+const START_DAMAGE = 15
+const START_SPEED = 150
 
-func _ready():
+var health: int = MAX_HEALTH:
+	set(value):
+		health = clampi(value, 0, MAX_HEALTH)
+		stats_changed.emit()
+var energy: int = MAX_ENERGY:
+	set(value):
+		energy = clampi(value, 0, MAX_ENERGY)
+		stats_changed.emit()
+var score: int = 0:
+	set(value):
+		score = value
+		stats_changed.emit()
+#damage and speed are higher than their base while a powerup is active
+var damage: int = START_DAMAGE:
+	set(value):
+		damage = value
+		stats_changed.emit()
+var speed: int = START_SPEED:
+	set(value):
+		speed = mini(value, MAX_SPEED)
+		stats_changed.emit()
+var base_damage: int = START_DAMAGE #goes up with the difficulty
+var base_speed: int = START_SPEED
+var rate: int = 1 #energy rate
+var high_score: int = 0
+var save_path: String = "user://highscore.cfg"
+#In touch mode a tap anywhere would also count as a mouse click, so only the touch button attacks
+var touch_mode: bool = false:
+	set(value):
+		touch_mode = value
+		set_mouse_attack(not value)
+
+func _ready() -> void:
 	load_high_score()
-	if OS.has_feature("web_ios") or OS.has_feature("web_android") or OS.has_feature("android") or OS.has_feature("ios"):
-		touch_mode = true
-		for x in InputMap.action_get_events("attack"):
-			if x is InputEventMouseButton: 
-				InputMap.action_erase_event("attack", x)
-		
-func load_high_score():
-	var save = ConfigFile.new()
-	if save.load(SAVE_PATH) == OK:
+	for platform in ["web_ios", "web_android", "android", "ios"]:
+		if OS.has_feature(platform):
+			touch_mode = true
+
+func damage_boosted() -> bool:
+	return damage > base_damage
+
+func speed_boosted() -> bool:
+	return speed > base_speed
+
+func reset() -> void:
+	base_speed = START_SPEED
+	base_damage = START_DAMAGE
+	health = MAX_HEALTH
+	energy = MAX_ENERGY
+	damage = base_damage
+	speed = base_speed
+	score = 0
+	rate = 1
+
+func set_mouse_attack(enabled: bool) -> void:
+	for event in InputMap.action_get_events("attack"):
+		if event is InputEventMouseButton:
+			InputMap.action_erase_event("attack", event)
+	if enabled:
+		var click: InputEventMouseButton = InputEventMouseButton.new()
+		click.device = -1 #any mouse
+		click.button_index = MOUSE_BUTTON_LEFT
+		InputMap.action_add_event("attack", click)
+
+func load_high_score() -> void:
+	var save: ConfigFile = ConfigFile.new()
+	if save.load(save_path) == OK:
 		high_score = int(save.get_value("endless", "high_score", 0))
 
 #call when a run ends. Returns true if the run set a new high score
-func submit_score():
+func submit_score() -> bool:
 	if score <= high_score:
 		return false
 	high_score = score
-	var save = ConfigFile.new()
+	var save: ConfigFile = ConfigFile.new()
 	save.set_value("endless", "high_score", high_score)
-	var err = save.save(SAVE_PATH)
+	var err: Error = save.save(save_path)
 	if err != OK:
 		push_warning("Could not save the high score: " + error_string(err))
 	return true
 
-func getAudio():
+func music() -> AudioStreamPlayer:
 	return $AudioStreamPlayer
-	
-func reset():
-	STARTING_SPD = 150
-	STARTING_DMG = 15
-	health = MAX_HEALTH
-	energy = MAX_ENERGY
-	damage = STARTING_DMG
-	speed = STARTING_SPD
-	score = 0
-	no_energy = false
-	on_powerup = false
-	rate = 1
-	
-func _process(_delta):
-	energy_check()
-	if damage > STARTING_DMG or speed > STARTING_SPD:
-		Global.on_powerup = true
-	else:
-		Global.on_powerup = false
 
-func energy_check():
-	if energy < 5:
-		no_energy = true
-	else:
-		no_energy = false
-		
-func energy_suff():
-	return energy >= 5
+func restart_music() -> void:
+	music().pitch_scale = 1
+	music().play()
 
-func powerupid():
-	if damage > STARTING_DMG and speed > STARTING_SPD:
-		return 99
-	elif damage > STARTING_DMG:
-		return 0
-	elif speed > STARTING_SPD:
-		return 3
-	
-func restartMusic():
-	$AudioStreamPlayer.pitch_scale = 1
-	$AudioStreamPlayer.play(0)
-
-func _on_audio_stream_player_finished():
-	$AudioStreamPlayer.play(0) # Replace with function body.
-
+func _on_audio_stream_player_finished() -> void:
+	music().play()

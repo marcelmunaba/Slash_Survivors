@@ -1,6 +1,7 @@
-[gd_scene load_steps=107 format=3 uid="uid://dyys81ow8472u"]
+[gd_scene load_steps=108 format=3 uid="uid://dyys81ow8472u"]
 
 [ext_resource type="Script" path="res://Player/Player.gd" id="1_3moqp"]
+[ext_resource type="Script" path="res://Player/hero.gd" id="hero"]
 [ext_resource type="AudioStream" uid="uid://qm41cb702rdl" path="res://assets/Audio/sword_hit_air.mp3" id="7_aip4e"]
 [ext_resource type="Texture2D" uid="uid://b8tjakcdgutdf" path="res://assets/Player/sword_side.PNG" id="10_aa2ka"]
 [ext_resource type="Texture2D" uid="uid://cxcjcbanw0j3u" path="res://assets/icons/attack_up.PNG" id="16_fk1ff"]
@@ -778,6 +779,7 @@ scale = Vector2(0.301274, 0.31889)
 sprite_frames = SubResource("SpriteFrames_f0hsn")
 animation = &"idle_side"
 speed_scale = 1.5
+script = ExtResource("hero")
 
 [node name="energy_timer" type="Timer" parent="hero"]
 wait_time = 1.5
@@ -868,4 +870,3 @@ vertical_alignment = 1
 [connection signal="timeout" from="hero/energy_timer" to="." method="_on_energy_timer_timeout"]
 [connection signal="body_entered" from="swordd" to="." method="_on_swordd_body_entered"]
 [connection signal="timeout" from="swordd/hitbox_timer" to="." method="_on_hitbox_timer_timeout"]
-[connection signal="area_entered" from="hitbox" to="." method="_on_hitbox_area_entered"]

@@ -1,8 +1,10 @@
-[gd_scene load_steps=71 format=3 uid="uid://dhsfldurgleep"]
+[gd_scene load_steps=73 format=3 uid="uid://dhsfldurgleep"]
 
 [ext_resource type="PackedScene" uid="uid://dyys81ow8472u" path="res://Player/Player.tscn" id="1_elvri"]
 [ext_resource type="Script" path="res://Levels/glow.gd" id="glow_gd"]
 [ext_resource type="Script" path="res://Levels/level.gd" id="1_hufd4"]
+[ext_resource type="Script" path="res://Levels/hud.gd" id="hud"]
+[ext_resource type="Script" path="res://Levels/spawner.gd" id="spawner"]
 [ext_resource type="Texture2D" uid="uid://tmu32q4361md" path="res://assets/tileSets/ground_recolored.PNG" id="2_in4yy"]
 [ext_resource type="Texture2D" uid="uid://bll0hqld5jep5" path="res://assets/icons/health_filled.PNG" id="2_ry5jf"]
 [ext_resource type="Texture2D" uid="uid://cnkhjarrhwvqq" path="res://assets/tileSets/craftpix-net-729551-free-fields-tileset-pixel-art-for-tower-defense/objects_rearranged.PNG" id="3_5n5js"]
@@ -1750,6 +1752,7 @@ color = Color(0.95, 0.5, 0.25, 0.5)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 layer = 2
+script = ExtResource("hud")
 
 [node name="stats_panel" type="Panel" parent="CanvasLayer"]
 offset_left = 6.0
@@ -2278,73 +2281,77 @@ scale = Vector2(1.73684, 1.73684)
 position = Vector2(1146, 573)
 scale = Vector2(1.73684, 1.73684)
 
-[node name="StartPositions" type="Marker2D" parent="."]
+[node name="spawner" type="Node" parent="." node_paths=PackedStringArray("world")]
+script = ExtResource("spawner")
+world = NodePath("../ysort")
 
-[node name="Marker2D" type="Marker2D" parent="StartPositions"]
+[node name="StartPositions" type="Marker2D" parent="spawner"]
+
+[node name="Marker2D" type="Marker2D" parent="spawner/StartPositions"]
 position = Vector2(-42, 278)
 
-[node name="Marker2D2" type="Marker2D" parent="StartPositions"]
+[node name="Marker2D2" type="Marker2D" parent="spawner/StartPositions"]
 position = Vector2(-38, 368)
 
-[node name="Marker2D3" type="Marker2D" parent="StartPositions"]
+[node name="Marker2D3" type="Marker2D" parent="spawner/StartPositions"]
 position = Vector2(636, 943)
 
-[node name="Marker2D4" type="Marker2D" parent="StartPositions"]
+[node name="Marker2D4" type="Marker2D" parent="spawner/StartPositions"]
 position = Vector2(543, 941)
 
-[node name="Marker2D5" type="Marker2D" parent="StartPositions"]
+[node name="Marker2D5" type="Marker2D" parent="spawner/StartPositions"]
 position = Vector2(1263, 724)
 
-[node name="Marker2D6" type="Marker2D" parent="StartPositions"]
+[node name="Marker2D6" type="Marker2D" parent="spawner/StartPositions"]
 position = Vector2(-5, 796)
 
-[node name="enemy_spawn_1" type="Timer" parent="."]
+[node name="enemy_spawn_1" type="Timer" parent="spawner"]
 wait_time = 10.0
 autostart = true
 
-[node name="enemy_spawn_2" type="Timer" parent="."]
+[node name="enemy_spawn_2" type="Timer" parent="spawner"]
 wait_time = 10.0
 autostart = true
 
-[node name="enemy_spawn_3" type="Timer" parent="."]
+[node name="enemy_spawn_3" type="Timer" parent="spawner"]
 wait_time = 10.0
 autostart = true
 
-[node name="enemy_spawn_4" type="Timer" parent="."]
+[node name="enemy_spawn_4" type="Timer" parent="spawner"]
 wait_time = 10.0
 
-[node name="enemy_spawn_5" type="Timer" parent="."]
+[node name="enemy_spawn_5" type="Timer" parent="spawner"]
 wait_time = 10.0
 
-[node name="enemy_spawn_6" type="Timer" parent="."]
+[node name="enemy_spawn_6" type="Timer" parent="spawner"]
 wait_time = 10.0
 
-[node name="archer_spawn" type="Timer" parent="."]
+[node name="archer_spawn" type="Timer" parent="spawner"]
 wait_time = 12.0
 
-[node name="mini_boss_spawn" type="Timer" parent="."]
+[node name="mini_boss_spawn" type="Timer" parent="spawner"]
 wait_time = 60.0
 autostart = true
 
-[node name="mini_boss_spawn2" type="Timer" parent="."]
+[node name="mini_boss_spawn2" type="Timer" parent="spawner"]
 wait_time = 55.0
 
-[node name="mini_boss_spawn3" type="Timer" parent="."]
+[node name="mini_boss_spawn3" type="Timer" parent="spawner"]
 wait_time = 45.0
 
-[node name="powerup_locations" type="Marker2D" parent="."]
+[node name="powerup_locations" type="Marker2D" parent="spawner"]
 position = Vector2(-4, 0)
 
-[node name="powerup_loc_1" type="Marker2D" parent="powerup_locations"]
+[node name="powerup_loc_1" type="Marker2D" parent="spawner/powerup_locations"]
 position = Vector2(940, 609)
 
-[node name="powerup_loc_2" type="Marker2D" parent="powerup_locations"]
+[node name="powerup_loc_2" type="Marker2D" parent="spawner/powerup_locations"]
 position = Vector2(1059, 95)
 
-[node name="powerup_loc_3" type="Marker2D" parent="powerup_locations"]
+[node name="powerup_loc_3" type="Marker2D" parent="spawner/powerup_locations"]
 position = Vector2(172, 607)
 
-[node name="powerup_timer" type="Timer" parent="."]
+[node name="powerup_timer" type="Timer" parent="spawner"]
 wait_time = 15.0
 autostart = true
 
@@ -2352,23 +2359,9 @@ autostart = true
 stream = ExtResource("8_frajs")
 bus = &"Sfx"
 
-[node name="game_over_timer" type="Timer" parent="."]
-process_mode = 2
-one_shot = true
-
 [connection signal="pressed" from="CanvasLayer/pause" to="." method="_on_pause_pressed"]
 [connection signal="pressed" from="CanvasLayer/pause_menu/resume_button" to="." method="_on_resume_button_pressed"]
 [connection signal="pressed" from="CanvasLayer/pause_menu/quit_button" to="." method="_on_quit_button_pressed"]
 [connection signal="toggled" from="CanvasLayer/pause_menu/enable_touch/Touch" to="." method="_on_touch_toggled"]
-[connection signal="timeout" from="CanvasLayer/announce_timer" to="." method="_on_announce_timer_timeout"]
-[connection signal="timeout" from="enemy_spawn_1" to="." method="_on_enemy_spawn_1_timeout"]
-[connection signal="timeout" from="enemy_spawn_2" to="." method="_on_enemy_spawn_2_timeout"]
-[connection signal="timeout" from="enemy_spawn_3" to="." method="_on_enemy_spawn_3_timeout"]
-[connection signal="timeout" from="enemy_spawn_4" to="." method="_on_enemy_spawn_4_timeout"]
-[connection signal="timeout" from="enemy_spawn_5" to="." method="_on_enemy_spawn_5_timeout"]
-[connection signal="timeout" from="enemy_spawn_6" to="." method="_on_enemy_spawn_6_timeout"]
-[connection signal="timeout" from="archer_spawn" to="." method="_on_archer_spawn_timeout"]
-[connection signal="timeout" from="mini_boss_spawn" to="." method="_on_mini_boss_spawn_timeout"]
-[connection signal="timeout" from="mini_boss_spawn2" to="." method="_on_mini_boss_spawn_2_timeout"]
-[connection signal="timeout" from="mini_boss_spawn3" to="." method="_on_mini_boss_spawn_3_timeout"]
-[connection signal="timeout" from="powerup_timer" to="." method="_on_powerup_timer_timeout"]
+[connection signal="timeout" from="CanvasLayer/announce_timer" to="CanvasLayer" method="_on_announce_timer_timeout"]
+[connection signal="announced" from="spawner" to="CanvasLayer" method="announce"]
