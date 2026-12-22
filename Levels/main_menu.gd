@@ -54,6 +54,7 @@ func start_menu() -> void:
 	intro.tween_callback($sword_throw.play)
 	intro.tween_method(sword.fly, 0.0, 1.0, THROW_TIME)
 	intro.tween_callback(sword.land)
+	intro.tween_callback($sword_land.play)
 	intro.tween_method(shake, 0.0, 1.0, LAND_TIME)
 	intro.tween_interval(INTRO_HOLD)
 	intro.tween_callback(remove_sword)
@@ -84,6 +85,8 @@ func fade_menu(amount: float) -> void:
 
 func skip_intro() -> void:
 	intro.kill()
+	$sword_throw.stop()
+	$sword_land.stop()
 	if sword:
 		remove_sword()
 	$bg.modulate = Color.WHITE
