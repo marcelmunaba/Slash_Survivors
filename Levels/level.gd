@@ -17,7 +17,7 @@ func _ready() -> void:
 	$ysort/campfire.play()
 	$ysort/campfire2.play()
 	for i in 4:
-		$ysort/flags.get_child(i).playAn(i + 1)
+		$ysort/flags.get_child(i).play_flag(i + 1)
 
 func _process(_delta: float) -> void:
 	if dying:
