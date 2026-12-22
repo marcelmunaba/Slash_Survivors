@@ -287,10 +287,13 @@ func test_powerup_spins_until_picked_up() -> void:
 	powerup.position = Vector2(5000, 5000)
 	level.get_node("ysort").add_child(powerup)
 	var icon: PowerupIcon = powerup.get_node("icon")
-	await frames(10)
-	var turn: float = icon.material.get_shader_parameter("turn")
-	await frames(10)
-	check(icon.material.get_shader_parameter("turn") != turn, true, "turning")
+	var widths: Array = []
+	for i in 60:
+		await frames(1)
+		var width: float = icon.material.get_shader_parameter("width")
+		if width not in widths:
+			widths.append(width)
+	check(widths.size(), 4, "different widths while turning")
 	check(icon.get_node("glow").self_modulate, powerup.COLORS[powerup.id], "glow color")
 	powerup._on_area_entered(null)
 	check(icon.get_node("glow").is_visible_in_tree() or powerup.get_node("shadow").visible, false, "still seen after the pick up")
