@@ -20,7 +20,7 @@ func _ready():
 	else:
 		$icon.play("speed")
 
-func _on_area_entered(area):
+func _on_area_entered(_area):
 	if used == false:
 		match id:
 			0:
@@ -63,4 +63,3 @@ func _on_buff_timer_timeout():
 			Global.speed = Global.STARTING_SPD
 	print(Global.on_powerup)
 	queue_free()
-

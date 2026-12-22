@@ -56,7 +56,7 @@ func _process(_delta):
 	velocity = velocity.normalized() * speed
 	move_and_slide()
 	
-func take_damage(damage):
+func take_damage(_damagee):
 	health -= damage
 	$health_bar.value = health
 	if health <= 0:

@@ -94,7 +94,7 @@ func _process(_delta):
 	if Global.energy > 100: #avoid energy overload
 		Global.energy = 100
 
-func move_animation(velocity):
+func move_animation(_velocityy):
 	if $swordd/hitbox_timer.is_stopped():
 		if velocity.y == 0 and velocity.x == 0 and direction == 0:
 			$"hero".play("idle_side")

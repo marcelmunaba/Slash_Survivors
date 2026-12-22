@@ -6,7 +6,7 @@ var player_chase = false
 var damage = 5
 var dead = false
 
-func _physics_process(delta):
+func _physics_process(_delta):
 	if dead:
 		$CollisionShape2D.disabled = true
 		if (player.position.y - position.y > 0) and (absf(player.position.x - position.x) < 30):
@@ -40,12 +40,12 @@ func _physics_process(delta):
 		if $damage_rate.time_left == 0:
 			$damage_rate.start()
 			
-func _process(delta):
+func _process(_delta):
 	velocity = Vector2.ZERO
 	velocity = velocity.normalized() * speed
 	move_and_slide()
 	
-func take_damage(damage):
+func take_damage(_damage):
 	$death_timer.start()
 	dead = true
 	$damage_rate.stop()
