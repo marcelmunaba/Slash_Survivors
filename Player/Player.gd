@@ -1,5 +1,6 @@
 extends CharacterBody2D
 
+const ATTACK_DELAY = 0.3 #shortest time between two attacks, in seconds. Longer than a swing (hitbox_timer)
 const SPRINT_BOOST = 1.6 #times the normal speed
 const SPRINT_COST = 10.0 #energy per second
 
@@ -23,6 +24,9 @@ const SWING_POSES = [0.04, 0.11, 0.22]
 const ARC_FRAMES = [0.07, 0.14, 0.19]
 
 var speed = Global.speed
+var attack_wait = 0.0 #seconds until the next attack is allowed
+var attack_queued = 0.0 #a press that comes a bit too early still counts for this many seconds
+var aim_at_mouse = false #the attack was a mouse click
 var sprint_used = 0.0 #energy used by sprinting that is not yet taken from the bar
 var exhausted = false #ran out of energy while sprinting: let go of sprint to use it again
 var attack_type = 0 #0 = slash
@@ -46,11 +50,17 @@ func _process(delta):
 		velocity.x += 1
 	if Input.is_action_pressed("ui_down"):
 		velocity.y += 1
-	var attacking = Input.is_action_just_pressed("attack") and not $cleave.charging()
+	attack_wait -= delta
+	attack_queued -= delta
+	if Input.is_action_just_pressed("attack") and not $cleave.charging():
+		attack_queued = 0.2
+		aim_at_mouse = Input.is_action_just_pressed("mouse left click")
+	var attacking = attack_queued > 0 and attack_wait <= 0 and not $cleave.charging()
 	#the hero keeps facing the way he swings until the swing is over
 	if swing_time < 0 or attacking:
 		face_movement()
 	if attacking:
+		attack_queued = 0.0
 		if $swordd/hitbox_timer.time_left > 0:
 			$swordd/hitbox_timer.stop()
 			_on_hitbox_timer_timeout() #end the current swing cleanly before starting a new one
@@ -152,10 +162,11 @@ func attack_animation(type):
 		$AudioStreamPlayer.play()
 		return
 	if type == 0:
-		if Input.is_action_just_pressed("mouse left click"):
+		if aim_at_mouse:
 			face_mouse()
 		active_hitbox().disabled = false
 		hit_this_swing.clear()
+		attack_wait = ATTACK_DELAY
 		$slash_sound.play()
 		$swordd/hitbox_timer.start(0)
 		Global.energy -= 5
@@ -249,6 +260,7 @@ func cleave_pose():
 	$swordd/hitbox_timer.stop()
 	_on_hitbox_timer_timeout() #end the current swing
 	cleaving = true
+	attack_wait = ATTACK_DELAY
 	swing_time = SWING_POSES[0] #the cleave has its own wind-up
 	update_swing(0)
 
