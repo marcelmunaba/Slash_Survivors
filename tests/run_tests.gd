@@ -410,7 +410,7 @@ func test_movement_pad_lets_go_when_paused_or_hidden() -> void:
 func test_controls_fit_the_platform() -> void:
 	var places: Dictionary = {
 		"res://Levels/main_menu.tscn": ["Button3"],
-		"res://Levels/settings.tscn": ["ColorRect2", "Control/move_keys", "Control2", "Control3", "sprint_key", "sprint", "cleave_key", "cleave"],
+		"res://Levels/settings.tscn": ["full_screen", "ColorRect2", "Control/move_keys", "Control2", "Control3", "sprint_key", "sprint", "cleave_key", "cleave"],
 		"res://Levels/loading_menu.tscn": ["Control", "Control2", "Control3", "sprint_key", "sprint", "cleave_key", "cleave"],
 		"res://Levels/level.tscn": ["CanvasLayer/pause_menu/controls", "CanvasLayer/pause_menu/enable_touch"]}
 	var touch_controls: Dictionary = {"res://Levels/settings.tscn": "touch_controls", "res://Levels/loading_menu.tscn": "touch_controls",

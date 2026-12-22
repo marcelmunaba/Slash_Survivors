@@ -97,7 +97,7 @@ scale = Vector2(0.259216, 0.259216)
 texture_normal = ExtResource("2_jlp2q")
 texture_hover = ExtResource("4_gel4d")
 
-[node name="full_screen" type="TextureButton" parent="."]
+[node name="full_screen" type="TextureButton" parent="." groups=["desktop_only"]]
 layout_mode = 0
 offset_left = 30.0
 offset_top = 134.0

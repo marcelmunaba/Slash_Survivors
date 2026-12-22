@@ -59,7 +59,7 @@ func is_mobile() -> bool:
 	#the browser on an iPad says it is a Mac, but Macs have no touch screen
 	return OS.has_feature("web") and JavaScriptBridge.eval("navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1", true)
 
-#The quit button, keyboard controls and joystick switch are in the group "desktop_only", the touch controls in "mobile_only"
+#The quit and fullscreen buttons, keyboard controls and joystick switch are in the group "desktop_only", the touch controls in "mobile_only"
 func show_for_platform(node: Node) -> void:
 	if node.is_in_group("desktop_only" if mobile else "mobile_only"):
 		node.hide()
