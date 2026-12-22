@@ -1,69 +1,54 @@
 extends CharacterBody2D
 
+#Where the hero's sword hand is in each frame of the sprite sheets: x and y in sprite pixels
+#(a frame is 36x36), then the sword's rotation in degrees. Measured with the sword arm on the
+#left; the view from behind is mirrored
+const HANDS = {
+	"side": [Vector3(4, 21.5, 0), Vector3(4, 21.5, -4), Vector3(4, 22.5, 0), Vector3(4, 22.5, 4), Vector3(4, 20.5, -4), Vector3(4, 22.5, 0), Vector3(4, 22.5, 4), Vector3(4, 22.5, 0), Vector3(5, 11, 55), Vector3(4, 20.5, -45), Vector3(4, 24.5, -95)],
+	"front": [Vector3(5, 23.3, -80), Vector3(5, 23.3, -84), Vector3(5, 24.3, -80), Vector3(5, 24.3, -76), Vector3(5, 22.3, -84), Vector3(5, 24.3, -80), Vector3(5, 24.3, -76), Vector3(5, 24.3, -80), Vector3(5, 11, 40), Vector3(5, 26, -95), Vector3(12, 23.5, -165)],
+	"back": [Vector3(4.5, 22, 0), Vector3(4.5, 22, -4), Vector3(4.5, 23, 0), Vector3(4.5, 23, 4), Vector3(4.5, 21, -4), Vector3(4.5, 23, 0), Vector3(4.5, 23, 4), Vector3(4.5, 23, 0), Vector3(4.5, 21, -50), Vector3(5, 11, 25), Vector3(5, 11, 80)],
+}
+#first sheet frame of each kind of animation, matching the frames in Player.tscn
+const FIRST_FRAME = {"idle": 0, "walk": 4, "attack": 8}
+const VIEWS = ["side", "back", "front"] #by direction
+const SPRITE_PIXEL = 10 #size of one sprite pixel in the sheets
+const FRAME_SIZE = 360
+
+#the slash: wind up, swing, follow through (end time of each pose in seconds)
+const SWING_POSES = [0.04, 0.11, 0.22]
+#end time of each frame of the white arc, which starts together with the swing
+const ARC_FRAMES = [0.07, 0.14, 0.19]
+
 var speed = Global.speed
 var attack_type = 0 #0 = slash
 var direction = 0 #0 = side 1 = up 2 = down
 var hit_this_swing = [] #bodies already damaged by the current swing
-				
-func _process(_delta):
+var swing_time = -1.0 #seconds since the current swing started, -1 = not swinging
+
+func _ready():
+	#keep the sword in the hand whenever the hero's frame changes
+	$hero.frame_changed.connect(place_sword)
+	place_sword()
+
+func _process(delta):
 	velocity = Vector2.ZERO
 	if Input.is_action_pressed("ui_left"):
-		$"hero".flip_h = false
-		$"swordd/sword".flip_h = false
-		$"swordd/sword".flip_v = false
-		if $swordd/hitbox_timer.time_left > 0:
-			$"hero".play("attack_side_slash")
-			if $"hero".flip_h == true:
-				$"swordd/sword".flip_h = false
-				$"swordd/sword".position = Vector2(-7, 3)
-			else:
-				$"swordd/sword".flip_h = true
-				$"swordd/sword".position = Vector2(8, 3)
-		else:
-			$"swordd/sword".play("side")
-			$"swordd/sword".position = Vector2(-50, 0)
-		direction = 0
 		velocity.x -= 1
 	if Input.is_action_pressed("ui_up"):
-		$"hero".flip_h = false
-		$"swordd/sword".play("up")
-		$"swordd/sword".flip_h = false
-		$"swordd/sword".flip_v = false
 		velocity.y -= 1
-		direction = 1
-		$"swordd/sword".position = Vector2(30, 10)
 	if Input.is_action_pressed("ui_right"):
-		$"hero".flip_h = true
-		$"swordd/sword".flip_h = true
-		$"swordd/sword".flip_v = false
-		if $swordd/hitbox_timer.time_left > 0:
-			$"hero".play("attack_side_slash")
-			if $"hero".flip_h == true:
-				$"swordd/sword".flip_h = false
-				$"swordd/sword".position = Vector2(-7, 3)
-			else:
-				$"swordd/sword".flip_h = true
-				$"swordd/sword".position = Vector2(8, 3)
-		else:
-			$"swordd/sword".play("side")
-			$"swordd/sword".position = Vector2(59, 2)
-		direction = 0
 		velocity.x += 1
 	if Input.is_action_pressed("ui_down"):
-		$"hero".flip_h = false
-		$"swordd/sword".play("up")
-		$"swordd/sword".flip_h = false
-		$"swordd/sword".flip_v = true
 		velocity.y += 1
-		direction = 2
-		$"swordd/sword".position = Vector2(-29, 37)
-	if Input.is_action_just_pressed("attack"):
+	var attacking = Input.is_action_just_pressed("attack")
+	#the hero keeps facing the way he swings until the swing is over
+	if swing_time < 0 or attacking:
+		face_movement()
+	if attacking:
 		if $swordd/hitbox_timer.time_left > 0:
 			$swordd/hitbox_timer.stop()
 			_on_hitbox_timer_timeout() #end the current swing cleanly before starting a new one
-			attack_animation(attack_type)
-		else:
-			attack_animation(attack_type) #energy will be checked in the method
+		attack_animation(attack_type) #energy will be checked in the method
 	
 	if Global.no_energy:
 		$no_energy_icon.visible = true
@@ -92,118 +77,129 @@ func _process(_delta):
 	
 	velocity = velocity.normalized() * Global.speed			
 	move_and_slide() #in godot 4 does not have arguments!
-	move_animation(velocity)
+	if swing_time >= 0:
+		update_swing(delta)
+	else:
+		move_animation()
 	if Global.energy > 100: #avoid energy overload
 		Global.energy = 100
 
-func move_animation(_velocityy):
-	if $swordd/hitbox_timer.is_stopped():
-		if velocity.y == 0 and velocity.x == 0 and direction == 0:
-			$"hero".play("idle_side")
-		elif velocity.y == 0 and velocity.x == 0 and direction == 1:
-			$"hero".play("idle_back")
-		elif velocity.y == 0 and velocity.x == 0 and direction == 2:
-			$"hero".play("idle_front")
-		elif direction == 0:
-			$"hero".play("walk_side")
-		elif direction == 1:
-			$"hero".play("walk_up")
-		elif direction == 2: 
-			$"hero".play("walk_down")
-			
-func attack_animation(type):
-	if Global.energy_suff():
-		if type == 0:
-			#if Input.is_action_just_pressed("attack"):
-			if type == 0:	
-				if Input.is_action_just_pressed("mouse left click"):
-					var mouse_pos = get_global_mouse_position()
-					var distance = (mouse_pos - position).normalized()
-					if (distance.x >= 0.5 and (absf(distance.y)) <= 0.5): #mouse clicked on right
-						direction = 0
-						$"hero".flip_h = true
-						$"swordd/sword".play("side")
-						$"swordd/sword".position = Vector2(8, 3)
-						$"swordd/sword".flip_h = true
-						$"swordd/sword".flip_v = false
-						
-						$swordd/sword_hitbox_side_right.disabled = false
-						$"swordd/sword".flip_h = false
-						$"swordd/sword".position = Vector2(-7, 3)
-					elif (distance.x < 0.5 and (absf(distance.y)) <= 0.5): #mouse clicked on left
-						direction = 0
-						$"hero".flip_h = false
-						$"swordd/sword".play("side")
-						$"swordd/sword".position = Vector2(-50, 0)
-						$"swordd/sword".flip_h = false
-						$"swordd/sword".flip_v = false
-						
-						$swordd/sword_hitbox_side_left.disabled = false
-						$"swordd/sword".flip_h = true
-						$"swordd/sword".position = Vector2(8, 3)
-						$swordd/sword.z_index = 3
-					elif 0.5 > distance.y and distance.y < 0: #mouse clicked on top
-						direction = 1
-						$"hero".flip_h = false
-						$"swordd/sword".play("up")
-						$"swordd/sword".flip_h = false
-						$"swordd/sword".flip_v = false
-						$"swordd/sword".position = Vector2(30, 10)
-						
-						$swordd/sword_hitbox_up.disabled = false
-						$swordd/sword.z_index = 0
-						$"hero".flip_h = false
-						$"hero".play("attack_back_slash")
-						$slash_sound.play()
-						$"swordd/sword".position = Vector2(28, -2)
-					elif distance.y >= 0: #mouse clicked on bottom
-						direction = 2
-						$"hero".flip_h = false
-						$"swordd/sword".play("up")
-						$"swordd/sword".flip_h = false
-						$"swordd/sword".flip_v = true
-						$"swordd/sword".position = Vector2(-29, 37)
-						
-						$swordd/sword_hitbox_down.disabled = false
-						$"hero".flip_h = false
-						$"hero".play("attack_front_slash")
-						$slash_sound.play()
-						$"swordd/sword".position = Vector2(-13, 37)
+func face_movement():
+	if Input.is_action_pressed("ui_left"):
+		face(0, false)
+	if Input.is_action_pressed("ui_up"):
+		face(1)
+	if Input.is_action_pressed("ui_right"):
+		face(0, true)
+	if Input.is_action_pressed("ui_down"):
+		face(2)
 
-				if direction == 0 :
-					$"hero".play("attack_side_slash")
-					$slash_sound.play()
-					if $"hero".flip_h == true:
-						$swordd/sword_hitbox_side_right.disabled = false
-						$"swordd/sword".flip_h = false
-						$"swordd/sword".position = Vector2(-7, 3)
-					elif $"hero".flip_h == false:
-						$swordd/sword_hitbox_side_left.disabled = false
-						$"swordd/sword".flip_h = true
-						$"swordd/sword".position = Vector2(8, 3)
-						$swordd/sword.z_index = 3
+func face(new_direction, right = false):
+	direction = new_direction
+	$hero.flip_h = right
 
-				elif direction == 1:
-					$swordd/sword_hitbox_up.disabled = false
-					$swordd/sword.z_index = 0
-					$"hero".flip_h = false
-					$"hero".play("attack_back_slash")
-					$slash_sound.play()
-					$"swordd/sword".position = Vector2(28, -2)
-				else:
-					$swordd/sword_hitbox_down.disabled = false
-					$"hero".flip_h = false
-					$"hero".play("attack_front_slash")
-					$slash_sound.play()
-					$"swordd/sword".position = Vector2(-13, 37)
-				hit_this_swing.clear()
-				$swordd/hitbox_timer.start(0)									
-				if Global.energy-5 >= 0:    
-					Global.energy -= 5
-				$swordd/sword.z_index = 0
+func face_mouse():
+	var distance = (get_global_mouse_position() - position).normalized()
+	if absf(distance.y) <= 0.5:
+		face(0, distance.x >= 0.5)
+	elif distance.y < 0:
+		face(1)
 	else:
+		face(2)
+
+func move_animation():
+	var action = "idle" if velocity == Vector2.ZERO else "walk"
+	$hero.play(action + "_" + VIEWS[direction])
+	place_sword()
+
+func attack_animation(type):
+	if not Global.energy_suff():
 		Global.no_energy = true #send signal to label
-		$AudioStreamPlayer.play()							
+		$AudioStreamPlayer.play()
+		return
+	if type == 0:
+		if Input.is_action_just_pressed("mouse left click"):
+			face_mouse()
+		active_hitbox().disabled = false
+		hit_this_swing.clear()
+		$slash_sound.play()
+		$swordd/hitbox_timer.start(0)
+		Global.energy -= 5
+		swing_time = 0.0
+		update_swing(0)
+
+func active_hitbox():
+	if direction == 1:
+		return $swordd/sword_hitbox_up
+	elif direction == 2:
+		return $swordd/sword_hitbox_down
+	elif $hero.flip_h:
+		return $swordd/sword_hitbox_side_right
+	return $swordd/sword_hitbox_side_left
+
+#show the pose for this moment of the swing. Timed here and not by the sprite's own speed,
+#so the slash always lines up with the hitbox, also during a speed powerup
+func update_swing(delta):
+	swing_time += delta
+	var pose = 0
+	while pose < SWING_POSES.size() and swing_time >= SWING_POSES[pose]:
+		pose += 1
+	if pose == SWING_POSES.size():
+		swing_time = -1.0
+		$swordd/arc.visible = false
+		move_animation()
+		return
+	$hero.animation = "attack_" + VIEWS[direction] + "_slash"
+	$hero.pause()
+	$hero.frame = pose
+	place_sword()
+	
+	var arc_frame = 0
+	while arc_frame < ARC_FRAMES.size() and swing_time >= ARC_FRAMES[arc_frame]:
+		arc_frame += 1
+	$swordd/arc.visible = pose > 0 and arc_frame < ARC_FRAMES.size()
+	if $swordd/arc.visible:
+		$swordd/arc.frame = arc_frame
+		place_arc()
+
+#put the sword's grip in the hero's hand for the frame that is showing
+func place_sword():
+	var hero = $hero
+	var action = String(hero.animation).get_slice("_", 0)
+	if not action in FIRST_FRAME:
+		return
+	var hand = HANDS[VIEWS[direction]][FIRST_FRAME[action] + hero.frame]
+	#the hands were measured with the sword arm on the left
+	var mirrored = direction == 1
+	var point = Vector2(hand.x + 0.5, hand.y + 0.5) * SPRITE_PIXEL
+	if mirrored:
+		point.x = 32 * SPRITE_PIXEL - point.x
+	point -= Vector2(FRAME_SIZE, FRAME_SIZE) / 2.0
+	if hero.flip_h:
+		point.x = -point.x
+		mirrored = true
+	var side = -1 if mirrored else 1
+	$swordd/grip.position = hero.position + point * hero.scale
+	$swordd/grip.rotation_degrees = hand.z * side
+	$swordd/grip/sword.scale.x = absf($swordd/grip/sword.scale.x) * side
+	#a slash downwards ends with the sword in front of the hero
+	$swordd/grip.z_index = 1 if direction == 2 and action == "attack" and hero.frame == 2 else 0
+
+#the arc is drawn bulging to the left and sweeping from top to bottom
+func place_arc():
+	var arc = $swordd/arc
+	var size = $hero.scale
+	if Global.on_powerup and Global.powerupid() == 0:
+		size *= 1.3 #DAMAGE UP also gives more reach
+	if direction == 1:
+		arc.rotation_degrees = 90
+		arc.scale = Vector2(size.x, -size.y)
+	elif direction == 2:
+		arc.rotation_degrees = -90
+		arc.scale = size
+	else:
+		arc.rotation_degrees = 0
+		arc.scale = Vector2(-size.x if $hero.flip_h else size.x, size.y)
 
 func _on_energy_timer_timeout(): #energy regen. Add regen rate(?)
 	Global.energy += 3*Global.rate
@@ -215,19 +211,7 @@ func _on_hitbox_timer_timeout():
 	$swordd/sword_hitbox_side_right.disabled = true
 	$swordd/sword_hitbox_up.disabled = true
 	$swordd/sword_hitbox_down.disabled = true
-	if direction == 0:
-		if $"hero".flip_h == true:
-			$"swordd/sword".position = Vector2(50, 0)
-			$"swordd/sword".flip_h = true
-			$"swordd/hit damage".position = Vector2(50, 0)
-		else:
-			$"swordd/sword".flip_h = false
-			$"swordd/sword".position = Vector2(-50, 0)	
-	elif direction == 1:
-		$"swordd/sword".position = Vector2(30, 10)
-	else:
-		$"swordd/sword".position = Vector2(-26, 37)
-	
+
 func take_damage(damage):
 	Global.health -= damage
 	$ough.play(0.1)
