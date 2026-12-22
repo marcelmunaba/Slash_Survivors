@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://cyxas6tkty6tw"]
+[gd_scene load_steps=16 format=3 uid="uid://cyxas6tkty6tw"]
 
 [ext_resource type="Script" path="res://Levels/settings.gd" id="1_itmh6"]
 [ext_resource type="PackedScene" uid="uid://u0bkmsttce0b" path="res://Levels/bg.tscn" id="2_ilqpg"]
@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://c58gcnbcvofa" path="res://assets/GUI/fullscreen_hover.PNG" id="6_rfb4u"]
 [ext_resource type="Texture2D" uid="uid://bnbrjmo3y854i" path="res://assets/GUI/attack_keys.png" id="7_kmlt6"]
 [ext_resource type="Texture2D" uid="uid://b7wxgduu8up3k" path="res://assets/GUI/Keyboard & Mouse/Light/Esc_Key_Light.png" id="8_u6xs2"]
+[ext_resource type="Texture2D" uid="uid://djnrjougthvef" path="res://assets/GUI/Keyboard & Mouse/Light/Shift_Key_Light.png" id="sprint_key"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h5dvp"]
 bg_color = Color(0, 0.713726, 0.427451, 1)
@@ -51,9 +52,9 @@ one_shot = true
 [node name="ColorRect2" type="ColorRect" parent="."]
 layout_mode = 0
 offset_left = 1016.0
-offset_top = 381.0
+offset_top = 357.0
 offset_right = 1165.0
-offset_bottom = 498.0
+offset_bottom = 474.0
 scale = Vector2(1.2203, 1.2203)
 color = Color(0.333333, 0.556863, 0.509804, 0.270588)
 
@@ -232,6 +233,28 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = ExtResource("5_amy5i")
 text = ": pause / unpause"
+
+[node name="sprint_key" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 830
+offset_top = 465
+offset_right = 960
+offset_bottom = 595
+texture = ExtResource("sprint_key")
+expand_mode = 1
+
+[node name="sprint" type="Label" parent="."]
+layout_mode = 0
+offset_left = 970
+offset_top = 510
+offset_right = 1230
+offset_bottom = 560
+theme_override_colors/font_color = Color(0.913725, 0.913725, 0.913725, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_outline_size = 3
+theme_override_fonts/font = ExtResource("5_amy5i")
+theme_override_font_sizes/font_size = 38
+text = ": sprint"
 
 [node name="master" type="Control" parent="."]
 anchors_preset = 0
