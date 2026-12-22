@@ -23,7 +23,7 @@ script = ExtResource("1_yw6ph")
 wait_time = 0.15
 one_shot = true
 
-[node name="Base" type="TextureRect" parent="."]
+[node name="Base" type="Control" parent="."]
 modulate = Color(1, 1, 1, 0.784314)
 layout_mode = 1
 anchors_preset = 8
@@ -39,8 +39,6 @@ grow_horizontal = 2
 grow_vertical = 2
 pivot_offset = Vector2(100, 100)
 mouse_force_pass_scroll_events = false
-texture = ExtResource("1_ybxt2")
-stretch_mode = 5
 
 [node name="Tip" type="TouchScreenButton" parent="Base"]
 position = Vector2(28, 29)
