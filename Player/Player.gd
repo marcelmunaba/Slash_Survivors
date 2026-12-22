@@ -1,8 +1,12 @@
 extends CharacterBody2D
 
+const ATTACK_DELAY = 0.3 #shortest time between two attacks, in seconds. Longer than a swing (hitbox_timer)
 const SPRINT_BOOST = 1.6 #times the normal speed
 const SPRINT_COST = 10.0 #energy per second
 var speed = Global.speed
+var attack_wait = 0.0 #seconds until the next attack is allowed
+var attack_queued = 0.0 #a press that comes a bit too early still counts for this many seconds
+var aim_at_mouse = false #the attack was a mouse click
 var sprint_used = 0.0 #energy used by sprinting that is not yet taken from the bar
 var exhausted = false #ran out of energy while sprinting: let go of sprint to use it again
 var attack_type = 0 #0 = slash
@@ -61,13 +65,14 @@ func _process(delta):
 		velocity.y += 1
 		direction = 2
 		$"swordd/sword".position = Vector2(-29, 37)
+	attack_wait -= delta
+	attack_queued -= delta
 	if Input.is_action_just_pressed("attack") and not $cleave.charging():
-		if $swordd/hitbox_timer.time_left > 0:
-			$swordd/hitbox_timer.stop()
-			_on_hitbox_timer_timeout() #end the current swing cleanly before starting a new one
-			attack_animation(attack_type)
-		else:
-			attack_animation(attack_type) #energy will be checked in the method
+		attack_queued = 0.2
+		aim_at_mouse = Input.is_action_just_pressed("mouse left click")
+	if attack_queued > 0 and attack_wait <= 0 and not $cleave.charging():
+		attack_queued = 0.0
+		attack_animation(attack_type) #energy will be checked in the method
 	
 	if Global.no_energy:
 		$no_energy_icon.visible = true
@@ -143,7 +148,7 @@ func attack_animation(type):
 		if type == 0:
 			#if Input.is_action_just_pressed("attack"):
 			if type == 0:	
-				if Input.is_action_just_pressed("mouse left click"):
+				if aim_at_mouse:
 					var mouse_pos = get_global_mouse_position()
 					var distance = (mouse_pos - position).normalized()
 					if (distance.x >= 0.5 and (absf(distance.y)) <= 0.5): #mouse clicked on right
@@ -224,6 +229,7 @@ func attack_animation(type):
 					$slash_sound.play()
 					$"swordd/sword".position = Vector2(-13, 37)
 				hit_this_swing.clear()
+				attack_wait = ATTACK_DELAY
 				$swordd/hitbox_timer.start(0)									
 				if Global.energy-5 >= 0:    
 					Global.energy -= 5
@@ -253,6 +259,7 @@ func cleave_pose():
 		$hero.play("attack_side_slash")
 		$swordd/sword.flip_h = not $hero.flip_h
 		$swordd/sword.position = Vector2(-7, 3) if $hero.flip_h else Vector2(8, 3)
+	attack_wait = ATTACK_DELAY
 	$swordd/hitbox_timer.start()
 
 func _on_energy_timer_timeout(): #energy regen. Add regen rate(?)
