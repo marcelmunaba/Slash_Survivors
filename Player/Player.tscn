@@ -1,4 +1,4 @@
-[gd_scene load_steps=71 format=3 uid="uid://dyys81ow8472u"]
+[gd_scene load_steps=80 format=3 uid="uid://dyys81ow8472u"]
 
 [ext_resource type="Script" path="res://Player/Player.gd" id="1_3moqp"]
 [ext_resource type="AudioStream" uid="uid://qm41cb702rdl" path="res://assets/Audio/sword_hit_air.mp3" id="7_aip4e"]
@@ -15,6 +15,7 @@
 [ext_resource type="AudioStream" uid="uid://cpx14ijl43ov5" path="res://assets/Audio/ough-47202.mp3" id="23_tq1cy"]
 [ext_resource type="AudioStream" uid="uid://dtar3opljo5b3" path="res://assets/Audio/bloody-blade-103593.mp3" id="23_wq0q6"]
 [ext_resource type="PackedScene" path="res://Player/cleave.tscn" id="cleave"]
+[ext_resource type="Script" path="res://Player/cleave_aura.gd" id="cleave_aura"]
 
 [sub_resource type="AtlasTexture" id="hero_side_0"]
 atlas = ExtResource("17_gtpqw")
@@ -195,6 +196,38 @@ region = Rect2(1800, 360, 360, 360)
 [sub_resource type="AtlasTexture" id="hero_front_14"]
 atlas = ExtResource("18_dp4t3")
 region = Rect2(2160, 360, 360, 360)
+
+[sub_resource type="AtlasTexture" id="hero_side_16"]
+atlas = ExtResource("17_gtpqw")
+region = Rect2(0, 720, 360, 360)
+
+[sub_resource type="AtlasTexture" id="hero_side_17"]
+atlas = ExtResource("17_gtpqw")
+region = Rect2(360, 720, 360, 360)
+
+[sub_resource type="AtlasTexture" id="hero_side_18"]
+atlas = ExtResource("17_gtpqw")
+region = Rect2(720, 720, 360, 360)
+
+[sub_resource type="AtlasTexture" id="hero_side_19"]
+atlas = ExtResource("17_gtpqw")
+region = Rect2(1080, 720, 360, 360)
+
+[sub_resource type="AtlasTexture" id="hero_side_20"]
+atlas = ExtResource("17_gtpqw")
+region = Rect2(1440, 720, 360, 360)
+
+[sub_resource type="AtlasTexture" id="hero_side_21"]
+atlas = ExtResource("17_gtpqw")
+region = Rect2(1800, 720, 360, 360)
+
+[sub_resource type="AtlasTexture" id="hero_side_22"]
+atlas = ExtResource("17_gtpqw")
+region = Rect2(2160, 720, 360, 360)
+
+[sub_resource type="AtlasTexture" id="hero_side_23"]
+atlas = ExtResource("17_gtpqw")
+region = Rect2(2520, 720, 360, 360)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_f0hsn"]
 animations = [{
@@ -378,20 +411,32 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("hero_side_4")
+"texture": SubResource("hero_side_16")
 }, {
 "duration": 1.0,
-"texture": SubResource("hero_side_5")
+"texture": SubResource("hero_side_17")
 }, {
 "duration": 1.0,
-"texture": SubResource("hero_side_6")
+"texture": SubResource("hero_side_18")
 }, {
 "duration": 1.0,
-"texture": SubResource("hero_side_7")
+"texture": SubResource("hero_side_19")
+}, {
+"duration": 1.0,
+"texture": SubResource("hero_side_20")
+}, {
+"duration": 1.0,
+"texture": SubResource("hero_side_21")
+}, {
+"duration": 1.0,
+"texture": SubResource("hero_side_22")
+}, {
+"duration": 1.0,
+"texture": SubResource("hero_side_23")
 }],
 "loop": true,
 "name": &"walk_side",
-"speed": 7.0
+"speed": 14.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_srxcn"]
@@ -447,6 +492,10 @@ script = ExtResource("1_3moqp")
 
 [node name="dust_layer" type="Node2D" parent="."]
 position = Vector2(0, -40)
+
+[node name="cleave_aura" type="Node2D" parent="dust_layer"]
+position = Vector2(2, 84)
+script = ExtResource("cleave_aura")
 
 [node name="dust" type="CPUParticles2D" parent="dust_layer"]
 position = Vector2(2, 84)
@@ -601,6 +650,21 @@ bus = &"Sfx"
 [node name="kill" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("23_wq0q6")
 bus = &"Sfx"
+
+[node name="cleave_note" type="Label" parent="."]
+visible = false
+z_index = 6
+offset_left = -110.0
+offset_top = -122.0
+offset_right = 114.0
+offset_bottom = -100.0
+theme_override_colors/font_color = Color(1, 0.42, 0.36, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.08, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("22_pkrqu")
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="cleave" parent="." instance=ExtResource("cleave")]
 

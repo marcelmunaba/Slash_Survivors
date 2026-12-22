@@ -1,4 +1,4 @@
-[gd_scene load_steps=44 format=3 uid="uid://d02htprg20v78"]
+[gd_scene load_steps=59 format=3 uid="uid://d02htprg20v78"]
 
 [ext_resource type="Script" path="res://Enemy/mini_boss.gd" id="1_15nvh"]
 [ext_resource type="Texture2D" uid="uid://dnrr1prh0aahe" path="res://assets/Enemy/mini_boss_front.PNG" id="1_lu6na"]
@@ -10,6 +10,57 @@
 [ext_resource type="Texture2D" uid="uid://sn2qk61jomqm" path="res://assets/Enemy/mini_boss_front_dead.PNG" id="6_qkct5"]
 [ext_resource type="Texture2D" uid="uid://dr16233wyq63f" path="res://assets/icons/healthbar_filled.PNG" id="7_0ipxf"]
 [ext_resource type="Texture2D" uid="uid://cwan88y4qoa88" path="res://assets/Enemy/mini_boss_side_dead.PNG" id="7_wiuwm"]
+[ext_resource type="Texture2D" path="res://assets/Enemy/mini_boss_side_windup.png" id="windup_side"]
+[ext_resource type="Texture2D" path="res://assets/Enemy/mini_boss_front_windup.png" id="windup_front"]
+[ext_resource type="Texture2D" path="res://assets/Enemy/mini_boss_back_windup.png" id="windup_back"]
+
+[sub_resource type="AtlasTexture" id="windup_side_0"]
+atlas = ExtResource("windup_side")
+region = Rect2(0, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_side_1"]
+atlas = ExtResource("windup_side")
+region = Rect2(640, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_side_2"]
+atlas = ExtResource("windup_side")
+region = Rect2(1280, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_side_3"]
+atlas = ExtResource("windup_side")
+region = Rect2(1920, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_front_0"]
+atlas = ExtResource("windup_front")
+region = Rect2(0, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_front_1"]
+atlas = ExtResource("windup_front")
+region = Rect2(640, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_front_2"]
+atlas = ExtResource("windup_front")
+region = Rect2(1280, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_front_3"]
+atlas = ExtResource("windup_front")
+region = Rect2(1920, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_back_0"]
+atlas = ExtResource("windup_back")
+region = Rect2(0, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_back_1"]
+atlas = ExtResource("windup_back")
+region = Rect2(640, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_back_2"]
+atlas = ExtResource("windup_back")
+region = Rect2(1280, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_back_3"]
+atlas = ExtResource("windup_back")
+region = Rect2(1920, 0, 640, 640)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_63ki2"]
 atlas = ExtResource("2_3csv1")
@@ -133,6 +184,57 @@ region = Rect2(1440, 0, 480, 480)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_k1nce"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("windup_side_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("windup_side_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("windup_side_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("windup_side_3")
+}],
+"loop": false,
+"name": &"windup_side",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("windup_front_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("windup_front_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("windup_front_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("windup_front_3")
+}],
+"loop": false,
+"name": &"windup_front",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("windup_back_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("windup_back_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("windup_back_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("windup_back_3")
+}],
+"loop": false,
+"name": &"windup_back",
+"speed": 5.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_63ki2")

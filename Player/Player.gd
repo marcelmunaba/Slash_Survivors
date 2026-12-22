@@ -8,12 +8,15 @@ const SPRINT_COST = 10.0 #energy per second
 #(a frame is 36x36), then the sword's rotation in degrees. Measured with the sword arm on the
 #left; the view from behind is mirrored
 const HANDS = {
-	"side": [Vector3(4, 21.5, 0), Vector3(4, 21.5, -4), Vector3(4, 22.5, 0), Vector3(4, 22.5, 4), Vector3(4, 21.5, 0), Vector3(4, 22.5, 0), Vector3(4, 21.5, 0), Vector3(4, 21.5, 0), Vector3(5, 11, 55), Vector3(4, 20.5, -45), Vector3(4, 24.5, -95), Vector3(29, 20.5, 110), Vector3(29, 22.5, 118), Vector3(29, 22.5, 126), Vector3(29, 22.5, 118)],
+	"side": [Vector3(4, 21.5, 0), Vector3(4, 21.5, -4), Vector3(4, 22.5, 0), Vector3(4, 22.5, 4), Vector3(4, 21.5, 0), Vector3(4, 22.5, 0), Vector3(4, 21.5, 0), Vector3(4, 21.5, 0), Vector3(5, 11, 55), Vector3(4, 20.5, -45), Vector3(4, 24.5, -95), Vector3(29, 20.5, 110), Vector3(29, 22.5, 118), Vector3(29, 22.5, 126), Vector3(29, 22.5, 118), Vector3(4, 21.5, 0), Vector3(4, 22.5, 0), Vector3(4, 22.5, 0), Vector3(4, 21.5, 0), Vector3(4, 21.5, 0), Vector3(4, 22.5, 0), Vector3(4, 22.5, 0), Vector3(4, 21.5, 0), Vector3(4, 21.5, 0)],
 	"front": [Vector3(5, 23.3, -80), Vector3(5, 23.3, -84), Vector3(5, 24.3, -80), Vector3(5, 24.3, -76), Vector3(5, 23.3, -80), Vector3(5, 23.3, -80), Vector3(5, 24.3, -80), Vector3(5, 23.3, -80), Vector3(5, 11, 40), Vector3(5, 26, -95), Vector3(12, 23.5, -165), Vector3(5, 21.3, -90), Vector3(5, 24.3, -80), Vector3(5, 25.3, -70), Vector3(5, 24.3, -80)],
 	"back": [Vector3(4.5, 22, 0), Vector3(4.5, 22, -4), Vector3(4.5, 23, 0), Vector3(4.5, 23, 4), Vector3(4.5, 22, 0), Vector3(4.5, 23, 0), Vector3(4.5, 22, 0), Vector3(4.5, 22, 0), Vector3(4.5, 21, -50), Vector3(5, 11, 25), Vector3(5, 11, 80), Vector3(4.5, 20, -10), Vector3(4.5, 23, 0), Vector3(4.5, 24, 10), Vector3(4.5, 23, 0)],
 }
 #first sheet frame of each kind of animation, matching the frames in Player.tscn
 const FIRST_FRAME = {"idle": 0, "walk": 4, "attack": 8, "run": 11}
+const RAISED = [55, 50, 40] #angle of the sword while charging the cleave, for each view
+const SIDE_WALK = 16 #walking sideways has more frames, in a row of its own
+const STEP_SPEED = 150.0 #the walking speed that row was drawn for
 const VIEWS = ["side", "back", "front"] #by direction
 const SPRITE_PIXEL = 10 #size of one sprite pixel in the sheets
 const FRAME_SIZE = 360
@@ -105,6 +108,8 @@ func _process(delta):
 	move_and_slide() #in godot 4 does not have arguments!
 	if swing_time >= 0:
 		update_swing(delta)
+	elif $cleave.charging() and velocity == Vector2.ZERO:
+		show_pose(0) #sword raised
 	else:
 		move_animation(running)
 	if Global.energy > 100: #avoid energy overload
@@ -172,7 +177,10 @@ func move_animation(running = false):
 		action = "walk"
 	#moving backwards plays the steps in reverse
 	var backwards = velocity.dot(facing()) < 0
-	$hero.play(action + "_" + VIEWS[direction], -1.0 if backwards else 1.0, backwards)
+	var speed_factor = 1.0
+	if action == "walk" and direction == 0:
+		speed_factor = velocity.length() / STEP_SPEED / $hero.speed_scale #steps as fast as he moves
+	$hero.play(action + "_" + VIEWS[direction], -speed_factor if backwards else speed_factor, backwards)
 	place_sword()
 
 func attack_animation(type):
@@ -214,11 +222,7 @@ func update_swing(delta):
 		$swordd/arc.visible = false
 		move_animation()
 		return
-	$hero.animation = "attack_" + VIEWS[direction] + "_slash"
-	$hero.pause()
-	$hero.frame = pose
-	place_sword()
-	
+	show_pose(pose)
 	var arc_frame = 0
 	while arc_frame < ARC_FRAMES.size() and swing_time >= ARC_FRAMES[arc_frame]:
 		arc_frame += 1
@@ -227,13 +231,21 @@ func update_swing(delta):
 		$swordd/arc.frame = arc_frame
 		place_arc()
 
+func show_pose(pose):
+	$hero.animation = "attack_" + VIEWS[direction] + "_slash"
+	$hero.pause()
+	$hero.frame = pose
+	place_sword()
+
 #put the sword's grip in the hero's hand for the frame that is showing
 func place_sword():
 	var hero = $hero
 	var action = String(hero.animation).get_slice("_", 0)
 	if not action in FIRST_FRAME:
 		return
-	var hand = HANDS[VIEWS[direction]][FIRST_FRAME[action] + hero.frame]
+	var hand = HANDS[VIEWS[direction]][(SIDE_WALK if hero.animation == &"walk_side" else FIRST_FRAME[action]) + hero.frame]
+	if $cleave.charging(): #sword straight up, also while walking
+		hand.z = RAISED[direction]
 	#the hands were measured with the sword arm on the left
 	var mirrored = direction == 1
 	var point = Vector2(hand.x + 0.5, hand.y + 0.5) * SPRITE_PIXEL

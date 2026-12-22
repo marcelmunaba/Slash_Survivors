@@ -6,6 +6,7 @@ extends Node2D
 const COST = 30 #energy, 30% of the full bar
 const COOLDOWN = 30.0
 const WINDUP = 0.7 #seconds of charging before the slash
+const NOTE_TIME = 0.9 #seconds the reason why it can't be used stays visible
 const DAMAGE_TIMES = 3 #times the sword's damage
 const TIP = Vector2(-50, 0) #the cone starts a bit behind the player, so that it is as wide as him where he stands
 const RADIUS = 250.0 #from the tip, so 200 pixels in front of the player
@@ -23,11 +24,16 @@ var no_energy_time = 0.0 #seconds left to show the no energy icon over the playe
 var hit = [] #bodies already damaged by this cleave
 var query = PhysicsShapeQueryParameters2D.new()
 @onready var player = get_parent()
+@onready var aura = player.get_node("dust_layer/cleave_aura")
+@onready var note = player.get_node("cleave_note")
+@onready var grip = player.get_node("swordd/grip")
+@onready var hero = player.get_node("hero")
 @onready var sword = player.get_node("swordd/grip/sword")
 
 func _ready():
 	Global.cleave_cooldown = 0.0
 	Global.cleave_cost = COST
+	Global.cleave_denied = 0.0
 	Global.cleave_aim = Vector2.ZERO
 	global_scale = Vector2.ONE #the player is scaled down, the reach shouldn't be
 	#the same shape that is drawn
@@ -40,10 +46,12 @@ func _ready():
 
 func _process(delta):
 	no_energy_time -= delta
+	show_note(delta)
 	if not charging(): #the cooldown starts with the slash
 		Global.cleave_cooldown = maxf(Global.cleave_cooldown - delta, 0)
 	if charging():
 		charge += delta
+		aura.show_charge(minf(charge / WINDUP, 0.999))
 		if charge >= WINDUP:
 			slash()
 	elif aiming:
@@ -56,9 +64,11 @@ func _process(delta):
 		elif Input.is_action_just_pressed("attack") and not over_button():
 			start()
 	elif Input.is_action_just_pressed("cleave"):
-		if Global.energy < COST:
+		if Global.cleave_cooldown > 0:
+			deny("READY IN " + str(ceili(Global.cleave_cooldown)), -100)
+		elif Global.energy < COST:
 			no_energy()
-		elif Global.cleave_cooldown == 0:
+		else:
 			start_aiming()
 	elif visible:
 		time += delta
@@ -79,8 +89,22 @@ func over_button():
 	return Input.is_action_just_pressed("mouse left click") and get_viewport().gui_get_hovered_control() is BaseButton
 
 func no_energy():
-	no_energy_time = 0.8
+	no_energy_time = NOTE_TIME
+	deny("NEEDS " + str(COST) + " ENERGY", -122) #above the no energy icon
+
+#tell why it can't be used, over the player. The icon on the screen shakes too
+func deny(reason, height):
+	note.text = reason
+	note.position.y = height
+	Global.cleave_denied = NOTE_TIME
 	$no_energy.play()
+
+func show_note(delta):
+	Global.cleave_denied = maxf(Global.cleave_denied - delta, 0)
+	var left = Global.cleave_denied / NOTE_TIME
+	note.visible = left > 0
+	note.modulate.a = minf(left * 3, 1)
+	note.position.x = -112 + sin(left * 40) * 6 * maxf(left - 0.5, 0)
 
 #the player looks at the cone until the slash is over. Without mouse or pad it is the other way round
 func leads_player():
@@ -121,6 +145,9 @@ func start():
 
 func slash():
 	sword.modulate = Color.WHITE
+	hero.self_modulate = Color.WHITE
+	aura.release()
+	shake()
 	charge = -1.0
 	time = 0.0
 	Global.cleave_aim = Vector2.ZERO
@@ -142,32 +169,59 @@ func _physics_process(_delta):
 		if "dead" in body and body.dead:
 			$kill.play()
 
-#the area that will be hit, filling up while charging
-func draw_preview():
-	var done = clampf(charge / WINDUP, 0, 1)
-	draw_colored_polygon(query.shape.points, Color(1, 1, 1, 0.15))
-	var filled = PackedVector2Array()
-	for point in query.shape.points:
-		filled.append(point * Vector2(done, 1) if point.x == 0 else point * done)
-	if done > 0.05:
-		draw_colored_polygon(filled, Color(1, 0.8, 0.3, 0.25))
-	var outline = query.shape.points
-	outline.append(outline[0])
-	draw_polyline(outline, Color(1, 0.8, 0.3) if charging() else Color(1, 1, 1, 0.6), 3)
+func shake():
+	var camera = get_viewport().get_camera_2d()
+	if not camera:
+		return
+	var tween = create_tween()
+	for i in 5:
+		tween.tween_property(camera, "offset", Vector2.from_angle(i * 2.4) * (6 - i), 0.03)
+	tween.tween_property(camera, "offset", Vector2.ZERO, 0.03)
 
-#sparks fly into the sword, which turns more and more golden
+#a square of the effect. The cone is turned, the squares shouldn't be
+func dot(point, size, color):
+	draw_rect(Rect2((point / size).floor() * size, Vector2.ONE * size), color)
+
+#sparks fly into the sword, which turns golden and grows a blade of light
 func draw_windup():
 	var done = minf(charge / WINDUP, 1)
 	sword.modulate = Color.WHITE.lerp(Color(3, 2.2, 0.8), done)
-	var center = to_local(sword.global_position)
-	for i in 12:
-		var part = fmod(charge * 3 + i * 0.37, 1.0) #0 = far away, 1 = in the sword
-		var point = center + Vector2.from_angle(i * TAU / 12 + part) * 50 * (1 - part)
-		draw_rect(Rect2((point / PIXEL).floor() * PIXEL, Vector2.ONE * PIXEL), Color(1, 1, 0.75, 0.5 + part / 2))
+	hero.self_modulate = Color.WHITE.lerp(Color(1.35, 1.2, 0.95), done * (0.7 + 0.3 * sin(charge * 40)))
+	draw_set_transform(Vector2.ZERO, -rotation)
+	var hand = grip.global_position - global_position
+	var center = sword.global_position - global_position
+	var along = (center - hand).normalized()
+	var tip = center + (center - hand)
+	#sparks with a tail, from further away and more of them as it goes on
+	for i in 10 + int(done * 14):
+		var part = fmod(charge * 2.6 + i * 0.37, 1.0) #0 = far away, 1 = in the sword
+		var from = Vector2.from_angle(i * 2.4 + part * 1.5) * 95
+		for k in 3:
+			var place = clampf(part - k * 0.06, 0, 1)
+			dot(center + from * (1 - place) * (1 - place), 4, Color(1, 0.9, 0.55, (0.3 + 0.7 * part) * (1 - k * 0.3)))
+	#light around the blade, and beyond its tip
+	var reach = hand.distance_to(tip) + 34 * done
+	var across = along.orthogonal()
+	var step = 0.0
+	while step < reach:
+		var width = 8 * done * (1 - step / reach) + 3
+		var flicker = 0.75 + 0.25 * sin(charge * 60 + step)
+		for side in [-1, 1]:
+			dot(hand + along * step + across * width * side, 4, Color(1, 0.75, 0.25, 0.7 * done * flicker))
+		if step > hand.distance_to(tip) - 4:
+			dot(hand + along * step, 4, Color(1, 0.97, 0.8, done))
+		step += 4
+	#a star on the tip when it is ready
+	if done > 0.75:
+		var size = 7 * sin((done - 0.75) * 4 * PI / 2)
+		for k in range(-int(size), int(size) + 1):
+			var light = Color(1, 1, 0.9, 1 - absf(k) / 9.0)
+			dot(tip + Vector2(k * 4, 0), 4, light)
+			dot(tip + Vector2(0, k * 4), 4, light)
+	draw_set_transform(Vector2.ZERO)
 
 func _draw():
 	if busy():
-		draw_preview()
 		if charging():
 			draw_windup()
 		return
