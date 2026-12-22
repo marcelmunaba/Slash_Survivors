@@ -22,8 +22,9 @@ func _physics_process(delta):
 	if age > LIFETIME:
 		queue_free()
 
-func _on_body_entered(body):
+#arrows only see the player's arrow_hitbox, which covers the whole drawn body
+func _on_area_entered(area):
 	if is_queued_for_deletion():
 		return
-	body.take_damage(damage)
+	area.get_parent().take_damage(damage)
 	queue_free()

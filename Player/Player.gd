@@ -230,6 +230,9 @@ func _on_hitbox_timer_timeout():
 	
 func take_damage(damage):
 	Global.health -= damage
+	#flash red so it is clear that you were hit
+	$hero.modulate = Color(1, 0.25, 0.25)
+	create_tween().tween_property($hero, "modulate", Color.WHITE, 0.25)
 	$ough.play(0.1)
 
 func checkDmgPowerup():
