@@ -7,6 +7,7 @@ var speed = Global.speed
 var attack_wait = 0.0 #seconds until the next attack is allowed
 var attack_queued = 0.0 #a press that comes a bit too early still counts for this many seconds
 var aim_at_mouse = false #the attack was a mouse click
+var uses_mouse = false #false for touch and gamepad
 var sprint_used = 0.0 #energy used by sprinting that is not yet taken from the bar
 var exhausted = false #ran out of energy while sprinting: let go of sprint to use it again
 var attack_type = 0 #0 = slash
@@ -16,61 +17,24 @@ var hit_this_swing = [] #bodies already damaged by the current swing
 func _process(delta):
 	velocity = Vector2.ZERO
 	if Input.is_action_pressed("ui_left"):
-		$"hero".flip_h = false
-		$"swordd/sword".flip_h = false
-		$"swordd/sword".flip_v = false
-		if $swordd/hitbox_timer.time_left > 0:
-			$"hero".play("attack_side_slash")
-			if $"hero".flip_h == true:
-				$"swordd/sword".flip_h = false
-				$"swordd/sword".position = Vector2(-7, 3)
-			else:
-				$"swordd/sword".flip_h = true
-				$"swordd/sword".position = Vector2(8, 3)
-		else:
-			$"swordd/sword".play("side")
-			$"swordd/sword".position = Vector2(-50, 0)
-		direction = 0
 		velocity.x -= 1
 	if Input.is_action_pressed("ui_up"):
-		$"hero".flip_h = false
-		$"swordd/sword".play("up")
-		$"swordd/sword".flip_h = false
-		$"swordd/sword".flip_v = false
 		velocity.y -= 1
-		direction = 1
-		$"swordd/sword".position = Vector2(30, 10)
 	if Input.is_action_pressed("ui_right"):
-		$"hero".flip_h = true
-		$"swordd/sword".flip_h = true
-		$"swordd/sword".flip_v = false
-		if $swordd/hitbox_timer.time_left > 0:
-			$"hero".play("attack_side_slash")
-			if $"hero".flip_h == true:
-				$"swordd/sword".flip_h = false
-				$"swordd/sword".position = Vector2(-7, 3)
-			else:
-				$"swordd/sword".flip_h = true
-				$"swordd/sword".position = Vector2(8, 3)
-		else:
-			$"swordd/sword".play("side")
-			$"swordd/sword".position = Vector2(59, 2)
-		direction = 0
 		velocity.x += 1
 	if Input.is_action_pressed("ui_down"):
-		$"hero".flip_h = false
-		$"swordd/sword".play("up")
-		$"swordd/sword".flip_h = false
-		$"swordd/sword".flip_v = true
 		velocity.y += 1
-		direction = 2
-		$"swordd/sword".position = Vector2(-29, 37)
+	if $swordd/hitbox_timer.is_stopped(): #don't turn during a swing
+		if $cleave.leads_player():
+			face_towards(Vector2.from_angle($cleave.rotation))
+		else:
+			face_movement()
 	attack_wait -= delta
 	attack_queued -= delta
-	if Input.is_action_just_pressed("attack") and not $cleave.charging():
+	if Input.is_action_just_pressed("attack") and not $cleave.busy():
 		attack_queued = 0.2
-		aim_at_mouse = Input.is_action_just_pressed("mouse left click")
-	if attack_queued > 0 and attack_wait <= 0 and not $cleave.charging():
+		aim_at_mouse = Input.is_action_just_pressed("mouse left click") and not Global.touch_mode
+	if attack_queued > 0 and attack_wait <= 0 and not $cleave.busy():
 		attack_queued = 0.0
 		attack_animation(attack_type) #energy will be checked in the method
 	
@@ -128,6 +92,56 @@ func sprinting(delta):
 	sprint_used -= int(sprint_used)
 	return true
 
+func _input(event):
+	if event.device == InputEvent.DEVICE_ID_EMULATION: #a finger, not a mouse
+		return
+	if event is InputEventMouseButton or (event is InputEventMouseMotion and event.relative != Vector2.ZERO):
+		uses_mouse = true
+	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5):
+		uses_mouse = false
+
+func face_movement():
+	if Input.is_action_pressed("ui_down"):
+		face(Vector2.DOWN)
+	elif Input.is_action_pressed("ui_right"):
+		face(Vector2.RIGHT)
+	elif Input.is_action_pressed("ui_up"):
+		face(Vector2.UP)
+	elif Input.is_action_pressed("ui_left"):
+		face(Vector2.LEFT)
+
+func face_mouse():
+	var to_mouse = get_global_mouse_position() - global_position
+	if to_mouse.length() < 20: #right on top of the player
+		return
+	if absf(to_mouse.x) > absf(to_mouse.y):
+		face(Vector2(signf(to_mouse.x), 0))
+	else:
+		face(Vector2(0, signf(to_mouse.y)))
+
+func face_towards(aim):
+	for side in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		#has to be clearly closer, or the player would flicker when aiming at a diagonal
+		if aim.dot(side) > aim.dot(facing()) + 0.15:
+			face(side)
+
+func face(side):
+	$swordd/sword.flip_v = side == Vector2.DOWN
+	$swordd/sword.flip_h = side == Vector2.RIGHT
+	$hero.flip_h = side == Vector2.RIGHT
+	if side == Vector2.UP:
+		direction = 1
+		$swordd/sword.play("up")
+		$swordd/sword.position = Vector2(30, 10)
+	elif side == Vector2.DOWN:
+		direction = 2
+		$swordd/sword.play("up")
+		$swordd/sword.position = Vector2(-29, 37)
+	else:
+		direction = 0
+		$swordd/sword.play("side")
+		$swordd/sword.position = Vector2(59, 2) if side == Vector2.RIGHT else Vector2(-50, 0)
+
 func move_animation(_velocityy):
 	if $swordd/hitbox_timer.is_stopped():
 		if velocity.y == 0 and velocity.x == 0 and direction == 0:
@@ -136,72 +150,18 @@ func move_animation(_velocityy):
 			$"hero".play("idle_back")
 		elif velocity.y == 0 and velocity.x == 0 and direction == 2:
 			$"hero".play("idle_front")
-		elif direction == 0:
-			$"hero".play("walk_side")
-		elif direction == 1:
-			$"hero".play("walk_up")
-		elif direction == 2: 
-			$"hero".play("walk_down")
+		else:
+			#walking backwards plays the walk in reverse
+			var backwards = velocity.dot(facing()) < 0
+			$hero.play(["walk_side", "walk_up", "walk_down"][direction], -1.0 if backwards else 1.0, backwards)
 			
 func attack_animation(type):
 	if Global.energy_suff():
+		if aim_at_mouse:
+			face_mouse()
 		if type == 0:
 			#if Input.is_action_just_pressed("attack"):
 			if type == 0:	
-				if aim_at_mouse:
-					var mouse_pos = get_global_mouse_position()
-					var distance = (mouse_pos - position).normalized()
-					if (distance.x >= 0.5 and (absf(distance.y)) <= 0.5): #mouse clicked on right
-						direction = 0
-						$"hero".flip_h = true
-						$"swordd/sword".play("side")
-						$"swordd/sword".position = Vector2(8, 3)
-						$"swordd/sword".flip_h = true
-						$"swordd/sword".flip_v = false
-						
-						$swordd/sword_hitbox_side_right.disabled = false
-						$"swordd/sword".flip_h = false
-						$"swordd/sword".position = Vector2(-7, 3)
-					elif (distance.x < 0.5 and (absf(distance.y)) <= 0.5): #mouse clicked on left
-						direction = 0
-						$"hero".flip_h = false
-						$"swordd/sword".play("side")
-						$"swordd/sword".position = Vector2(-50, 0)
-						$"swordd/sword".flip_h = false
-						$"swordd/sword".flip_v = false
-						
-						$swordd/sword_hitbox_side_left.disabled = false
-						$"swordd/sword".flip_h = true
-						$"swordd/sword".position = Vector2(8, 3)
-						$swordd/sword.z_index = 3
-					elif 0.5 > distance.y and distance.y < 0: #mouse clicked on top
-						direction = 1
-						$"hero".flip_h = false
-						$"swordd/sword".play("up")
-						$"swordd/sword".flip_h = false
-						$"swordd/sword".flip_v = false
-						$"swordd/sword".position = Vector2(30, 10)
-						
-						$swordd/sword_hitbox_up.disabled = false
-						$swordd/sword.z_index = 0
-						$"hero".flip_h = false
-						$"hero".play("attack_back_slash")
-						$slash_sound.play()
-						$"swordd/sword".position = Vector2(28, -2)
-					elif distance.y >= 0: #mouse clicked on bottom
-						direction = 2
-						$"hero".flip_h = false
-						$"swordd/sword".play("up")
-						$"swordd/sword".flip_h = false
-						$"swordd/sword".flip_v = true
-						$"swordd/sword".position = Vector2(-29, 37)
-						
-						$swordd/sword_hitbox_down.disabled = false
-						$"hero".flip_h = false
-						$"hero".play("attack_front_slash")
-						$slash_sound.play()
-						$"swordd/sword".position = Vector2(-13, 37)
-
 				if direction == 0 :
 					$"hero".play("attack_side_slash")
 					$slash_sound.play()
