@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://dmqcxxicl0d0i"]
+[gd_scene load_steps=15 format=3 uid="uid://dmqcxxicl0d0i"]
 
 [ext_resource type="Script" path="res://Levels/main_menu.gd" id="1_tj4gb"]
 [ext_resource type="PackedScene" uid="uid://u0bkmsttce0b" path="res://Levels/bg.tscn" id="2_paaua"]
@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://byo7b6732k78g" path="res://assets/GUI/settings_hover.PNG" id="7_euexl"]
 [ext_resource type="Texture2D" path="res://assets/GUI/info.PNG" id="info"]
 [ext_resource type="Texture2D" path="res://assets/GUI/info_hover.PNG" id="info_hover"]
+[ext_resource type="AudioStream" uid="uid://qm41cb702rdl" path="res://assets/Audio/sword_hit_air.mp3" id="throw"]
 
 [sub_resource type="AtlasTexture" id="button"]
 atlas = ExtResource("4_pq4te")
@@ -153,6 +154,10 @@ offset_bottom = 924.0
 scale = Vector2(0.265134, 0.265134)
 texture_normal = ExtResource("info")
 texture_hover = ExtResource("info_hover")
+
+[node name="sword_throw" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("throw")
+bus = &"Sfx"
 
 [node name="start_screen" type="ColorRect" parent="."]
 visible = false
