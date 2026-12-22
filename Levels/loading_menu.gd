@@ -5,7 +5,7 @@ var tips = ["Tip : It costs 5 energy to attack. Use and time your attacks wisely
 			"Tip : You can attack while moving by using mouse left click.",
 			"Tip : The commander has high attack damage but long windup time.",
 			"Tip : Hold Shift to sprint. It drains your energy, so save some for attacking!",
-			"Tip : Surrounded? Press Q to cleave everything in front of you. It costs 30 energy and needs 30 seconds to recharge.",
+			"Tip : Surrounded? Press Q to aim a cleave, then click to slash everything in the cone. It costs 30 energy and recharges in 30 seconds.",
 			"Tip : Don't overspam your attacks.",
 			"Tip : The damage powerup not only gives you bonus attack damage, but also increases your attack range!"]
 var done = false

@@ -16,6 +16,8 @@ var score = 0
 var touch_mode = false
 var cleave_cooldown = 0.0 #seconds until the cleave can be used again
 var cleave_cost = 30 #set by Player/cleave.gd
+var cleave_aim = Vector2.ZERO #direction from the touch pad, zero when it isn't used
+var cleave_held = false #a finger is on the touch pad
 var high_score = 0
 const SAVE_PATH = "user://highscore.cfg"
 

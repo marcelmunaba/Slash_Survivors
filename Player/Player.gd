@@ -27,6 +27,7 @@ var speed = Global.speed
 var attack_wait = 0.0 #seconds until the next attack is allowed
 var attack_queued = 0.0 #a press that comes a bit too early still counts for this many seconds
 var aim_at_mouse = false #the attack was a mouse click
+var uses_mouse = false #false for touch and gamepad
 var sprint_used = 0.0 #energy used by sprinting that is not yet taken from the bar
 var exhausted = false #ran out of energy while sprinting: let go of sprint to use it again
 var attack_type = 0 #0 = slash
@@ -52,12 +53,14 @@ func _process(delta):
 		velocity.y += 1
 	attack_wait -= delta
 	attack_queued -= delta
-	if Input.is_action_just_pressed("attack") and not $cleave.charging():
+	if Input.is_action_just_pressed("attack") and not $cleave.busy():
 		attack_queued = 0.2
-		aim_at_mouse = Input.is_action_just_pressed("mouse left click")
-	var attacking = attack_queued > 0 and attack_wait <= 0 and not $cleave.charging()
+		aim_at_mouse = Input.is_action_just_pressed("mouse left click") and not Global.touch_mode
+	var attacking = attack_queued > 0 and attack_wait <= 0 and not $cleave.busy()
 	#the hero keeps facing the way he swings until the swing is over
-	if swing_time < 0 or attacking:
+	if swing_time < 0 and $cleave.leads_player():
+		face_towards(Vector2.from_angle($cleave.rotation))
+	elif swing_time < 0 or attacking:
 		face_movement()
 	if attacking:
 		attack_queued = 0.0
@@ -124,28 +127,42 @@ func sprinting(delta):
 	sprint_used -= int(sprint_used)
 	return true
 
-func face_movement():
-	if Input.is_action_pressed("ui_left"):
-		face(0, false)
-	if Input.is_action_pressed("ui_up"):
-		face(1)
-	if Input.is_action_pressed("ui_right"):
-		face(0, true)
-	if Input.is_action_pressed("ui_down"):
-		face(2)
+func _input(event):
+	if event.device == InputEvent.DEVICE_ID_EMULATION: #a finger, not a mouse
+		return
+	if event is InputEventMouseButton or (event is InputEventMouseMotion and event.relative != Vector2.ZERO):
+		uses_mouse = true
+	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5):
+		uses_mouse = false
 
-func face(new_direction, right = false):
-	direction = new_direction
-	$hero.flip_h = right
+func face_movement():
+	if Input.is_action_pressed("ui_down"):
+		face(Vector2.DOWN)
+	elif Input.is_action_pressed("ui_right"):
+		face(Vector2.RIGHT)
+	elif Input.is_action_pressed("ui_up"):
+		face(Vector2.UP)
+	elif Input.is_action_pressed("ui_left"):
+		face(Vector2.LEFT)
+
+func face(side):
+	direction = 1 if side == Vector2.UP else 2 if side == Vector2.DOWN else 0
+	$hero.flip_h = side == Vector2.RIGHT
 
 func face_mouse():
-	var distance = (get_global_mouse_position() - position).normalized()
-	if absf(distance.y) <= 0.5:
-		face(0, distance.x >= 0.5)
-	elif distance.y < 0:
-		face(1)
+	var to_mouse = get_global_mouse_position() - global_position
+	if to_mouse.length() < 20: #right on top of the player
+		return
+	if absf(to_mouse.x) > absf(to_mouse.y):
+		face(Vector2(signf(to_mouse.x), 0))
 	else:
-		face(2)
+		face(Vector2(0, signf(to_mouse.y)))
+
+func face_towards(aim):
+	for side in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		#has to be clearly closer, or the player would flicker when aiming at a diagonal
+		if aim.dot(side) > aim.dot(facing()) + 0.15:
+			face(side)
 
 func move_animation(running = false):
 	var action = "idle"
@@ -153,7 +170,9 @@ func move_animation(running = false):
 		action = "run"
 	elif velocity != Vector2.ZERO:
 		action = "walk"
-	$hero.play(action + "_" + VIEWS[direction])
+	#moving backwards plays the steps in reverse
+	var backwards = velocity.dot(facing()) < 0
+	$hero.play(action + "_" + VIEWS[direction], -1.0 if backwards else 1.0, backwards)
 	place_sword()
 
 func attack_animation(type):
