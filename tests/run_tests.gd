@@ -147,7 +147,7 @@ func test_enemies_walk_around_obstacles() -> void:
 			enemy.damage = 0
 			enemies.append(enemy)
 		enemies[1].get_node("attacking_range").scale *= 0.3 #or he shoots from where he starts
-		await frames(300)
+		await frames(400) #the slowest one needs about 300
 		for enemy in enemies:
 			check(enemy.in_reach, true, "%s reached the player around the %s" % [enemy.name, place])
 			enemy.free()
@@ -504,6 +504,55 @@ func test_menu_intro_plays_once() -> void:
 	add_child(menu)
 	check(menu.get_node("Button").modulate.a, 1.0, "menu when coming back")
 	menu.free()
+
+func test_info_page() -> void:
+	Global.first_run = true
+	Global.before_run = true
+	var info: Control = load("res://Levels/info.tscn").instantiate()
+	add_child(info)
+	player.get_node("hero/energy_timer").stop() #the level behind the page
+	Global.energy = 50
+	for i in info.tabs.size():
+		check(info.page, i, "page")
+		check(info.tabs[i].button_pressed, true, "tab selected")
+		await frames(200) #long enough to play every snippet
+		if i < info.tabs.size() - 1:
+			info._on_next_pressed()
+	check(Global.energy, 50, "energy, the snippets don't use or give any")
+	check(info.get_node("next/label").text, "PLAY", "last button before the first run")
+	info.play()
+	info.get_node("button_delay").stop()
+	info.free()
+	check(Global.first_run, false, "first run after the page")
+	Global.first_run = true
+	Global.load_high_score()
+	check(Global.first_run, false, "first run after starting the game again")
+	Global.before_run = false
+	info = load("res://Levels/info.tscn").instantiate()
+	add_child(info)
+	check(info.get_node("skip").visible, false, "skip button from the menu")
+	info.open(4)
+	check(info.get_node("next/label").text, "DONE", "last button from the menu")
+	info.free()
+
+func test_info_fits_the_page() -> void:
+	#there is no window here, so the fonts would be made for a tiny one and measured wrong
+	TextServerManager.get_primary_interface().font_set_global_oversampling(1)
+	for mobile: bool in [false, true]:
+		Global.mobile = mobile
+		var info: Control = load("res://Levels/info.tscn").instantiate()
+		add_child(info)
+		for i in info.tabs.size():
+			info.open(i)
+			await frames(3)
+			for label: Label in info.get_node("page").find_children("*", "Label", true, false):
+				var height: float = label.get_line_count() * (label.get_line_height() + label.get_theme_constant("line_spacing"))
+				var top: float = label.global_position.y
+				if label.vertical_alignment == VERTICAL_ALIGNMENT_CENTER:
+					top += (label.size.y - height) / 2
+				check(top + height < 612, true, "room for '%s'" % label.text)
+		info.free()
+	Global.mobile = false
 
 #--- Mobile ---
 
