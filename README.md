@@ -64,4 +64,14 @@ Normal mode - A hack and slash mode with objectives and expanding maps. Currentl
 
 **Tests :**
 
-`godot --headless --path . res://tests/run_tests.tscn` checks the rules of the game (damage, energy, powerups, difficulty, cleave) without opening a window. Run it after changing a script.
+These check the rules of the game (damage, energy, powerups, difficulty, cleave, touch) without opening a window. Run them after changing a script. On a Mac, in the project folder:
+
+```bash
+/Applications/Godot.app/Contents/MacOS/Godot --headless --import
+```
+
+```bash
+/Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 res://tests/run_tests.tscn
+```
+
+The last line says how many checks failed.

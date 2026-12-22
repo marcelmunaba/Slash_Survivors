@@ -1,6 +1,6 @@
 extends Node
 #Plays small pieces of the real level and checks the rules. Every method that starts with test_ is run in a
-#fresh level. Run it with: godot --headless --path . res://tests/run_tests.tscn
+#fresh level. The README says how to run it
 #Ends with exit code 1 if a check failed
 
 const LEVEL = preload("res://Levels/level.tscn")
@@ -319,3 +319,23 @@ func test_cleave_with_the_touch_pad() -> void:
 	check(player.cleave.charging(), true, "charging")
 	level.get_node("CanvasLayer/pause_menu/enable_touch/Touch").button_pressed = false
 	check(level.touch_controls.size(), 0, "touch controls afterwards")
+
+#--- Touch ---
+
+func tap(button: TouchScreenButton, pressed: bool) -> void:
+	var touch: InputEventScreenTouch = InputEventScreenTouch.new()
+	touch.position = button.get_global_transform_with_canvas() * (button.texture_normal.get_size() / 2)
+	touch.pressed = pressed
+	get_viewport().push_input(touch, true) #true: the position is already in the game's 1280x720
+
+func test_every_tap_on_the_touch_button_attacks() -> void:
+	level.get_node("CanvasLayer/pause_menu/enable_touch/Touch").button_pressed = true
+	await frames(2)
+	var button: TouchScreenButton = level.touch_controls[1].get_node("Base/Tip")
+	for energy_left: int in [95, 90]:
+		tap(button, true)
+		await frames(3)
+		check(Global.energy, energy_left, "energy")
+		tap(button, false)
+		await frames(20)
+	check(Global.energy, 90, "energy when nothing is pressed")
