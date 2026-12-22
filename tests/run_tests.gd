@@ -246,20 +246,20 @@ func test_powerups() -> void:
 func test_difficulty_follows_the_score() -> void:
 	await frames(2)
 	check(spawner.tier_index, 0, "tier at the start")
-	Global.score = 260
+	Global.score = 500
 	await frames(2)
-	check(spawner.tier_index, 2, "tier at 260")
-	check(Global.damage, 20, "damage at 260")
-	check(spawner.get_node("enemy_spawn_5").is_stopped(), false, "fifth spawn point used")
-	Global.score = 1300
+	check(spawner.tier_index, 2, "tier at 500")
+	check(Global.damage, 20, "damage at 500")
+	check(spawner.get_node("enemy_spawn_4").is_stopped(), false, "fourth spawn point used")
+	Global.score = 2100
 	await frames(2)
-	check(spawner.endless_level, 2, "endless level at 1300")
-	check(spawner.boss_health, 390, "boss health at 1300")
+	check(spawner.endless_level, 2, "endless level at 2100")
+	check(spawner.boss_health, 390, "boss health at 2100")
 
 func test_new_tier_keeps_damage_up() -> void:
 	await frames(2)
 	pick_up(0)
-	Global.score = 260
+	Global.score = 500
 	await frames(2)
 	check(Global.damage, 40, "damage")
 

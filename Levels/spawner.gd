@@ -8,9 +8,9 @@ const ARCHER = preload("res://Enemy/archer.tscn")
 const MINI_BOSS = preload("res://Enemy/mini_boss.tscn")
 const POWERUP = preload("res://Levels/powerups.tscn")
 #most enemies alive at the same time
-const MAX_ARCHERS = 5 #so arrows stay dodgeable
-const MAX_SOLDIERS = 40
-const MAX_BOSSES = 6
+const MAX_ARCHERS = 4 #so arrows stay dodgeable
+const MAX_SOLDIERS = 18
+const MAX_BOSSES = 3
 #each timer always spawns at the same marker
 const SOLDIER_TIMERS = {
 	"enemy_spawn_1": "Marker2D", "enemy_spawn_2": "Marker2D2", "enemy_spawn_3": "Marker2D3",
@@ -25,26 +25,26 @@ const BOSS_TIMERS = {
 const TIERS = [
 	{"score": 0, "text": "", "color": Color.WHITE,
 		"damage": 15, "soldier_health": 15, "boss_health": 150, "boss_damage": 15,
-		"soldiers": [10, 10, 10, 0, 0, 0], "bosses": [60, 0, 0], "archers": 10},
-	{"score": 150, "text": "DIFFICULTY+", "color": Color(1, 0.8, 0.38),
+		"soldiers": [12, 12, 12, 0, 0, 0], "bosses": [60, 0, 0], "archers": 12},
+	{"score": 200, "text": "DIFFICULTY+", "color": Color(1, 0.8, 0.38),
 		"damage": 15, "soldier_health": 15, "boss_health": 180, "boss_damage": 15,
-		"soldiers": [8, 8, 8, 10, 0, 0], "bosses": [45, 0, 0], "archers": 8},
-	{"score": 250, "text": "DIFFICULTY++\nBASE DAMAGE+", "color": Color(0.98, 0.62, 0.25),
+		"soldiers": [10, 10, 12, 0, 0, 0], "bosses": [50, 0, 0], "archers": 10},
+	{"score": 450, "text": "DIFFICULTY++\nBASE DAMAGE+", "color": Color(0.98, 0.62, 0.25),
 		"damage": 20, "soldier_health": 35, "boss_health": 220, "boss_damage": 17,
-		"soldiers": [6, 6, 6, 8, 10, 0], "bosses": [40, 0, 0], "archers": 6},
-	{"score": 400, "text": "DIFFICULTY+++\nBASE DAMAGE++", "color": Color(0.93, 0.4, 0.27),
+		"soldiers": [9, 9, 9, 14, 0, 0], "bosses": [45, 0, 0], "archers": 9},
+	{"score": 800, "text": "DIFFICULTY+++\nBASE DAMAGE++", "color": Color(0.93, 0.4, 0.27),
 		"damage": 30, "soldier_health": 45, "boss_health": 270, "boss_damage": 20,
-		"soldiers": [6, 6, 6, 6, 8, 10], "bosses": [20, 55, 0], "archers": 5},
-	{"score": 700, "text": "DIFFICULTY++++\nBASE DAMAGE+++", "color": Color(0.97, 0.3, 0.3),
+		"soldiers": [8, 8, 8, 12, 14, 0], "bosses": [30, 70, 0], "archers": 8},
+	{"score": 1300, "text": "DIFFICULTY++++\nBASE DAMAGE+++", "color": Color(0.97, 0.3, 0.3),
 		"damage": 40, "soldier_health": 60, "boss_health": 330, "boss_damage": 23,
-		"soldiers": [4, 4, 4, 6, 6, 8], "bosses": [20, 30, 45], "archers": 4},
+		"soldiers": [7, 7, 7, 9, 10, 14], "bosses": [30, 45, 70], "archers": 6},
 ]
-const ENDLESS_STEP = 300 #points per endless level, after the last tier
-const ENDLESS_SPAWN = 0.92 #times the spawn time, per endless level
+const ENDLESS_STEP = 400 #points per endless level, after the last tier
+const ENDLESS_SPAWN = 0.94 #times the spawn time, per endless level
 #shortest seconds between two spawns of one timer
-const MIN_SOLDIER_TIME = 2.0
-const MIN_BOSS_TIME = 12.0
-const MIN_ARCHER_TIME = 2.5
+const MIN_SOLDIER_TIME = 3.0
+const MIN_BOSS_TIME = 18.0
+const MIN_ARCHER_TIME = 4.0
 
 @export var world: Node2D #the enemies and powerups are added here
 var tier_index: int = -1 #current entry of TIERS
