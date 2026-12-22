@@ -1,13 +1,12 @@
 extends CharacterBody2D
 
 const ATTACK_DELAY = 0.3 #shortest time between two attacks, in seconds. Longer than a swing (hitbox_timer)
-const MOUSE_IDLE = 1.5 #seconds after which a still mouse no longer decides where the player looks
 const SPRINT_BOOST = 1.6 #times the normal speed
 const SPRINT_COST = 10.0 #energy per second
 var speed = Global.speed
 var attack_wait = 0.0 #seconds until the next attack is allowed
 var attack_queued = 0.0 #a press that comes a bit too early still counts for this many seconds
-var mouse_time = 0.0 #seconds left in which the player looks at the mouse
+var aim_at_mouse = false #the attack was a mouse click
 var uses_mouse = false #false for touch and gamepad
 var sprint_used = 0.0 #energy used by sprinting that is not yet taken from the bar
 var exhausted = false #ran out of energy while sprinting: let go of sprint to use it again
@@ -25,18 +24,16 @@ func _process(delta):
 		velocity.x += 1
 	if Input.is_action_pressed("ui_down"):
 		velocity.y += 1
-	mouse_time -= delta
 	if $swordd/hitbox_timer.is_stopped(): #don't turn during a swing
 		if $cleave.leads_player():
 			face_towards(Vector2.from_angle($cleave.rotation))
-		elif mouse_time > 0 and not Global.touch_mode:
-			face_mouse()
 		else:
 			face_movement()
 	attack_wait -= delta
 	attack_queued -= delta
 	if Input.is_action_just_pressed("attack") and not $cleave.busy():
 		attack_queued = 0.2
+		aim_at_mouse = Input.is_action_just_pressed("mouse left click") and not Global.touch_mode
 	if attack_queued > 0 and attack_wait <= 0 and not $cleave.busy():
 		attack_queued = 0.0
 		attack_animation(attack_type) #energy will be checked in the method
@@ -99,7 +96,6 @@ func _input(event):
 	if event.device == InputEvent.DEVICE_ID_EMULATION: #a finger, not a mouse
 		return
 	if event is InputEventMouseButton or (event is InputEventMouseMotion and event.relative != Vector2.ZERO):
-		mouse_time = MOUSE_IDLE
 		uses_mouse = true
 	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5):
 		uses_mouse = false
@@ -118,7 +114,10 @@ func face_mouse():
 	var to_mouse = get_global_mouse_position() - global_position
 	if to_mouse.length() < 20: #right on top of the player
 		return
-	face_towards(to_mouse.normalized())
+	if absf(to_mouse.x) > absf(to_mouse.y):
+		face(Vector2(signf(to_mouse.x), 0))
+	else:
+		face(Vector2(0, signf(to_mouse.y)))
 
 func face_towards(aim):
 	for side in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
@@ -158,6 +157,8 @@ func move_animation(_velocityy):
 			
 func attack_animation(type):
 	if Global.energy_suff():
+		if aim_at_mouse:
+			face_mouse()
 		if type == 0:
 			#if Input.is_action_just_pressed("attack"):
 			if type == 0:	
