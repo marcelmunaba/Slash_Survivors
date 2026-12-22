@@ -88,6 +88,8 @@ func move(delta: float) -> void:
 	if running:
 		velocity = velocity.limit_length(1) * minf(Global.speed * SPRINT_BOOST, Global.MAX_SPEED)
 		hero.speed_scale = minf(hero.speed_scale, 1.5) #the run is already fast
+	elif Global.speed_boosted() and velocity != Vector2.ZERO:
+		hero.speed_scale = 1.0 #he runs too, about as fast as a normal sprint
 	$dust_layer/dust.emitting = running and get_real_velocity().length() > 10
 	move_and_slide()
 	animate(delta, running)
@@ -96,11 +98,11 @@ func animate(delta: float, running: bool) -> void:
 	if hero.swinging():
 		hero.update_swing(delta)
 		if not hero.swinging(): #just ended
-			hero.move(velocity)
+			hero.move(velocity, Global.speed_boosted() and velocity != Vector2.ZERO)
 	elif cleave.charging():
 		hero.show_stance(cleave.charge, velocity != Vector2.ZERO)
 	else:
-		hero.move(velocity, running)
+		hero.move(velocity, running or (Global.speed_boosted() and velocity != Vector2.ZERO))
 
 #uses energy and returns true while the player is sprinting
 func sprinting(delta: float) -> bool:
