@@ -1,6 +1,10 @@
 extends CanvasLayer
 #The bars, score and messages over the level. Only updates when a number changes
 
+const ENERGY_SPEED = 40.0 #per second, how fast the bar follows when a lot changes at once
+
+var shown_energy: float = Global.energy
+
 func _ready() -> void:
 	Global.stats_changed.connect(update_stats)
 	update_stats()
@@ -9,10 +13,17 @@ func update_stats() -> void:
 	$score_texture/score.text = ": " + str(Global.score)
 	$health_bar/Label.text = str(Global.health) + "%"
 	$health_bar.value = Global.health
-	$energy_bar/Label2.text = str(Global.energy) + "%"
-	$energy_bar.value = Global.energy
+	set_process(true)
 	$poweruplabel1.text = "DAMAGE UP!" if Global.damage_boosted() else ""
 	$poweruplabel2.text = "SPEED UP!" if Global.speed_boosted() else ""
+
+#counts to the new energy instead of jumping there
+func _process(delta: float) -> void:
+	shown_energy = move_toward(shown_energy, Global.energy, ENERGY_SPEED * delta)
+	$energy_bar/Label2.text = str(roundi(shown_energy)) + "%"
+	$energy_bar.value = shown_energy
+	if shown_energy == Global.energy:
+		set_process(false)
 
 #a big message that disappears by itself
 func announce(text: String, color: Color) -> void:

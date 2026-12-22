@@ -70,6 +70,9 @@ func show_for_platform(node: Node) -> void:
 func damage_boosted() -> bool:
 	return damage > base_damage
 
+func energy_boosted() -> bool:
+	return rate > 1
+
 func speed_boosted() -> bool:
 	return speed > base_speed
 

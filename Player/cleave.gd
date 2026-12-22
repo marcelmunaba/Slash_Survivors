@@ -6,6 +6,7 @@ extends Node2D
 
 signal slashed
 
+const ENERGY_BOOST = 2 #times as fast ready again with the energy powerup
 const COST = 30 #energy, 30% of the full bar
 const COOLDOWN = 30.0
 const WINDUP = 0.7 #seconds of charging before the slash
@@ -68,7 +69,7 @@ func _process(delta: float) -> void:
 		if charge >= WINDUP:
 			slash()
 		return
-	cooldown = maxf(cooldown - delta, 0)
+	cooldown = maxf(cooldown - delta * (ENERGY_BOOST if Global.energy_boosted() else 1), 0)
 	if aiming:
 		update_aim()
 	elif Input.is_action_just_pressed("cleave"):

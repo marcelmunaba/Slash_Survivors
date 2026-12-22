@@ -79,31 +79,28 @@ func show_basics() -> void:
 		var controls: Control = TOUCH_CONTROLS.instantiate()
 		controls.position = Vector2(-40, 15)
 		$page.add_child(controls)
+		var attack: Label = controls.get_node("attack/name")
+		attack.text = "basic attack"
+		attack.add_theme_font_size_override("font_size", 28)
 	else:
 		show_keys()
 	var rules: Array = [
-		["health_filled", "Enemies take your health. At 0% the run is over."],
-		["energy", "Attacks, sprinting and the cleave use energy. You get %d back every %s seconds, and more for every kill." % [Player.ENERGY_REGEN, regen_time()]],
-		["score", "Every kill gives points. The more points, the more and the stronger the enemies."],
-		["speed", "Powerups appear on the map. Walk over them to use them."]]
+		["health_filled", "Stay alive! The run ends at 0% health."],
+		["energy", "Moves use energy. You regain %d per second, plus some per kill." % Player.ENERGY_REGEN],
+		["score", "Kills give points. More points bring stronger enemies."],
+		["speed", "Walk over a powerup to use it."]]
 	for i in rules.size():
 		var top: float = 250 + i * 60
 		icon($page, ICONS % rules[i][0], Rect2(40, top, 46, 46))
 		text($page, rules[i][1], Rect2(110, top, WIDTH - 130, 46), 20, CREAM, HORIZONTAL_ALIGNMENT_LEFT)
 
-func regen_time() -> String:
-	var player: Node = HeroSnippet.PLAYER.instantiate()
-	var time: float = player.get_node("hero/energy_timer").wait_time
-	player.free()
-	return str(time)
-
 func show_keys() -> void:
-	var controls: Array = [["Move", "or arrow keys", ["W", "A", "S", "D"]], ["Attack", "or left click", ["Space"]],
+	var controls: Array = [["Move", "or arrow keys", ["W", "A", "S", "D"]], ["Basic attack", "or left click", ["Space"]],
 		["Sprint", "hold", ["Shift"]], ["Cleave", "then click", ["Q"]], ["Pause", "", ["Esc"]]]
-	var places: Array = [0.0, 340.0, 560.0, 780.0, 1000.0]
+	var places: Array = [0.0, 320.0, 630.0, 830.0, 1030.0]
 	for i in controls.size():
 		var keys: Array = controls[i][2]
-		var width: float = 320.0 if keys.size() > 1 else 200.0
+		var width: float = [300.0, 290.0, 180.0, 180.0, 170.0][i]
 		var box: Control = card(Rect2(places[i], 10, width, 205))
 		for k in keys.size():
 			icon(box, KEYS % keys[k], Rect2((width - keys.size() * 74) / 2 + k * 74 - 6, 18, 86, 86))
@@ -111,13 +108,13 @@ func show_keys() -> void:
 		text(box, controls[i][1], Rect2(0, 152, width, 36), 18, CREAM)
 
 func show_hero() -> void:
-	var stats: Array = [["Health", Global.MAX_HEALTH], ["Energy", Global.MAX_ENERGY], ["Damage", Global.START_DAMAGE], ["Speed", Global.START_SPEED]]
+	var stats: Array = [["Health", Global.MAX_HEALTH], ["Energy", Global.MAX_ENERGY], ["Base damage", Global.START_DAMAGE], ["Speed", Global.START_SPEED]]
 	for i in stats.size():
-		text($page, "%s %d" % stats[i], Rect2(i * WIDTH / 4, 5, WIDTH / 4, 40), 26, GOLD)
+		text($page, "%s %d" % stats[i], Rect2(i * WIDTH / 4, 5, WIDTH / 4, 40), 22, GOLD)
 	var moves: Array = [
-		["attack", "Attack", "%d energy\n\nHits everything in front of you, at most every %s seconds." % [Player.ATTACK_COST, Player.ATTACK_DELAY]],
-		["sprint", "Sprint", "%d energy per second\n\n%s times your speed, to get away or to reach the archers." % [Player.SPRINT_COST, Player.SPRINT_BOOST]],
-		["cleave", "Cleave", "%d energy, every %d seconds\n\n%d times your damage to everything in the cone. Heals %d%% of it." % [
+		["attack", "Basic attack", "%d energy\n\nHits all enemies in front of you." % Player.ATTACK_COST],
+		["sprint", "Sprint", "%d energy per second\n\n%sx speed" % [Player.SPRINT_COST, Player.SPRINT_BOOST]],
+		["cleave", "Cleave", "%d energy\n%d seconds cooldown\n\n%dx damage in a cone\n%d%% lifesteal" % [
 			Cleave.COST, Cleave.COOLDOWN, Cleave.DAMAGE_TIMES, roundi(Cleave.LIFESTEAL * 100)]]]
 	for i in moves.size():
 		var snippet: HeroSnippet = HeroSnippet.new()
@@ -131,9 +128,9 @@ func show_hero() -> void:
 func show_enemies() -> void:
 	var last: Dictionary = Spawner.TIERS[-1]
 	var kinds: Array = [
-		[Spawner.SOLDIER, "Soldier", last.soldier_health, 0, "Strikes from close by. Step aside when he lights up."],
-		[Spawner.ARCHER, "Archer", 0, 0, "Shoots from afar, so chase him. Any hit kills him."],
-		[Spawner.MINI_BOSS, "Commander", last.boss_health, last.boss_damage, "Slow, but hits hard. Back off when his sword heats up."]]
+		[Spawner.SOLDIER, "Soldier", last.soldier_health, 0, "Step aside when he lights up."],
+		[Spawner.ARCHER, "Archer", 0, 0, "Shoots from afar. Dies in one hit."],
+		[Spawner.MINI_BOSS, "Commander", last.boss_health, last.boss_damage, "Slow but strong. Back off when his sword glows."]]
 	for i in kinds.size():
 		var enemy: Enemy = kinds[i][0].instantiate()
 		var stats: String = "Health %s\nDamage %s\nSpeed %d\nPoints %d, energy +%d" % [
@@ -150,25 +147,30 @@ func growing(first: int, last: int) -> String:
 func show_powerups() -> void:
 	var powerup: Node = Spawner.POWERUP.instantiate()
 	var time: int = powerup.get_node("buff_timer").wait_time
-	var frames: SpriteFrames = powerup.get_node("icon").sprite_frames
 	powerup.free()
 	var kinds: Array = [
-		["Damage up", "+%d damage and a longer reach.\n\n%d seconds" % [Powerup.DAMAGE_BONUS, time]],
-		["Energy", "Energy comes back %d times as fast.\n\n%d seconds" % [Powerup.ENERGY_RATE, time]],
-		["Health", "+%d health.\n\nRight away" % Powerup.HP_BONUS],
-		["Speed up", "+%d speed. You run without using energy.\n\n%d seconds" % [Powerup.SPEED_BONUS, time]]]
+		["Damage up", "+%d damage\nLonger reach\n\n%d seconds" % [Powerup.DAMAGE_BONUS, time]],
+		["Energy", "%dx energy regain\n%dx faster cleave cooldown\n\n%d seconds" % [Powerup.ENERGY_RATE, Cleave.ENERGY_BOOST, time]],
+		["Health", "+%d health\n\nInstant" % Powerup.HP_BONUS],
+		["Speed up", "+%d speed\nFree sprint\n\n%d seconds" % [Powerup.SPEED_BONUS, time]]]
 	for i in kinds.size():
-		var snippet: Sprite2D = Sprite2D.new()
-		snippet.texture = frames.get_frame_texture(Powerup.ICONS[i], 0)
+		var snippet: PowerupIcon = take_icon()
 		snippet_card(i, 4, 5, snippet, kinds[i][0], kinds[i][1])
-		snippet.scale = Vector2.ONE * 0.13
-		var bob: Tween = snippet.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-		bob.tween_property(snippet, "position:y", snippet.position.y - 8, 0.7)
-		bob.tween_property(snippet, "position:y", snippet.position.y + 8, 0.7)
+		snippet.scale = Vector2.ONE * 0.12
+		snippet.show_kind(Powerup.ICONS[i], Powerup.COLORS[i])
+
+#the spinning picture out of a real powerup
+func take_icon() -> PowerupIcon:
+	var powerup: Node = Spawner.POWERUP.instantiate()
+	var picture: PowerupIcon = powerup.get_node("icon")
+	powerup.remove_child(picture)
+	picture.owner = null
+	powerup.free()
+	return picture
 
 func show_waves() -> void:
-	text($page, "Your points decide how hard it gets. You get stronger too.", Rect2(0, 5, WIDTH, 40), 22, CREAM)
-	var rows: Array = [["Points", "Your damage", "Soldier health", "Commander health", "Enemies a minute"]]
+	text($page, "More points bring stronger enemies, but also more damage for you.", Rect2(0, 5, WIDTH, 40), 22, CREAM)
+	var rows: Array = [["Points", "Base damage", "Soldier health", "Commander health", "Enemies / min"]]
 	for tier: Dictionary in Spawner.TIERS:
 		rows.append([tier.score, tier.damage, tier.soldier_health, tier.boss_health, per_minute(tier)])
 	for y in rows.size():
@@ -176,7 +178,7 @@ func show_waves() -> void:
 		row.color = SHADE if y == 0 else CARD
 		for x in rows[y].size():
 			text(row, str(rows[y][x]), Rect2(x * WIDTH / 5, 0, WIDTH / 5, 50), 17 if y == 0 else 24, GOLD if y == 0 or x == 0 else CREAM)
-	text($page, "After that, every %d points start an endless level: the enemies come faster and get stronger, but you don't." % Spawner.ENDLESS_STEP,
+	text($page, "Then the enemies get faster and stronger every %d points." % Spawner.ENDLESS_STEP,
 		Rect2(40, 415, WIDTH - 80, 70), 20, CREAM)
 
 func per_minute(tier: Dictionary) -> int:

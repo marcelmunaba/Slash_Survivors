@@ -18,7 +18,6 @@ func _ready() -> void:
 	add_child(player)
 	hero = player.hero
 	cleave = player.cleave
-	hero.get_node("energy_timer").stop()
 	for sound: AudioStreamPlayer in cleave.find_children("*", "AudioStreamPlayer"):
 		sound.stream = null
 	for part: Node in [hero, cleave.get_node("effect"), cleave.aura, player.get_node("dust_layer/dust")]:

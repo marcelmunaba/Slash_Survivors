@@ -237,6 +237,27 @@ func test_every_direction_uses_its_hitbox() -> void:
 		check(player.hero.facing(), side, "facing")
 		check(String(player.active_hitbox().name), expected[side], "hitbox")
 
+func test_energy_comes_back_steadily() -> void:
+	var hud: CanvasLayer = level.get_node("CanvasLayer")
+	for rate: int in [1, 3]:
+		Global.energy = 50
+		Global.rate = rate
+		await frames(30)
+		var last: int = Global.energy
+		var start: int = last
+		var bar: float = hud.get_node("energy_bar").value
+		var steady: bool = true
+		for i in 120:
+			await frames(1)
+			steady = steady and Global.energy - last <= 1 and hud.get_node("energy_bar").value - bar <= 1
+			last = Global.energy
+			bar = hud.get_node("energy_bar").value
+		check(steady, true, "one by one")
+		check_near(last - start, 4 * rate, 1, "energy in 2 seconds")
+	Global.energy = 100
+	await frames(90)
+	check(hud.get_node("energy_bar").value, 100.0, "bar after a big change")
+
 func test_sprint_is_faster_and_uses_energy() -> void:
 	Input.action_press("ui_down")
 	Input.action_press("sprint")
@@ -260,6 +281,19 @@ func pick_up(kind: int) -> Node2D:
 	powerup.id = kind
 	powerup._on_area_entered(null)
 	return powerup
+
+func test_powerup_spins_until_picked_up() -> void:
+	var powerup: Node2D = POWERUP.instantiate()
+	powerup.position = Vector2(5000, 5000)
+	level.get_node("ysort").add_child(powerup)
+	var icon: PowerupIcon = powerup.get_node("icon")
+	await frames(10)
+	var turn: float = icon.material.get_shader_parameter("turn")
+	await frames(10)
+	check(icon.material.get_shader_parameter("turn") != turn, true, "turning")
+	check(icon.get_node("glow").self_modulate, powerup.COLORS[powerup.id], "glow color")
+	powerup._on_area_entered(null)
+	check(icon.get_node("glow").is_visible_in_tree() or powerup.get_node("shadow").visible, false, "still seen after the pick up")
 
 func test_powerups() -> void:
 	Global.health = 50
@@ -356,6 +390,18 @@ func test_cleave_heals() -> void:
 	check(Global.health, 68, "health, 30% of 45 from the boss and the 15 the soldier had")
 	check(player.get_node("cleave_note").text, "+18", "note")
 
+func test_energy_powerup_halves_the_cooldown() -> void:
+	var cleave: Cleave = player.cleave
+	cleave.cooldown = 20
+	await frames(60)
+	check_near(cleave.cooldown, 19, 0.1, "cooldown after a second")
+	var powerup: Node2D = pick_up(1) #with full energy
+	await frames(60)
+	check_near(cleave.cooldown, 17, 0.1, "cooldown after a second with the powerup")
+	powerup._on_buff_timer_timeout()
+	await frames(60)
+	check_near(cleave.cooldown, 16, 0.1, "cooldown after the powerup")
+
 func test_cleave_needs_energy() -> void:
 	Global.energy = 20
 	await press("cleave")
@@ -404,7 +450,7 @@ func test_every_tap_on_the_touch_button_attacks() -> void:
 		check(Global.energy, energy_left, "energy")
 		tap(button, false)
 		await frames(20)
-	check(Global.energy, 90, "energy when nothing is pressed")
+	check_near(Global.energy, 90, 1, "energy when nothing is pressed") #1 may be regained by now
 
 func touch_at(position: Vector2, pressed: bool, finger: int = 0) -> void:
 	var touch: InputEventScreenTouch = InputEventScreenTouch.new()
@@ -510,7 +556,8 @@ func test_info_page() -> void:
 	Global.before_run = true
 	var info: Control = load("res://Levels/info.tscn").instantiate()
 	add_child(info)
-	player.get_node("hero/energy_timer").stop() #the level behind the page
+	player.set_physics_process(false) #the level behind the page
+	player.set_process(false)
 	Global.energy = 50
 	for i in info.tabs.size():
 		check(info.page, i, "page")
@@ -533,6 +580,15 @@ func test_info_page() -> void:
 	check(info.get_node("skip").visible, false, "skip button from the menu")
 	info.open(4)
 	check(info.get_node("next/label").text, "DONE", "last button from the menu")
+	info.free()
+
+func test_info_hero_stats_fit_on_one_line() -> void:
+	var info: Control = load("res://Levels/info.tscn").instantiate()
+	add_child(info)
+	info.open(1)
+	await frames(3)
+	for label: Label in info.get_node("page").get_children().filter(func(node: Node) -> bool: return node is Label):
+		check(label.get_line_count(), 1, "lines of '%s'" % label.text)
 	info.free()
 
 func test_info_fits_the_page() -> void:
