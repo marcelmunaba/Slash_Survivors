@@ -538,6 +538,7 @@ func test_menu_intro_plays_once() -> void:
 	check(menu.sword.get_node("sword").position, menu.sword.place, "sword in the hill")
 	check(bg.scale, Vector2(20, 20), "no zoom while it wobbles")
 	check(menu.sword.get_node("dirt").speeds.size() > 0, true, "dirt in the air")
+	check(menu.get_node("sword_land").playing, true, "landing sound")
 	await frames(240)
 	check(menu.sword, null, "thrown sword after the intro")
 	check(bg.position, Vector2(640, 360), "background after the intro")
