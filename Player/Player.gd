@@ -7,12 +7,12 @@ const SPRINT_COST = 10.0 #energy per second
 #(a frame is 36x36), then the sword's rotation in degrees. Measured with the sword arm on the
 #left; the view from behind is mirrored
 const HANDS = {
-	"side": [Vector3(4, 21.5, 0), Vector3(4, 21.5, -4), Vector3(4, 22.5, 0), Vector3(4, 22.5, 4), Vector3(4, 20.5, -4), Vector3(4, 22.5, 0), Vector3(4, 22.5, 4), Vector3(4, 22.5, 0), Vector3(5, 11, 55), Vector3(4, 20.5, -45), Vector3(4, 24.5, -95)],
-	"front": [Vector3(5, 23.3, -80), Vector3(5, 23.3, -84), Vector3(5, 24.3, -80), Vector3(5, 24.3, -76), Vector3(5, 22.3, -84), Vector3(5, 24.3, -80), Vector3(5, 24.3, -76), Vector3(5, 24.3, -80), Vector3(5, 11, 40), Vector3(5, 26, -95), Vector3(12, 23.5, -165)],
-	"back": [Vector3(4.5, 22, 0), Vector3(4.5, 22, -4), Vector3(4.5, 23, 0), Vector3(4.5, 23, 4), Vector3(4.5, 21, -4), Vector3(4.5, 23, 0), Vector3(4.5, 23, 4), Vector3(4.5, 23, 0), Vector3(4.5, 21, -50), Vector3(5, 11, 25), Vector3(5, 11, 80)],
+	"side": [Vector3(4, 21.5, 0), Vector3(4, 21.5, -4), Vector3(4, 22.5, 0), Vector3(4, 22.5, 4), Vector3(4, 21.5, 0), Vector3(4, 22.5, 0), Vector3(4, 21.5, 0), Vector3(4, 21.5, 0), Vector3(5, 11, 55), Vector3(4, 20.5, -45), Vector3(4, 24.5, -95), Vector3(29, 20.5, 110), Vector3(29, 22.5, 118), Vector3(29, 22.5, 126), Vector3(29, 22.5, 118)],
+	"front": [Vector3(5, 23.3, -80), Vector3(5, 23.3, -84), Vector3(5, 24.3, -80), Vector3(5, 24.3, -76), Vector3(5, 23.3, -80), Vector3(5, 23.3, -80), Vector3(5, 24.3, -80), Vector3(5, 23.3, -80), Vector3(5, 11, 40), Vector3(5, 26, -95), Vector3(12, 23.5, -165), Vector3(5, 21.3, -90), Vector3(5, 24.3, -80), Vector3(5, 25.3, -70), Vector3(5, 24.3, -80)],
+	"back": [Vector3(4.5, 22, 0), Vector3(4.5, 22, -4), Vector3(4.5, 23, 0), Vector3(4.5, 23, 4), Vector3(4.5, 22, 0), Vector3(4.5, 23, 0), Vector3(4.5, 22, 0), Vector3(4.5, 22, 0), Vector3(4.5, 21, -50), Vector3(5, 11, 25), Vector3(5, 11, 80), Vector3(4.5, 20, -10), Vector3(4.5, 23, 0), Vector3(4.5, 24, 10), Vector3(4.5, 23, 0)],
 }
 #first sheet frame of each kind of animation, matching the frames in Player.tscn
-const FIRST_FRAME = {"idle": 0, "walk": 4, "attack": 8}
+const FIRST_FRAME = {"idle": 0, "walk": 4, "attack": 8, "run": 11}
 const VIEWS = ["side", "back", "front"] #by direction
 const SPRITE_PIXEL = 10 #size of one sprite pixel in the sheets
 const FRAME_SIZE = 360
@@ -81,15 +81,16 @@ func _process(delta):
 	checkDmgPowerup()
 	
 	velocity = velocity.normalized() * Global.speed
-	if sprinting(delta):
+	var running = sprinting(delta)
+	if running:
 		velocity = velocity.limit_length(1) * minf(Global.speed * SPRINT_BOOST, Global.MAX_SPEED)
-		if $swordd/hitbox_timer.is_stopped():
-			$hero.speed_scale = maxf($hero.speed_scale, 2)
+		$hero.speed_scale = minf($hero.speed_scale, 1.5) #the run is already fast
+	$dust_layer/dust.emitting = running and get_real_velocity().length() > 10
 	move_and_slide() #in godot 4 does not have arguments!
 	if swing_time >= 0:
 		update_swing(delta)
 	else:
-		move_animation()
+		move_animation(running)
 	if Global.energy > 100: #avoid energy overload
 		Global.energy = 100
 
@@ -133,8 +134,12 @@ func face_mouse():
 	else:
 		face(2)
 
-func move_animation():
-	var action = "idle" if velocity == Vector2.ZERO else "walk"
+func move_animation(running = false):
+	var action = "idle"
+	if running:
+		action = "run"
+	elif velocity != Vector2.ZERO:
+		action = "walk"
 	$hero.play(action + "_" + VIEWS[direction])
 	place_sword()
 
