@@ -87,6 +87,7 @@ func powerupid():
 		return 3
 	
 func restartMusic():
+	$AudioStreamPlayer.pitch_scale = 1
 	$AudioStreamPlayer.play(0)
 
 func _on_audio_stream_player_finished():

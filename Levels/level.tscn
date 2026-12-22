@@ -1495,13 +1495,13 @@ size = Vector2(1384, 18)
 [sub_resource type="Theme" id="Theme_gqga3"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_24a21"]
-bg_color = Color(0.67, 0.15, 0.19, 1)
+bg_color = Color(0.93, 0.49, 0.19, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nd64q"]
-bg_color = Color(0.67, 0.15, 0.19, 1)
+bg_color = Color(0.93, 0.49, 0.19, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r64y4"]
-bg_color = Color(0.8, 0.25, 0.27, 1)
+bg_color = Color(0.67, 0.19, 0.21, 1)
 
 [sub_resource type="Theme" id="Theme_jay34"]
 
@@ -1633,12 +1633,12 @@ fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1.1, 0.9)
 
 [sub_resource type="StyleBoxFlat" id="hud_panel"]
-bg_color = Color(0.09, 0.07, 0.1, 0.72)
+bg_color = Color(0.1, 0.055, 0.15, 0.76)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.36, 0.36, 0.42, 1)
+border_color = Color(0.557, 0.329, 0.227, 1)
 anti_aliasing = false
 
 [node name="Level" type="Node"]
@@ -1835,28 +1835,32 @@ offset_right = 80.0
 offset_bottom = 174.0
 
 [node name="poweruplabel1" type="Label" parent="CanvasLayer"]
-offset_left = 647.0
-offset_top = 28.0
-offset_right = 925.0
-offset_bottom = 81.0
-theme_override_colors/font_color = Color(0.792157, 0.2, 0.243137, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+offset_left = 632.0
+offset_top = 17.0
+offset_right = 902.0
+offset_bottom = 72.0
+theme_override_colors/font_color = Color(1, 0.5, 0.32, 1)
+theme_override_colors/font_shadow_color = Color(0.11, 0.05, 0.16, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/shadow_outline_size = 2
+theme_override_constants/outline_size = 8
 theme_override_fonts/font = ExtResource("5_wep5j")
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="poweruplabel2" type="Label" parent="CanvasLayer"]
-offset_left = 903.0
+offset_left = 910.0
 offset_top = 17.0
-offset_right = 1169.0
+offset_right = 1180.0
 offset_bottom = 72.0
-scale = Vector2(1.02254, 1.02254)
-theme_override_colors/font_color = Color(0.294118, 0.360784, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0.62, 0.78, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.11, 0.05, 0.16, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/shadow_outline_size = 2
+theme_override_constants/outline_size = 8
 theme_override_fonts/font = ExtResource("5_wep5j")
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -1892,8 +1896,8 @@ offset_right = 460.0
 offset_bottom = 117.0
 scale = Vector2(7.03867, 7.03867)
 theme = SubResource("Theme_gqga3")
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
+theme_override_colors/font_shadow_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_fonts/font = ExtResource("5_wep5j")
 theme_override_font_sizes/font_size = 15
 text = ": "
@@ -1916,7 +1920,7 @@ offset_left = -200.0
 offset_top = -100.0
 offset_right = 1070.0
 offset_bottom = 690.0
-color = Color(0.09, 0.07, 0.1, 0.93)
+color = Color(0.1, 0.055, 0.15, 0.93)
 
 [node name="Label" type="Label" parent="CanvasLayer/pause_menu"]
 layout_mode = 0
@@ -1924,7 +1928,8 @@ offset_left = 230.831
 offset_top = 211.877
 offset_right = 666.831
 offset_bottom = 293.877
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
+theme_override_colors/font_shadow_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/shadow_outline_size = 7
 theme_override_fonts/font = ExtResource("5_wep5j")
 theme_override_font_sizes/font_size = 50
@@ -1970,7 +1975,8 @@ offset_left = -136.739
 offset_top = -34.5231
 offset_right = 26.2613
 offset_bottom = 47.4769
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
+theme_override_colors/font_shadow_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/shadow_outline_size = 7
 theme_override_fonts/font = ExtResource("5_wep5j")
 theme_override_font_sizes/font_size = 15
@@ -1996,7 +2002,8 @@ offset_left = -138.093
 offset_top = -35.877
 offset_right = 24.9074
 offset_bottom = 46.123
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
+theme_override_colors/font_shadow_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/shadow_outline_size = 7
 theme_override_fonts/font = ExtResource("5_wep5j")
 theme_override_font_sizes/font_size = 15
@@ -2022,7 +2029,8 @@ offset_left = -138.093
 offset_top = -33.8462
 offset_right = 24.9074
 offset_bottom = 48.1539
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
+theme_override_colors/font_shadow_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/shadow_outline_size = 7
 theme_override_fonts/font = ExtResource("5_wep5j")
 theme_override_font_sizes/font_size = 15
@@ -2056,8 +2064,8 @@ offset_top = 188.785
 offset_right = 742.953
 offset_bottom = 211.785
 scale = Vector2(3.7392, 5.8145)
-theme_override_colors/font_color = Color(0.913725, 0.913725, 0.913725, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
+theme_override_colors/font_shadow_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = ExtResource("5_wep5j")
 text = ": move"
@@ -2087,8 +2095,8 @@ offset_top = 160.753
 offset_right = 846.374
 offset_bottom = 183.753
 scale = Vector2(4.51049, 5.2992)
-theme_override_colors/font_color = Color(0.913725, 0.913725, 0.913725, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
+theme_override_colors/font_shadow_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = ExtResource("5_wep5j")
 text = ": attack"
@@ -2118,8 +2126,8 @@ offset_top = 125.793
 offset_right = 934.712
 offset_bottom = 148.793
 scale = Vector2(9.47999, 11.1377)
-theme_override_colors/font_color = Color(0.913725, 0.913725, 0.913725, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
+theme_override_colors/font_shadow_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = ExtResource("5_wep5j")
 text = ": pause / unpause"
@@ -2132,8 +2140,8 @@ offset_top = 408.862
 offset_right = 297.216
 offset_bottom = 446.862
 scale = Vector2(0.80851, 0.87626)
-theme_override_colors/font_color = Color(0.913725, 0.913725, 0.913725, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
+theme_override_colors/font_shadow_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = ExtResource("5_wep5j")
 theme_override_font_sizes/font_size = 15
@@ -2159,12 +2167,13 @@ offset_top = 616.0
 offset_right = 824.0
 offset_bottom = 704.0
 theme = SubResource("Theme_jay34")
-theme_override_colors/font_color = Color(0.278431, 0.764706, 0.654902, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(1, 0.8, 0.38, 1)
+theme_override_colors/font_shadow_color = Color(0.11, 0.05, 0.16, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 0
 theme_override_constants/shadow_outline_size = 4
+theme_override_constants/outline_size = 8
 theme_override_fonts/font = ExtResource("5_wep5j")
 theme_override_font_sizes/font_size = 32
 text = "DIFFICULTY+
