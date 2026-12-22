@@ -96,7 +96,7 @@ text = "CREDITS"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Button3" type="TextureButton" parent="."]
+[node name="Button3" type="TextureButton" parent="." groups=["desktop_only"]]
 layout_mode = 0
 offset_left = 472.0
 offset_top = 544.0

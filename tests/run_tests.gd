@@ -339,3 +339,91 @@ func test_every_tap_on_the_touch_button_attacks() -> void:
 		tap(button, false)
 		await frames(20)
 	check(Global.energy, 90, "energy when nothing is pressed")
+
+func touch_at(position: Vector2, pressed: bool, finger: int = 0) -> void:
+	var touch: InputEventScreenTouch = InputEventScreenTouch.new()
+	touch.position = position
+	touch.pressed = pressed
+	touch.index = finger
+	get_viewport().push_input(touch, true)
+
+func drag_to(position: Vector2) -> void:
+	var drag: InputEventScreenDrag = InputEventScreenDrag.new()
+	drag.position = position
+	get_viewport().push_input(drag, true)
+
+func moving(action: String) -> bool:
+	return Input.is_action_pressed(action)
+
+func test_movement_pad_floats_to_the_finger() -> void:
+	level.get_node("CanvasLayer/pause_menu/enable_touch/Touch").button_pressed = true
+	await frames(2)
+	var base: Control = level.touch_controls[0].get_node("Base")
+	var rest: Vector2 = base.get_global_rect().get_center()
+	check(rest, Vector2(150, 562), "pad at rest")
+	touch_at(Vector2(400, 400), true)
+	check(base.get_global_rect().get_center(), Vector2(400, 400), "pad under the finger")
+	check(moving("ui_right") or moving("ui_left") or moving("ui_up") or moving("ui_down"), false, "moving before the drag")
+	drag_to(Vector2(480, 400))
+	check(moving("ui_right"), true, "moving right")
+	drag_to(Vector2(320, 400))
+	check(moving("ui_left"), true, "moving left")
+	check(moving("ui_right"), false, "still moving right")
+	touch_at(level.touch_controls[1].get_node("Base/Tip").get_global_transform_with_canvas() * Vector2(50, 50), true, 1)
+	await frames(3)
+	check(Global.energy, 95, "energy after attacking with a second finger")
+	check(moving("ui_left"), true, "moving while attacking")
+	touch_at(Vector2(320, 400), false)
+	check(moving("ui_left"), false, "moving after letting go")
+	check(base.get_global_rect().get_center(), rest, "pad back at rest")
+	touch_at(Vector2(700, 400), true)
+	check(base.get_global_rect().get_center(), rest, "pad after a touch on the right half")
+	touch_at(Vector2(700, 400), false)
+
+func test_movement_pad_at_the_screen_edge() -> void:
+	level.get_node("CanvasLayer/pause_menu/enable_touch/Touch").button_pressed = true
+	await frames(2)
+	touch_at(Vector2(20, 500), true)
+	check(moving("ui_left"), false, "moving before the drag")
+	drag_to(Vector2(2, 500))
+	check(moving("ui_left"), true, "moving left")
+	touch_at(Vector2(2, 500), false)
+
+func test_movement_pad_lets_go_when_paused_or_hidden() -> void:
+	level.get_node("CanvasLayer/pause_menu/enable_touch/Touch").button_pressed = true
+	await frames(2)
+	var base: Control = level.touch_controls[0].get_node("Base")
+	var rest: Vector2 = base.get_global_rect().get_center()
+	touch_at(Vector2(400, 400), true)
+	drag_to(Vector2(480, 400))
+	get_tree().paused = true
+	check(moving("ui_right"), false, "moving while paused")
+	check(base.get_global_rect().get_center(), rest, "pad while paused")
+	get_tree().paused = false
+	level.get_node("CanvasLayer").hide()
+	touch_at(Vector2(400, 400), true)
+	check(base.get_global_rect().get_center(), rest, "pad on the game over screen")
+	touch_at(Vector2(400, 400), false)
+
+#--- Mobile ---
+
+func test_controls_fit_the_platform() -> void:
+	var places: Dictionary = {
+		"res://Levels/main_menu.tscn": ["Button3"],
+		"res://Levels/settings.tscn": ["full_screen", "ColorRect2", "Control/move_keys", "Control2", "Control3", "sprint_key", "sprint", "cleave_key", "cleave"],
+		"res://Levels/loading_menu.tscn": ["Control", "Control2", "Control3", "sprint_key", "sprint", "cleave_key", "cleave"],
+		"res://Levels/level.tscn": ["CanvasLayer/pause_menu/controls", "CanvasLayer/pause_menu/enable_touch"]}
+	var touch_controls: Dictionary = {"res://Levels/settings.tscn": "touch_controls", "res://Levels/loading_menu.tscn": "touch_controls",
+		"res://Levels/level.tscn": "CanvasLayer/pause_menu/touch_controls"}
+	for mobile: bool in [true, false]:
+		Global.mobile = mobile
+		for path: String in places:
+			var scene: Node = load(path).instantiate()
+			add_child(scene)
+			for part: String in places[path]:
+				check(scene.get_node(part).visible, not mobile, "%s in %s, mobile %s" % [part, path, mobile])
+			if path in touch_controls:
+				check(scene.get_node(touch_controls[path]).visible, mobile, "touch controls in %s, mobile %s" % [path, mobile])
+			scene.queue_free()
+			await get_tree().process_frame
+	Global.mobile = false

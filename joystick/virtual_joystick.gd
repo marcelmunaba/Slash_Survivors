@@ -40,6 +40,9 @@ enum Visibility_mode {
 @export var action_up := "ui_up"
 @export var action_down := "ui_down"
 
+## How close to the screen edge the center of a dynamic joystick can get. Closer, there would be no room to drag towards the edge
+const EDGE_MARGIN := 50.0
+
 # PUBLIC VARIABLES
 
 ## If the joystick is receiving inputs.
@@ -68,10 +71,19 @@ func _ready() -> void:
 	if not DisplayServer.is_touchscreen_available() and visibility_mode == Visibility_mode.TOUCHSCREEN_ONLY:
 		hide()
 
+## The finger can let go unnoticed while the game is paused, so let go of the joystick right away
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED and _touch_index != -1:
+		_reset()
+
+func _exit_tree() -> void:
+	if _touch_index != -1:
+		_reset()
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			if _is_point_inside_joystick_area(event.position) and _touch_index == -1:
+			if is_visible_in_tree() and _is_point_inside_joystick_area(event.position) and _touch_index == -1:
 				if joystick_mode == Joystick_mode.DYNAMIC or (joystick_mode == Joystick_mode.FIXED and _is_point_inside_base(event.position)):
 					if joystick_mode == Joystick_mode.DYNAMIC:
 						_move_base(event.position)
@@ -88,6 +100,10 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 func _move_base(new_position: Vector2) -> void:
+	# The whole window, with the black bars that wide phones have beside the game
+	var screen := get_viewport().get_final_transform().affine_inverse() * Rect2(Vector2.ZERO, get_window().size)
+	screen = screen.grow(-EDGE_MARGIN)
+	new_position = new_position.clamp(screen.position, screen.end)
 	_base.global_position = new_position - _base.pivot_offset * get_global_transform_with_canvas().get_scale()
 
 func _move_tip(new_position: Vector2) -> void:
@@ -121,15 +137,10 @@ func _update_joystick(touch_position: Vector2) -> void:
 		output = Vector2.ZERO
 	
 	if use_input_actions:
-		if output.x > 0:
-			_update_input_action(action_right, output.x)
-		else:
-			_update_input_action(action_left, -output.x)
-
-		if output.y > 0:
-			_update_input_action(action_down, output.y)
-		else:
-			_update_input_action(action_up, -output.y)
+		_update_input_action(action_right, output.x)
+		_update_input_action(action_left, -output.x)
+		_update_input_action(action_down, output.y)
+		_update_input_action(action_up, -output.y)
 
 func _update_input_action(action:String, value:float):
 	if value > InputMap.action_get_deadzone(action):

@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://cyxas6tkty6tw"]
+[gd_scene load_steps=18 format=3 uid="uid://cyxas6tkty6tw"]
 
 [ext_resource type="Script" path="res://Levels/settings.gd" id="1_itmh6"]
 [ext_resource type="PackedScene" uid="uid://u0bkmsttce0b" path="res://Levels/bg.tscn" id="2_ilqpg"]
@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://b7wxgduu8up3k" path="res://assets/GUI/Keyboard & Mouse/Light/Esc_Key_Light.png" id="8_u6xs2"]
 [ext_resource type="Texture2D" uid="uid://djnrjougthvef" path="res://assets/GUI/Keyboard & Mouse/Light/Shift_Key_Light.png" id="sprint_key"]
 [ext_resource type="Texture2D" uid="uid://b1hjm8y4fx464" path="res://assets/GUI/Keyboard & Mouse/Light/Q_Key_Light.png" id="cleave_key"]
+[ext_resource type="PackedScene" path="res://Levels/touch_controls.tscn" id="touch_controls"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h5dvp"]
 bg_color = Color(0.67, 0.19, 0.21, 1)
@@ -50,7 +51,7 @@ color = Color(0.1, 0.055, 0.15, 0.86)
 wait_time = 0.1
 one_shot = true
 
-[node name="ColorRect2" type="ColorRect" parent="."]
+[node name="ColorRect2" type="ColorRect" parent="." groups=["desktop_only"]]
 layout_mode = 0
 offset_left = 1016.0
 offset_top = 357.0
@@ -96,7 +97,7 @@ scale = Vector2(0.259216, 0.259216)
 texture_normal = ExtResource("2_jlp2q")
 texture_hover = ExtResource("4_gel4d")
 
-[node name="full_screen" type="TextureButton" parent="."]
+[node name="full_screen" type="TextureButton" parent="." groups=["desktop_only"]]
 layout_mode = 0
 offset_left = 30.0
 offset_top = 134.0
@@ -124,6 +125,13 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
+[node name="touch_controls" parent="." groups=["mobile_only"] instance=ExtResource("touch_controls")]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 430.0
+offset_right = 1280.0
+offset_bottom = 640.0
+
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("3_f0ltl")
 volume_db = 15.0
@@ -150,7 +158,7 @@ theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = ExtResource("5_amy5i")
 text = "Controls"
 
-[node name="move_keys" type="TextureRect" parent="Control"]
+[node name="move_keys" type="TextureRect" parent="Control" groups=["desktop_only"]]
 layout_mode = 0
 offset_left = 80.0
 offset_top = 363.0
@@ -173,7 +181,7 @@ theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = ExtResource("5_amy5i")
 text = ": move"
 
-[node name="Control2" type="Control" parent="."]
+[node name="Control2" type="Control" parent="." groups=["desktop_only"]]
 layout_mode = 3
 anchors_preset = 0
 offset_left = 45.0
@@ -204,7 +212,7 @@ theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = ExtResource("5_amy5i")
 text = ": attack"
 
-[node name="Control3" type="Control" parent="."]
+[node name="Control3" type="Control" parent="." groups=["desktop_only"]]
 layout_mode = 3
 anchors_preset = 0
 offset_left = 52.0
@@ -235,7 +243,7 @@ theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = ExtResource("5_amy5i")
 text = ": pause"
 
-[node name="sprint_key" type="TextureRect" parent="."]
+[node name="sprint_key" type="TextureRect" parent="." groups=["desktop_only"]]
 layout_mode = 0
 offset_left = 830
 offset_top = 465
@@ -244,7 +252,7 @@ offset_bottom = 595
 texture = ExtResource("sprint_key")
 expand_mode = 1
 
-[node name="sprint" type="Label" parent="."]
+[node name="sprint" type="Label" parent="." groups=["desktop_only"]]
 layout_mode = 0
 offset_left = 970
 offset_top = 510
@@ -257,7 +265,7 @@ theme_override_fonts/font = ExtResource("5_amy5i")
 theme_override_font_sizes/font_size = 38
 text = ": sprint"
 
-[node name="cleave_key" type="TextureRect" parent="."]
+[node name="cleave_key" type="TextureRect" parent="." groups=["desktop_only"]]
 layout_mode = 0
 offset_left = 840
 offset_top = 582
@@ -266,7 +274,7 @@ offset_bottom = 692
 texture = ExtResource("cleave_key")
 expand_mode = 1
 
-[node name="cleave" type="Label" parent="."]
+[node name="cleave" type="Label" parent="." groups=["desktop_only"]]
 layout_mode = 0
 offset_left = 970
 offset_top = 612

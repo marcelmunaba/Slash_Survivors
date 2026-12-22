@@ -4,6 +4,8 @@ var next_scene: String = ""
 
 func _ready() -> void:
 	$bg.play("default")
+	if Global.mobile:
+		$start_screen/Label.text = "Tap to start"
 	$start_screen.visible = OS.has_feature("web") and not JavaScriptBridge.eval("!!(navigator.userActivation && navigator.userActivation.hasBeenActive)", true)
 	if $start_screen.visible:
 		check_sound()
