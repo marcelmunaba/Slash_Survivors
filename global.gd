@@ -35,6 +35,7 @@ func reset():
 	score = 0
 	no_energy = false
 	on_powerup = false
+	rate = 1
 	
 func _process(_delta):
 	energy_check()
