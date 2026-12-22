@@ -404,3 +404,26 @@ func test_movement_pad_lets_go_when_paused_or_hidden() -> void:
 	touch_at(Vector2(400, 400), true)
 	check(base.get_global_rect().get_center(), rest, "pad on the game over screen")
 	touch_at(Vector2(400, 400), false)
+
+#--- Mobile ---
+
+func test_controls_fit_the_platform() -> void:
+	var places: Dictionary = {
+		"res://Levels/main_menu.tscn": ["Button3"],
+		"res://Levels/settings.tscn": ["ColorRect2", "Control/move_keys", "Control2", "Control3", "sprint_key", "sprint", "cleave_key", "cleave"],
+		"res://Levels/loading_menu.tscn": ["Control", "Control2", "Control3", "sprint_key", "sprint", "cleave_key", "cleave"],
+		"res://Levels/level.tscn": ["CanvasLayer/pause_menu/controls", "CanvasLayer/pause_menu/enable_touch"]}
+	var touch_controls: Dictionary = {"res://Levels/settings.tscn": "touch_controls", "res://Levels/loading_menu.tscn": "touch_controls",
+		"res://Levels/level.tscn": "CanvasLayer/pause_menu/touch_controls"}
+	for mobile: bool in [true, false]:
+		Global.mobile = mobile
+		for path: String in places:
+			var scene: Node = load(path).instantiate()
+			add_child(scene)
+			for part: String in places[path]:
+				check(scene.get_node(part).visible, not mobile, "%s in %s, mobile %s" % [part, path, mobile])
+			if path in touch_controls:
+				check(scene.get_node(touch_controls[path]).visible, mobile, "touch controls in %s, mobile %s" % [path, mobile])
+			scene.queue_free()
+			await get_tree().process_frame
+	Global.mobile = false

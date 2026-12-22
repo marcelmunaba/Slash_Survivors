@@ -1,4 +1,4 @@
-[gd_scene load_steps=73 format=3 uid="uid://dhsfldurgleep"]
+[gd_scene load_steps=74 format=3 uid="uid://dhsfldurgleep"]
 
 [ext_resource type="PackedScene" uid="uid://dyys81ow8472u" path="res://Player/Player.tscn" id="1_elvri"]
 [ext_resource type="Script" path="res://Levels/glow.gd" id="glow_gd"]
@@ -36,6 +36,7 @@
 [ext_resource type="PackedScene" uid="uid://dst7xljvky33k" path="res://Objects/lamp.tscn" id="18_1tvrh"]
 [ext_resource type="Texture2D" uid="uid://b7wxgduu8up3k" path="res://assets/GUI/Keyboard & Mouse/Light/Esc_Key_Light.png" id="18_khnaq"]
 [ext_resource type="PackedScene" uid="uid://svm7f4alsy0n" path="res://Objects/tree.tscn" id="19_62chf"]
+[ext_resource type="PackedScene" path="res://Levels/touch_controls.tscn" id="touch_controls"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_y7566"]
 texture = ExtResource("2_in4yy")
@@ -2041,7 +2042,7 @@ text = "bgm"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="controls" type="Control" parent="CanvasLayer/pause_menu"]
+[node name="controls" type="Control" parent="CanvasLayer/pause_menu" groups=["desktop_only"]]
 layout_mode = 3
 anchors_preset = 0
 offset_left = 23.0154
@@ -2135,7 +2136,7 @@ theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = ExtResource("5_wep5j")
 text = ": pause / unpause"
 
-[node name="enable_touch" type="Label" parent="CanvasLayer/pause_menu"]
+[node name="enable_touch" type="Label" parent="CanvasLayer/pause_menu" groups=["desktop_only"]]
 texture_filter = 1
 layout_mode = 0
 offset_left = 146.216
@@ -2161,6 +2162,14 @@ offset_right = 77.0783
 offset_bottom = 67.2971
 scale = Vector2(1.90232, 1.90232)
 theme_override_styles/pressed = SubResource("StyleBoxFlat_r64y4")
+
+[node name="touch_controls" parent="CanvasLayer/pause_menu" groups=["mobile_only"] instance=ExtResource("touch_controls")]
+layout_mode = 0
+offset_left = 0.7
+offset_top = 62.0
+offset_right = 1280.7
+offset_bottom = 272.0
+scale = Vector2(0.677, 0.677)
 
 [node name="level_announce" type="Label" parent="CanvasLayer"]
 visible = false

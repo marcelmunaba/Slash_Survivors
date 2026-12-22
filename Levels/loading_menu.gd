@@ -2,12 +2,15 @@ extends Control
 const TIPS = ["Tip : It costs 5 energy to attack. Use and time your attacks wisely!", 
 			"Tip : Killing an enemy grants you a small amount of energy.",
 			"Tip : It may be wise to stack powerups at the right time.",
-			"Tip : You can attack while moving by using mouse left click.",
 			"Tip : The commander has high attack damage but long windup time.",
-			"Tip : Hold Shift to sprint. It drains your energy, so save some for attacking!",
-			"Tip : Surrounded? Press Q to aim a cleave, then click to slash everything in the cone. It costs 30 energy and recharges in 30 seconds.",
 			"Tip : Don't overspam your attacks.",
 			"Tip : The damage powerup not only gives you bonus attack damage, but also increases your attack range!"]
+const DESKTOP_TIPS = ["Tip : You can attack while moving by using mouse left click.",
+			"Tip : Hold Shift to sprint. It drains your energy, so save some for attacking!",
+			"Tip : Surrounded? Press Q to aim a cleave, then click to slash everything in the cone. It costs 30 energy and recharges in 30 seconds."]
+const MOBILE_TIPS = ["Tip : You can attack while moving by tapping X with your other thumb.",
+			"Tip : Hold >> to sprint. It drains your energy, so save some for attacking!",
+			"Tip : Surrounded? A cleave hits everything in its cone. It costs 30 energy."]
 const LEVEL = "res://Levels/level.tscn"
 #scenes that the level's scripts preload, so they aren't listed as parts of the level itself
 const PRELOADED = ["res://Enemy/enemy1.tscn", "res://Enemy/mini_boss.tscn", "res://Enemy/archer.tscn", "res://Enemy/arrow.tscn",
@@ -19,7 +22,7 @@ var done: bool = false
 
 func _ready() -> void:
 	$bg.play("default")
-	$tip.text = TIPS.pick_random()
+	$tip.text = (TIPS + (MOBILE_TIPS if Global.mobile else DESKTOP_TIPS)).pick_random()
 	for path in PRELOADED:
 		add_file(path)
 	add_file(LEVEL)
@@ -48,7 +51,7 @@ func _process(_delta: float) -> void:
 		load_files()
 		return
 	if !done:
-		$loading.text = "Space / Left Click to Start"
+		$loading.text = "Tap to Start" if Global.mobile else "Space / Left Click to Start"
 		$loading.add_theme_font_size_override("font_size", 40)
 		$flashing_timer.start()
 		done = true

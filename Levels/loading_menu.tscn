@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://bxvsjpyahyjah"]
+[gd_scene load_steps=13 format=3 uid="uid://bxvsjpyahyjah"]
 
 [ext_resource type="Script" path="res://Levels/loading_menu.gd" id="1_v6twl"]
 [ext_resource type="PackedScene" uid="uid://u0bkmsttce0b" path="res://Levels/bg.tscn" id="2_4n7kb"]
@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://b7wxgduu8up3k" path="res://assets/GUI/Keyboard & Mouse/Light/Esc_Key_Light.png" id="7_url8s"]
 [ext_resource type="Texture2D" uid="uid://djnrjougthvef" path="res://assets/GUI/Keyboard & Mouse/Light/Shift_Key_Light.png" id="sprint_key"]
 [ext_resource type="Texture2D" uid="uid://b1hjm8y4fx464" path="res://assets/GUI/Keyboard & Mouse/Light/Q_Key_Light.png" id="cleave_key"]
+[ext_resource type="PackedScene" path="res://Levels/touch_controls.tscn" id="touch_controls"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lafiw"]
 bg_color = Color(0.1, 0.055, 0.15, 0.8)
@@ -95,7 +96,7 @@ autowrap_mode = 2
 stream = ExtResource("3_bv7dd")
 bus = &"Sfx"
 
-[node name="Control" type="Control" parent="."]
+[node name="Control" type="Control" parent="." groups=["desktop_only"]]
 layout_mode = 3
 anchors_preset = 0
 offset_left = -14.0
@@ -127,7 +128,7 @@ theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = ExtResource("2_oo8a0")
 text = "move"
 
-[node name="Control2" type="Control" parent="."]
+[node name="Control2" type="Control" parent="." groups=["desktop_only"]]
 layout_mode = 3
 anchors_preset = 0
 offset_left = 355.0
@@ -159,7 +160,7 @@ theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = ExtResource("2_oo8a0")
 text = "attack"
 
-[node name="Control3" type="Control" parent="."]
+[node name="Control3" type="Control" parent="." groups=["desktop_only"]]
 layout_mode = 3
 anchors_preset = 0
 offset_left = 951.0
@@ -191,7 +192,7 @@ theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = ExtResource("2_oo8a0")
 text = "pause"
 
-[node name="sprint_key" type="TextureRect" parent="."]
+[node name="sprint_key" type="TextureRect" parent="." groups=["desktop_only"]]
 layout_mode = 0
 offset_left = 670.0
 offset_top = 500.0
@@ -200,7 +201,7 @@ offset_bottom = 630.0
 texture = ExtResource("sprint_key")
 expand_mode = 1
 
-[node name="sprint" type="Label" parent="."]
+[node name="sprint" type="Label" parent="." groups=["desktop_only"]]
 layout_mode = 0
 offset_left = 605.0
 offset_top = 622.0
@@ -214,7 +215,7 @@ theme_override_font_sizes/font_size = 33
 text = "sprint"
 horizontal_alignment = 1
 
-[node name="cleave_key" type="TextureRect" parent="."]
+[node name="cleave_key" type="TextureRect" parent="." groups=["desktop_only"]]
 layout_mode = 0
 offset_left = 897.0
 offset_top = 510.0
@@ -223,7 +224,7 @@ offset_bottom = 620.0
 texture = ExtResource("cleave_key")
 expand_mode = 1
 
-[node name="cleave" type="Label" parent="."]
+[node name="cleave" type="Label" parent="." groups=["desktop_only"]]
 layout_mode = 0
 offset_left = 852.0
 offset_top = 622.0
@@ -236,6 +237,13 @@ theme_override_fonts/font = ExtResource("2_oo8a0")
 theme_override_font_sizes/font_size = 33
 text = "cleave"
 horizontal_alignment = 1
+
+[node name="touch_controls" parent="." groups=["mobile_only"] instance=ExtResource("touch_controls")]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 502.0
+offset_right = 1280.0
+offset_bottom = 712.0
 
 [node name="flashing_timer" type="Timer" parent="."]
 wait_time = 0.4

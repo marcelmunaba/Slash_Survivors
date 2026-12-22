@@ -35,17 +35,34 @@ var base_speed: int = START_SPEED
 var rate: int = 1 #energy rate
 var high_score: int = 0
 var save_path: String = "user://highscore.cfg"
+var mobile: bool = false #on a phone or tablet, as an app or in the browser
 #In touch mode a tap anywhere would also count as a mouse click, so only the touch button attacks
 var touch_mode: bool = false:
 	set(value):
 		touch_mode = value
 		set_mouse_attack(not value)
 
+#not in _ready, the first scene is added before that
+func _enter_tree() -> void:
+	mobile = is_mobile()
+	get_tree().node_added.connect(show_for_platform)
+
 func _ready() -> void:
 	load_high_score()
+	if mobile:
+		touch_mode = true
+
+func is_mobile() -> bool:
 	for platform in ["web_ios", "web_android", "android", "ios"]:
 		if OS.has_feature(platform):
-			touch_mode = true
+			return true
+	#the browser on an iPad says it is a Mac, but Macs have no touch screen
+	return OS.has_feature("web") and JavaScriptBridge.eval("navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1", true)
+
+#The quit button, keyboard controls and joystick switch are in the group "desktop_only", the touch controls in "mobile_only"
+func show_for_platform(node: Node) -> void:
+	if node.is_in_group("desktop_only" if mobile else "mobile_only"):
+		node.hide()
 
 func damage_boosted() -> bool:
 	return damage > base_damage
