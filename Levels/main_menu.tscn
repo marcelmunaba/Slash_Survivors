@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://dmqcxxicl0d0i"]
+[gd_scene load_steps=14 format=3 uid="uid://dmqcxxicl0d0i"]
 
 [ext_resource type="Script" path="res://Levels/main_menu.gd" id="1_tj4gb"]
 [ext_resource type="PackedScene" uid="uid://u0bkmsttce0b" path="res://Levels/bg.tscn" id="2_paaua"]
@@ -9,6 +9,8 @@
 [ext_resource type="Texture2D" uid="uid://bryh3jokmhjjo" path="res://assets/GUI/settings.PNG" id="4_q0spk"]
 [ext_resource type="Texture2D" uid="uid://cxd7vjum6hs4k" path="res://assets/GUI/plain_button_hover.PNG" id="5_ar0vv"]
 [ext_resource type="Texture2D" uid="uid://byo7b6732k78g" path="res://assets/GUI/settings_hover.PNG" id="7_euexl"]
+[ext_resource type="Texture2D" path="res://assets/GUI/info.PNG" id="info"]
+[ext_resource type="Texture2D" path="res://assets/GUI/info_hover.PNG" id="info_hover"]
 
 [sub_resource type="AtlasTexture" id="button"]
 atlas = ExtResource("4_pq4te")
@@ -142,6 +144,16 @@ scale = Vector2(0.265134, 0.265134)
 texture_normal = ExtResource("4_q0spk")
 texture_hover = ExtResource("7_euexl")
 
+[node name="info" type="TextureButton" parent="."]
+layout_mode = 0
+offset_left = 133.0
+offset_top = 604.0
+offset_right = 453.0
+offset_bottom = 924.0
+scale = Vector2(0.265134, 0.265134)
+texture_normal = ExtResource("info")
+texture_hover = ExtResource("info_hover")
+
 [node name="start_screen" type="ColorRect" parent="."]
 visible = false
 z_index = 10
@@ -172,4 +184,5 @@ vertical_alignment = 1
 [connection signal="pressed" from="Button2" to="." method="_on_button_2_pressed"]
 [connection signal="pressed" from="Button3" to="." method="_on_button_3_pressed"]
 [connection signal="timeout" from="button delay" to="." method="_on_button_delay_timeout"]
+[connection signal="pressed" from="info" to="." method="_on_info_pressed"]
 [connection signal="pressed" from="settings" to="." method="_on_settings_pressed"]

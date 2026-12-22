@@ -23,7 +23,8 @@ func _on_button_pressed() -> void:
 	leave("res://Levels/main_menu.tscn")
 
 func _on_endless_pressed() -> void:
-	leave("res://Levels/loading_menu.tscn")
+	Global.before_run = Global.first_run
+	leave("res://Levels/info.tscn" if Global.first_run else "res://Levels/loading_menu.tscn")
 
 #waits for the click sound
 func leave(scene: String) -> void:

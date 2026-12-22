@@ -9,7 +9,7 @@ var next_scene: String = ""
 var intro: Tween
 @onready var bg_place: Vector2 = $bg.position
 @onready var bg_scale: Vector2 = $bg.scale
-@onready var menu: Array[CanvasItem] = [$TextureRect, $Button, $Button2, $Button3, $settings]
+@onready var menu: Array[CanvasItem] = [$TextureRect, $Button, $Button2, $Button3, $settings, $info]
 
 func _ready() -> void:
 	$bg.play("default")
@@ -85,6 +85,10 @@ func _on_button_2_pressed() -> void:
 
 func _on_button_3_pressed() -> void:
 	leave("")
+
+func _on_info_pressed() -> void:
+	Global.before_run = false
+	leave("res://Levels/info.tscn")
 
 func _on_settings_pressed() -> void:
 	leave("res://Levels/settings.tscn")
