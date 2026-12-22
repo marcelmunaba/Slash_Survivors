@@ -1,4 +1,4 @@
-[gd_scene load_steps=64 format=3 uid="uid://dhsfldurgleep"]
+[gd_scene load_steps=63 format=3 uid="uid://dhsfldurgleep"]
 
 [ext_resource type="PackedScene" uid="uid://dyys81ow8472u" path="res://Player/Player.tscn" id="1_elvri"]
 [ext_resource type="Script" path="res://Levels/level.gd" id="1_hufd4"]
@@ -32,7 +32,6 @@
 [ext_resource type="PackedScene" uid="uid://dst7xljvky33k" path="res://Objects/lamp.tscn" id="18_1tvrh"]
 [ext_resource type="Texture2D" uid="uid://b7wxgduu8up3k" path="res://assets/GUI/Keyboard & Mouse/Light/Esc_Key_Light.png" id="18_khnaq"]
 [ext_resource type="PackedScene" uid="uid://svm7f4alsy0n" path="res://Objects/tree.tscn" id="19_62chf"]
-[ext_resource type="PackedScene" uid="uid://uagv5e8rus0t" path="res://Enemy/archer.tscn" id="33_gkg06"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_y7566"]
 texture = ExtResource("2_in4yy")
@@ -2094,9 +2093,6 @@ position = Vector2(614, 518)
 [node name="enemy2" parent="ysort" instance=ExtResource("17_jgol4")]
 position = Vector2(713, 569)
 
-[node name="archer" parent="ysort" instance=ExtResource("33_gkg06")]
-position = Vector2(967, 356)
-
 [node name="campfire" type="AnimatedSprite2D" parent="ysort"]
 y_sort_enabled = true
 position = Vector2(170, 575)
@@ -2198,6 +2194,9 @@ wait_time = 10.0
 [node name="enemy_spawn_6" type="Timer" parent="."]
 wait_time = 10.0
 
+[node name="archer_spawn" type="Timer" parent="."]
+wait_time = 12.0
+
 [node name="mini_boss_spawn" type="Timer" parent="."]
 wait_time = 60.0
 autostart = true
@@ -2243,6 +2242,7 @@ one_shot = true
 [connection signal="timeout" from="enemy_spawn_4" to="." method="_on_enemy_spawn_4_timeout"]
 [connection signal="timeout" from="enemy_spawn_5" to="." method="_on_enemy_spawn_5_timeout"]
 [connection signal="timeout" from="enemy_spawn_6" to="." method="_on_enemy_spawn_6_timeout"]
+[connection signal="timeout" from="archer_spawn" to="." method="_on_archer_spawn_timeout"]
 [connection signal="timeout" from="mini_boss_spawn" to="." method="_on_mini_boss_spawn_timeout"]
 [connection signal="timeout" from="mini_boss_spawn2" to="." method="_on_mini_boss_spawn_2_timeout"]
 [connection signal="timeout" from="mini_boss_spawn3" to="." method="_on_mini_boss_spawn_3_timeout"]
