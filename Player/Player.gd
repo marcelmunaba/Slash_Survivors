@@ -3,6 +3,7 @@ extends CharacterBody2D
 var speed = Global.speed
 var attack_type = 0 #0 = slash
 var direction = 0 #0 = side 1 = up 2 = down
+var hit_this_swing = [] #bodies already damaged by the current swing
 				
 func _process(_delta):
 	velocity = Vector2.ZERO
@@ -59,6 +60,7 @@ func _process(_delta):
 	if Input.is_action_just_pressed("attack"):
 		if $swordd/hitbox_timer.time_left > 0:
 			$swordd/hitbox_timer.stop()
+			_on_hitbox_timer_timeout() #end the current swing cleanly before starting a new one
 			attack_animation(attack_type)
 		else:
 			attack_animation(attack_type) #energy will be checked in the method
@@ -194,6 +196,7 @@ func attack_animation(type):
 					$"hero".play("attack_front_slash")
 					$slash_sound.play()
 					$"swordd/sword".position = Vector2(-13, 37)
+				hit_this_swing.clear()
 				$swordd/hitbox_timer.start(0)									
 				if Global.energy-5 >= 0:    
 					Global.energy -= 5
@@ -241,7 +244,20 @@ func checkDmgPowerup():
 		$swordd/sword_hitbox_up.set_scale(Vector2(1, 1))
 		$swordd/sword_hitbox_down.set_scale(Vector2(1, 1))
 
+func _physics_process(_delta):
+	#body_entered only fires when an enemy enters the area, so an enemy that is
+	#already inside (spam clicks, a boss standing in range) would never be hit again
+	if not $swordd/hitbox_timer.is_stopped():
+		for body in $swordd.get_overlapping_bodies():
+			hit(body)
+
 func _on_swordd_body_entered(body):
+	hit(body)
+
+func hit(body):
+	if body in hit_this_swing or not body.has_method("take_damage") or ("dead" in body and body.dead):
+		return
+	hit_this_swing.append(body)
 	$"swordd/hit damage".text = str(Global.damage)
 	#0 = side 1 = up 2 = down
 	if direction == 1:
@@ -255,5 +271,5 @@ func _on_swordd_body_entered(body):
 			$"swordd/hit damage".position = $swordd/sword_hitbox_side_left.position
 	$"swordd/hit damage".z_index = 5
 	body.take_damage(Global.damage)
-	if body.dead:
+	if "dead" in body and body.dead:
 		$kill.play()
