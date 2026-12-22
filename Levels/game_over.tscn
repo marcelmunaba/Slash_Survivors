@@ -1,10 +1,21 @@
-[gd_scene load_steps=6 format=3 uid="uid://dsdxjpvd3dtom"]
+[gd_scene load_steps=11 format=3 uid="uid://dsdxjpvd3dtom"]
 
 [ext_resource type="Script" path="res://Levels/game_over.gd" id="1_cwlwq"]
 [ext_resource type="Texture2D" uid="uid://b37abcl73q4xt" path="res://assets/GUI/exit.PNG" id="2_4r4ha"]
 [ext_resource type="FontFile" uid="uid://d3pti3a2ynei6" path="res://assets/fonts/04B_30__.TTF" id="2_xmqnm"]
 [ext_resource type="Texture2D" uid="uid://dkuk83w7sw566" path="res://assets/icons/score.PNG" id="3_dtuhu"]
 [ext_resource type="AudioStream" uid="uid://1g2ddpjuiior" path="res://assets/Audio/game-over-38511.mp3" id="3_taed5"]
+[ext_resource type="Texture2D" uid="uid://yhqm3o43ls5p" path="res://assets/GUI/plain_button.PNG" id="6_plain"]
+[ext_resource type="Texture2D" uid="uid://cxd7vjum6hs4k" path="res://assets/GUI/plain_button_hover.PNG" id="7_plainh"]
+[ext_resource type="Texture2D" uid="uid://njptjpswlf5o" path="res://assets/GUI/exit_hover.PNG" id="8_exith"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_retry"]
+atlas = ExtResource("6_plain")
+region = Rect2(20, 90, 280, 130)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_retryh"]
+atlas = ExtResource("7_plainh")
+region = Rect2(20, 90, 280, 130)
 
 [node name="Control" type="Control"]
 texture_filter = 1
@@ -62,14 +73,66 @@ offset_bottom = 320.0
 scale = Vector2(0.322889, 0.322889)
 texture = ExtResource("3_dtuhu")
 
+[node name="best" type="Label" parent="."]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 375.0
+offset_right = 1040.0
+offset_bottom = 425.0
+theme_override_colors/font_color = Color(0.768627, 0.788235, 0.823529, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/shadow_outline_size = 6
+theme_override_fonts/font = ExtResource("2_xmqnm")
+theme_override_font_sizes/font_size = 34
+text = "Best : 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="retry" type="TextureButton" parent="."]
+layout_mode = 0
+offset_left = 460.0
+offset_top = 465.0
+offset_right = 690.0
+offset_bottom = 572.0
+disabled = true
+texture_normal = SubResource("AtlasTexture_retry")
+texture_hover = SubResource("AtlasTexture_retryh")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="retry"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.913725, 0.913725, 0.913725, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("2_xmqnm")
+theme_override_font_sizes/font_size = 38
+text = "RETRY"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="exit" type="TextureButton" parent="."]
 layout_mode = 0
-offset_left = 576.0
-offset_top = 431.0
-offset_right = 896.0
-offset_bottom = 751.0
-scale = Vector2(0.411349, 0.411349)
+offset_left = 714.0
+offset_top = 465.0
+offset_right = 821.0
+offset_bottom = 572.0
+disabled = true
 texture_normal = ExtResource("2_4r4ha")
+texture_hover = ExtResource("8_exith")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="input_delay" type="Timer" parent="."]
+wait_time = 0.5
+one_shot = true
+autostart = true
 
 [node name="game_over_sound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("3_taed5")
@@ -77,4 +140,6 @@ volume_db = 3.0
 autoplay = true
 bus = &"Sfx"
 
+[connection signal="timeout" from="input_delay" to="." method="_on_input_delay_timeout"]
+[connection signal="pressed" from="retry" to="." method="_on_retry_pressed"]
 [connection signal="pressed" from="exit" to="." method="_on_exit_pressed"]

@@ -3,6 +3,8 @@ extends Control
 var id
 func _ready():
 	$bg.play("default")
+	$high_score.text = "High score : " + str(Global.high_score)
+	$high_score.visible = Global.high_score > 0
 	
 func _on_button_pressed():
 	$button_click.play(0.1)

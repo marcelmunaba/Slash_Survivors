@@ -161,6 +161,7 @@ func _on_resume_button_pressed():
 	get_tree().paused = false
 
 func _on_quit_button_pressed():
+	Global.submit_score()
 	Global.restartMusic()
 	Global.reset()
 	get_tree().paused = false
@@ -233,6 +234,7 @@ func _on_announce_timer_timeout():
 	$CanvasLayer/level_announce.visible = false
 
 func _on_touch_toggled(button_pressed):
+	Global.touch_mode = button_pressed #keep the choice for the next run
 	if button_pressed:
 		createJoystick()
 	else:

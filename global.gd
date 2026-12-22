@@ -14,14 +14,34 @@ var no_energy = false
 var on_powerup = false
 var score = 0
 var touch_mode = false
+var high_score = 0
+const SAVE_PATH = "user://highscore.cfg"
 
 func _ready():
+	load_high_score()
 	if OS.has_feature("web_ios") or OS.has_feature("web_android") or OS.has_feature("android") or OS.has_feature("ios"):
 		touch_mode = true
 		for x in InputMap.action_get_events("attack"):
 			if x is InputEventMouseButton: 
 				InputMap.action_erase_event("attack", x)
 		
+func load_high_score():
+	var save = ConfigFile.new()
+	if save.load(SAVE_PATH) == OK:
+		high_score = int(save.get_value("endless", "high_score", 0))
+
+#call when a run ends. Returns true if the run set a new high score
+func submit_score():
+	if score <= high_score:
+		return false
+	high_score = score
+	var save = ConfigFile.new()
+	save.set_value("endless", "high_score", high_score)
+	var err = save.save(SAVE_PATH)
+	if err != OK:
+		push_warning("Could not save the high score: " + error_string(err))
+	return true
+
 func getAudio():
 	return $AudioStreamPlayer
 	
