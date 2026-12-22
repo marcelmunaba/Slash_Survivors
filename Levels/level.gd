@@ -3,11 +3,47 @@ extends Node
 const ENEMY = preload("res://Enemy/enemy1.tscn")
 const MINI_BOSS = preload("res://Enemy/mini_boss.tscn")
 const ARCHER = preload("res://Enemy/archer.tscn")
-const MAX_ARCHERS = 4 #at the same time, so arrows stay dodgeable
+#most enemies alive at the same time
+const MAX_ARCHERS = 5 #so arrows stay dodgeable
+const MAX_SOLDIERS = 40
+const MAX_BOSSES = 6
 const PWRUP = preload("res://Levels/powerups.tscn")
 const JOYSTICK = preload("res://joystick/virtual_joystick.tscn")
 const ATT_JOYSTICK = preload("res://joystick/attack_joystick.tscn")
-var diff = -1 #difficulty levels : 0,1,2
+const SOLDIER_TIMERS = ["enemy_spawn_1", "enemy_spawn_2", "enemy_spawn_3", "enemy_spawn_4", "enemy_spawn_5", "enemy_spawn_6"]
+const BOSS_TIMERS = ["mini_boss_spawn", "mini_boss_spawn2", "mini_boss_spawn3"]
+#Each tier starts at its score. soldiers, bosses and archers are the seconds between two spawns
+#per timer, 0 = not used yet. From the third tier on soldiers survive one normal hit,
+#but not one with DAMAGE UP (+20)
+const TIERS = [
+	{"score": 0, "text": "", "color": Color.WHITE,
+		"damage": 15, "soldier_health": 15, "boss_health": 150, "boss_damage": 15,
+		"soldiers": [10, 10, 10, 0, 0, 0], "bosses": [60, 0, 0], "archers": 10},
+	{"score": 150, "text": "DIFFICULTY+", "color": Color(0.278, 0.765, 0.655),
+		"damage": 15, "soldier_health": 15, "boss_health": 180, "boss_damage": 15,
+		"soldiers": [8, 8, 8, 10, 0, 0], "bosses": [45, 0, 0], "archers": 8},
+	{"score": 250, "text": "DIFFICULTY++\nBASE DAMAGE+", "color": Color(0.11, 0.577, 0.729),
+		"damage": 20, "soldier_health": 35, "boss_health": 220, "boss_damage": 17,
+		"soldiers": [6, 6, 6, 8, 10, 0], "bosses": [40, 0, 0], "archers": 6},
+	{"score": 400, "text": "DIFFICULTY+++\nBASE DAMAGE++", "color": Color(0.824, 0.367, 0.219),
+		"damage": 30, "soldier_health": 45, "boss_health": 270, "boss_damage": 20,
+		"soldiers": [6, 6, 6, 6, 8, 10], "bosses": [20, 55, 0], "archers": 5},
+	{"score": 700, "text": "DIFFICULTY++++\nBASE DAMAGE+++", "color": Color(0.796, 0.213, 0.118),
+		"damage": 40, "soldier_health": 60, "boss_health": 330, "boss_damage": 23,
+		"soldiers": [4, 4, 4, 6, 6, 8], "bosses": [20, 30, 45], "archers": 4},
+]
+const ENDLESS_STEP = 300 #points per endless level, after the last tier
+const ENDLESS_SPAWN = 0.92 #times the spawn time, per endless level
+#shortest seconds between two spawns of one timer
+const MIN_SOLDIER_TIME = 2.0
+const MIN_BOSS_TIME = 12.0
+const MIN_ARCHER_TIME = 2.5
+var diff = -1 #current entry of TIERS
+var endless_level = 0
+#for the enemies that spawn next
+var soldier_health = 15
+var boss_health = 150
+var boss_damage = 15
 var touch = Global.touch_mode#Global.touch_mode #true = touch input mode is on
 var joystick
 var attack_joy
@@ -89,68 +125,65 @@ func removeJoystick():
 	InputMap.action_add_event("attack",	a)
 	
 	
-func _on_enemy_spawn_1_timeout():
+func spawn_soldier(marker):
+	if get_tree().get_nodes_in_group("soldiers").size() >= MAX_SOLDIERS:
+		return
 	var enemy = ENEMY.instantiate()
-	enemy.position = $StartPositions/Marker2D.position
+	enemy.health = soldier_health
+	enemy.kill_energy = kill_energy()
+	enemy.add_to_group("soldiers")
+	spawn(enemy, marker)
+
+func spawn_boss(marker):
+	if get_tree().get_nodes_in_group("bosses").size() >= MAX_BOSSES:
+		return
+	var miniboss = MINI_BOSS.instantiate()
+	miniboss.health = boss_health
+	miniboss.damage = boss_damage
+	miniboss.add_to_group("bosses")
+	spawn(miniboss, marker)
+
+func spawn(enemy, marker):
+	enemy.position = marker.position
 	enemy.y_sort_enabled = true
 	$ysort.add_child(enemy)
+
+#enemies that need more than one hit give back more of the energy
+func kill_energy():
+	return 6 if soldier_health > Global.STARTING_DMG else 2
+
+func _on_enemy_spawn_1_timeout():
+	spawn_soldier($StartPositions/Marker2D)
 
 func _on_enemy_spawn_2_timeout():
-	var enemy = ENEMY.instantiate()
-	enemy.position = $StartPositions/Marker2D2.position
-	enemy.y_sort_enabled = true
-	$ysort.add_child(enemy)
+	spawn_soldier($StartPositions/Marker2D2)
 
 func _on_enemy_spawn_3_timeout():
-	var enemy = ENEMY.instantiate()
-	enemy.position = $StartPositions/Marker2D3.position
-	enemy.y_sort_enabled = true
-	$ysort.add_child(enemy)
+	spawn_soldier($StartPositions/Marker2D3)
 
 func _on_enemy_spawn_4_timeout():
-	var enemy = ENEMY.instantiate()
-	enemy.position = $StartPositions/Marker2D4.position
-	enemy.y_sort_enabled = true
-	$ysort.add_child(enemy)
+	spawn_soldier($StartPositions/Marker2D4)
 
 func _on_enemy_spawn_5_timeout():
-	var enemy = ENEMY.instantiate()
-	enemy.position = $StartPositions/Marker2D5.position
-	enemy.y_sort_enabled = true
-	$ysort.add_child(enemy)
+	spawn_soldier($StartPositions/Marker2D5)
 
 func _on_enemy_spawn_6_timeout():
-	var enemy = ENEMY.instantiate()
-	enemy.position = $StartPositions/Marker2D6.position
-	enemy.y_sort_enabled = true
-	$ysort.add_child(enemy)
+	spawn_soldier($StartPositions/Marker2D6)
 
 func _on_archer_spawn_timeout():
 	if get_tree().get_nodes_in_group("archers").size() >= MAX_ARCHERS:
 		return
-	var archer = ARCHER.instantiate()
-	archer.position = $StartPositions.get_children().pick_random().position
-	archer.y_sort_enabled = true
-	$ysort.add_child(archer)
+	spawn(ARCHER.instantiate(), $StartPositions.get_children().pick_random())
 
 func _on_mini_boss_spawn_timeout():
-	var miniboss = MINI_BOSS.instantiate()
-	miniboss.position = $StartPositions/Marker2D2.position
-	miniboss.y_sort_enabled = true
-	$ysort.add_child(miniboss)
+	spawn_boss($StartPositions/Marker2D2)
 
 func _on_mini_boss_spawn_2_timeout():
-	var miniboss = MINI_BOSS.instantiate()
-	miniboss.position = $StartPositions/Marker2D4.position
-	miniboss.y_sort_enabled = true
-	$ysort.add_child(miniboss)
+	spawn_boss($StartPositions/Marker2D4)
 
 func _on_mini_boss_spawn_3_timeout():
-	var miniboss = MINI_BOSS.instantiate()
-	miniboss.position = $StartPositions/Marker2D6.position
-	miniboss.y_sort_enabled = true
-	$ysort.add_child(miniboss)
-	
+	spawn_boss($StartPositions/Marker2D6)
+
 func _on_powerup_timer_timeout():
 	randomize()
 	var pwrup = PWRUP.instantiate()
@@ -178,73 +211,58 @@ func _on_quit_button_pressed():
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://Levels/main_menu.tscn")
 
+#moves on to the next tier, or the next endless level, once the score is high enough
 func difficulty():
-	if Global.score >= 150 and Global.score < 300 and diff == -1:
-		$enemy_spawn_1.wait_time = 8
-		$enemy_spawn_2.wait_time = 8
-		$enemy_spawn_3.wait_time = 8
-		$mini_boss_spawn.wait_time = 45
-		$enemy_spawn_4.start()
-		$archer_spawn.start()
-		diff = 0
-		$CanvasLayer/level_announce.text = "DIFFICULTY+"
-		$CanvasLayer/level_announce.visible = true
-		$CanvasLayer/announce_timer.start()
-		$CanvasLayer/level_announce.add_theme_color_override("font_color", Color(0.278, 0.765, 0.655))
-				
-	elif Global.score >= 250 and Global.score < 500 and diff == 0:
-		$enemy_spawn_1.wait_time = 6
-		$enemy_spawn_2.wait_time = 6
-		$enemy_spawn_3.wait_time = 6
-		$mini_boss_spawn.wait_time = 40
-		Global.STARTING_DMG = 20
-		Global.damage = Global.STARTING_DMG
-		$enemy_spawn_5.start()
-		$archer_spawn.wait_time = 10
-		$enemy_spawn_4.wait_time = 8
-		diff = 1
-		$CanvasLayer/level_announce.text = "DIFFICULTY++\nBASE DAMAGE+"
-		$CanvasLayer/level_announce.visible = true
-		$CanvasLayer/announce_timer.start()
-		$CanvasLayer/level_announce.add_theme_color_override("font_color", Color(0.11, 0.577, 0.729))
-		
-	elif Global.score >= 400 and diff == 1:
-		$enemy_spawn_1.wait_time = 6
-		$enemy_spawn_2.wait_time = 6
-		$enemy_spawn_3.wait_time = 6
-		$mini_boss_spawn.wait_time = 20
-		Global.STARTING_DMG = 30
-		Global.damage = Global.STARTING_DMG
-		$enemy_spawn_6.start()
-		$archer_spawn.wait_time = 8
-		$enemy_spawn_4.wait_time = 6
-		$enemy_spawn_5.wait_time = 8
-		$mini_boss_spawn2.start()
-		diff = 2
-		$CanvasLayer/level_announce.text = "DIFFICULTY+++\nBASE DAMAGE++"
-		$CanvasLayer/level_announce.visible = true
-		$CanvasLayer/announce_timer.start()
-		$CanvasLayer/level_announce.add_theme_color_override("font_color", Color(0.824, 0.367, 0.219))
-		
-	elif Global.score >= 700 and diff == 2:
-		$enemy_spawn_1.wait_time = 4
-		$enemy_spawn_2.wait_time = 4
-		$enemy_spawn_3.wait_time = 4
-		$mini_boss_spawn.wait_time = 20
-		$mini_boss_spawn2.wait_time = 30
-		Global.STARTING_DMG = 40
-		Global.damage = Global.STARTING_DMG
-		$enemy_spawn_4.wait_time = 6
-		$enemy_spawn_5.wait_time = 6
-		$enemy_spawn_6.wait_time = 8
-		$mini_boss_spawn3.start()
-		$archer_spawn.wait_time = 6
-		diff = 3
-		$CanvasLayer/level_announce.text = "DIFFICULTY++++\nBASE DAMAGE+++"
-		$CanvasLayer/level_announce.visible = true
-		$CanvasLayer/announce_timer.start()
-		$CanvasLayer/level_announce.add_theme_color_override("font_color", Color(0.796, 0.213, 0.118))
-		
+	while diff + 1 < TIERS.size() and Global.score >= TIERS[diff + 1].score:
+		diff += 1
+		apply_tier(TIERS[diff])
+	if diff == TIERS.size() - 1:
+		var level = (Global.score - TIERS[diff].score) / ENDLESS_STEP
+		if level > endless_level:
+			endless_level = level
+			apply_endless()
+
+func apply_tier(tier):
+	soldier_health = tier.soldier_health
+	boss_health = tier.boss_health
+	boss_damage = tier.boss_damage
+	#keep the bonus of a running DAMAGE UP
+	Global.damage += tier.damage - Global.STARTING_DMG
+	Global.STARTING_DMG = tier.damage
+	set_spawn_times(tier, 1.0)
+	if tier.text != "":
+		announce(tier.text, tier.color)
+
+#from here on the last tier gets harder with every level. The base damage stays the same
+func apply_endless():
+	var tier = TIERS[-1]
+	soldier_health = tier.soldier_health + 5 * endless_level
+	boss_health = tier.boss_health + 30 * endless_level
+	boss_damage = tier.boss_damage + endless_level
+	set_spawn_times(tier, pow(ENDLESS_SPAWN, endless_level))
+	announce("ENDLESS LEVEL " + str(endless_level), tier.color)
+
+#a running timer keeps its countdown and uses the new time from the next spawn on
+func set_spawn_times(tier, factor):
+	for i in SOLDIER_TIMERS.size():
+		set_spawn_time(SOLDIER_TIMERS[i], tier.soldiers[i], factor, MIN_SOLDIER_TIME)
+	for i in BOSS_TIMERS.size():
+		set_spawn_time(BOSS_TIMERS[i], tier.bosses[i], factor, MIN_BOSS_TIME)
+	set_spawn_time("archer_spawn", tier.archers, factor, MIN_ARCHER_TIME)
+
+func set_spawn_time(timer, seconds, factor, shortest):
+	if seconds == 0: #not used in this tier
+		return
+	get_node(timer).wait_time = maxf(seconds * factor, shortest)
+	if get_node(timer).is_stopped():
+		get_node(timer).start()
+
+func announce(text, color):
+	$CanvasLayer/level_announce.text = text
+	$CanvasLayer/level_announce.visible = true
+	$CanvasLayer/announce_timer.start()
+	$CanvasLayer/level_announce.add_theme_color_override("font_color", color)
+
 func _on_announce_timer_timeout():
 	$CanvasLayer/level_announce.visible = false
 
