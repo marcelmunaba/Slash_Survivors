@@ -1,10 +1,13 @@
 extends CharacterBody2D
 
+const ARROW = preload("res://Enemy/arrow.tscn")
+
 var speed = 150
 var player_chase = false
 @onready var player = $"../Player"
 var damage = 5
 var dead = false
+var facing = "side"
 
 func _physics_process(_delta):
 	if dead:
@@ -29,17 +32,22 @@ func _physics_process(_delta):
 		else:
 			$AnimatedSprite2D.flip_h = false
 			$AnimatedSprite2D.play("walk_front")
-	else:
-		if (player.position.y - position.y > 0) and (absf(player.position.x - position.x) < 30):
-			$AnimatedSprite2D.play("attack_front")
-		elif (player.position.y - position.y <= 0) and (absf(player.position.x - position.x) < 30):
-			$AnimatedSprite2D.play("attack_back")
-		elif (absf(player.position.x - position.x)) >= 30:
-			$AnimatedSprite2D.play("attack_side")
+	elif $damage_rate.is_stopped() and $cooldown.is_stopped():
+		draw_bow()
 
-		if $damage_rate.time_left == 0:
-			$damage_rate.start()
-			
+#the arrow leaves the bow when damage_rate runs out, which matches the release frame
+func draw_bow():
+	var to_player = player.position - position
+	if absf(to_player.x) >= absf(to_player.y):
+		$AnimatedSprite2D.flip_h = to_player.x > 0 #the art faces left
+		facing = "side"
+	else:
+		$AnimatedSprite2D.flip_h = false
+		facing = "front" if to_player.y > 0 else "back"
+	$AnimatedSprite2D.stop() #restart from the first frame
+	$AnimatedSprite2D.play("attack_" + facing)
+	$damage_rate.start()
+
 func _process(_delta):
 	velocity = Vector2.ZERO
 	velocity = velocity.normalized() * speed
@@ -49,6 +57,7 @@ func take_damage(_damage):
 	$death_timer.start()
 	dead = true
 	$damage_rate.stop()
+	$attack_timer.stop()
 	speed = 0
 
 
@@ -66,8 +75,13 @@ func _on_death_timer_timeout():
 
 
 func _on_damage_rate_timeout():
-	#TODO : spawn the arrow.....
-	pass # Replace with function body.
+	var arrow = ARROW.instantiate()
+	arrow.damage = damage
+	arrow.aim(position, player.position)
+	get_parent().add_child(arrow)
+	$cooldown.start()
+	if facing != "side": #only the side animation has a release frame
+		$AnimatedSprite2D.play("idle_" + facing)
 
 func _on_attack_timer_timeout():
 	player_chase = true

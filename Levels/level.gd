@@ -2,6 +2,8 @@ extends Node
 
 const ENEMY = preload("res://Enemy/enemy1.tscn")
 const MINI_BOSS = preload("res://Enemy/mini_boss.tscn")
+const ARCHER = preload("res://Enemy/archer.tscn")
+const MAX_ARCHERS = 4 #at the same time, so arrows stay dodgeable
 const PWRUP = preload("res://Levels/powerups.tscn")
 const JOYSTICK = preload("res://joystick/virtual_joystick.tscn")
 const ATT_JOYSTICK = preload("res://joystick/attack_joystick.tscn")
@@ -122,6 +124,14 @@ func _on_enemy_spawn_6_timeout():
 	enemy.y_sort_enabled = true
 	$ysort.add_child(enemy)
 
+func _on_archer_spawn_timeout():
+	if get_tree().get_nodes_in_group("archers").size() >= MAX_ARCHERS:
+		return
+	var archer = ARCHER.instantiate()
+	archer.position = $StartPositions.get_children().pick_random().position
+	archer.y_sort_enabled = true
+	$ysort.add_child(archer)
+
 func _on_mini_boss_spawn_timeout():
 	var miniboss = MINI_BOSS.instantiate()
 	miniboss.position = $StartPositions/Marker2D2.position
@@ -174,6 +184,7 @@ func difficulty():
 		$enemy_spawn_3.wait_time = 8
 		$mini_boss_spawn.wait_time = 45
 		$enemy_spawn_4.start()
+		$archer_spawn.start()
 		diff = 0
 		$CanvasLayer/level_announce.text = "DIFFICULTY+"
 		$CanvasLayer/level_announce.visible = true
@@ -188,6 +199,7 @@ func difficulty():
 		Global.STARTING_DMG = 20
 		Global.damage = Global.STARTING_DMG
 		$enemy_spawn_5.start()
+		$archer_spawn.wait_time = 10
 		$enemy_spawn_4.wait_time = 8
 		diff = 1
 		$CanvasLayer/level_announce.text = "DIFFICULTY++\nBASE DAMAGE+"
@@ -203,6 +215,7 @@ func difficulty():
 		Global.STARTING_DMG = 30
 		Global.damage = Global.STARTING_DMG
 		$enemy_spawn_6.start()
+		$archer_spawn.wait_time = 8
 		$enemy_spawn_4.wait_time = 6
 		$enemy_spawn_5.wait_time = 8
 		$mini_boss_spawn2.start()
@@ -224,6 +237,7 @@ func difficulty():
 		$enemy_spawn_5.wait_time = 6
 		$enemy_spawn_6.wait_time = 8
 		$mini_boss_spawn3.start()
+		$archer_spawn.wait_time = 6
 		diff = 3
 		$CanvasLayer/level_announce.text = "DIFFICULTY++++\nBASE DAMAGE+++"
 		$CanvasLayer/level_announce.visible = true

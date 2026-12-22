@@ -1,5 +1,6 @@
-[gd_scene load_steps=17 format=3 uid="uid://dhmjuyr4c5e68"]
+[gd_scene load_steps=18 format=3 uid="uid://dhmjuyr4c5e68"]
 
+[ext_resource type="Script" path="res://Enemy/arrow.gd" id="1_arrow"]
 [ext_resource type="Texture2D" uid="uid://doaj640jjhwra" path="res://assets/Enemy/arrow_fly_side.PNG" id="1_dks17"]
 [ext_resource type="Texture2D" uid="uid://b3fhpy52dx55j" path="res://assets/Enemy/arrow_fly_top.PNG" id="2_hje3m"]
 
@@ -104,6 +105,8 @@ animations = [{
 size = Vector2(47, 2.5)
 
 [node name="arrow" type="Area2D"]
+collision_layer = 0
+script = ExtResource("1_arrow")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 texture_filter = 1
@@ -115,3 +118,5 @@ animation = &"side"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(-2.5, -0.25)
 shape = SubResource("RectangleShape2D_uxuc6")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
