@@ -1,10 +1,11 @@
-[gd_scene load_steps=74 format=3 uid="uid://dhsfldurgleep"]
+[gd_scene load_steps=75 format=3 uid="uid://dhsfldurgleep"]
 
 [ext_resource type="PackedScene" uid="uid://dyys81ow8472u" path="res://Player/Player.tscn" id="1_elvri"]
 [ext_resource type="Script" path="res://Levels/glow.gd" id="glow_gd"]
 [ext_resource type="Script" path="res://Levels/level.gd" id="1_hufd4"]
 [ext_resource type="Script" path="res://Levels/hud.gd" id="hud"]
 [ext_resource type="Script" path="res://Levels/spawner.gd" id="spawner"]
+[ext_resource type="Script" path="res://Enemy/routes.gd" id="routes"]
 [ext_resource type="Texture2D" uid="uid://tmu32q4361md" path="res://assets/tileSets/ground_recolored.PNG" id="2_in4yy"]
 [ext_resource type="Texture2D" uid="uid://bll0hqld5jep5" path="res://assets/icons/health_filled.PNG" id="2_ry5jf"]
 [ext_resource type="Texture2D" uid="uid://cnkhjarrhwvqq" path="res://assets/tileSets/craftpix-net-729551-free-fields-tileset-pixel-art-for-tower-defense/objects_rearranged.PNG" id="3_5n5js"]
@@ -2199,6 +2200,9 @@ one_shot = true
 
 [node name="ysort" type="Node2D" parent="."]
 y_sort_enabled = true
+
+[node name="routes" type="Node" parent="ysort"]
+script = ExtResource("routes")
 
 [node name="house" parent="ysort" instance=ExtResource("17_bxv17")]
 modulate = Color(0.68, 0.66, 0.78, 1)

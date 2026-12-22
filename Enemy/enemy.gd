@@ -5,6 +5,8 @@ extends CharacterBody2D
 
 const SIDE_HEIGHT = 70.0 #less than this above or below the player: he is seen from the side
 const FRONT_WIDTH = 30.0 #less than this to the side when he dies: he is seen from the front or back
+const ROUTE_TIME = 0.25 #seconds between two looks for a route
+const CORNER_REACHED = 4.0 #pixels
 
 var speed: float = 60.0 #pixels per second
 var health: int = 15
@@ -13,21 +15,25 @@ var points: int = 10 #score for killing him
 var kill_energy: int = 2 #energy for killing him
 var dead: bool = false
 var in_reach: bool = false #close enough for long enough to attack
+var route: PackedVector2Array = [] #corners on the way around obstacles, empty = straight at the player
+var route_time: float = randf() * ROUTE_TIME #until the next look. Random, so that not all look in the same frame
+var looked_from: Vector2 = Vector2.INF #where he was at the last look
+var waiting: bool = false #behind other enemies
+@onready var routes: EnemyRoutes = $"../routes"
+@onready var collision: CollisionShape2D = $CollisionShape2D
 @onready var player: Node2D = $"../Player"
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 func _physics_process(delta: float) -> void:
-	if dead or attacking():
+	if dead:
 		return
-	if in_reach:
-		attack()
-	else:
-		walk(delta)
-
-#only pushes enemies out of each other and out of obstacles, walk() does the walking
-func _process(_delta: float) -> void:
 	velocity = Vector2.ZERO
-	move_and_slide()
+	if not attacking():
+		if in_reach:
+			attack()
+		else:
+			walk(delta)
+	move_and_slide() #also pushes him out of others while he stands still
 
 #true while an attack has to be finished, even if the player is gone
 func attacking() -> bool:
@@ -36,13 +42,37 @@ func attacking() -> bool:
 func attack() -> void:
 	pass
 
+#straight at the player, or along the route if something is in the way
 func walk(delta: float) -> void:
-	position += position.direction_to(player.position) * speed * delta
-	var to_player: Vector2 = player.position - position
+	route_time -= delta
+	if route_time <= 0:
+		#stuck behind the others: wait for a gap instead of pushing from side to side
+		waiting = not waiting and in_queue()
+		route_time = ROUTE_TIME * (randf_range(2, 4) if waiting else 1.0)
+		looked_from = position
+		route = routes.find(self, player.position)
+	while not route.is_empty() and position.distance_to(route[0]) < CORNER_REACHED:
+		route.remove_at(0)
+	var target: Vector2 = player.position if route.is_empty() else route[0]
+	if not waiting:
+		velocity = position.direction_to(target) * speed
+	show_walk(target - position, SIDE_HEIGHT if route.is_empty() else absf(target.x - position.x))
+
+#he touches another enemy and hardly moved since the last look
+func in_queue() -> bool:
+	if position.distance_to(looked_from) > speed * ROUTE_TIME * 0.2:
+		return false
+	for i in get_slide_collision_count():
+		if get_slide_collision(i).get_collider() is Enemy:
+			return true
+	return false
+
+#less than side_height above or below the target: he is seen from the side
+func show_walk(to_target: Vector2, side_height: float) -> void:
 	var view: String = "side"
-	if absf(to_player.y) >= SIDE_HEIGHT:
-		view = "back" if to_player.y < 0 else "front"
-	sprite.flip_h = view == "side" and to_player.x >= 0 #the art faces left
+	if absf(to_target.y) >= side_height:
+		view = "back" if to_target.y < 0 else "front"
+	sprite.flip_h = view == "side" and to_target.x >= 0 #the art faces left
 	sprite.play("walk_" + view)
 
 func take_damage(amount: int) -> void:
@@ -95,7 +125,6 @@ func step_back() -> void:
 	if dead:
 		return
 	set_physics_process(false)
-	set_process(false)
 	var away: Vector2 = position - player.position
 	if absf(away.x) < 40: #to the sides, he lies in the middle
 		away.x = 40.0 if away.x >= 0 else -40.0
