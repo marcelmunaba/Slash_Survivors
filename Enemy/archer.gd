@@ -9,6 +9,11 @@ var damage = 5
 var dead = false
 var facing = "side"
 
+const RANGE = 0.8 #times the size in the scene, so that he stands on screen while he shoots
+
+func _ready():
+	$attacking_range.scale *= RANGE
+
 func _physics_process(_delta):
 	if dead:
 		$CollisionShape2D.disabled = true
@@ -69,7 +74,7 @@ func _on_death_timer_timeout():
 	$AnimatedSprite2D.stop()
 	$damage_rate.stop()
 	$attack_timer.stop()
-	Global.score += 10
+	Global.score += 15 #more than a soldier, he has to be chased
 	Global.energy += 2
 	queue_free()# Replace with function body.
 

@@ -251,10 +251,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_pdyhx")
+"texture": SubResource("AtlasTexture_hymxw")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_hymxw")
+"texture": SubResource("AtlasTexture_pdyhx")
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_1762n")
@@ -450,12 +450,7 @@ bus = &"Sfx"
 wait_time = 1.5
 one_shot = true
 
-[node name="damage_rate" type="Timer" parent="."]
-wait_time = 1.1
-one_shot = true
-
 [connection signal="body_entered" from="attacking_area" to="." method="_on_attacking_area_body_entered"]
 [connection signal="body_exited" from="attacking_area" to="." method="_on_attacking_area_body_exited"]
 [connection signal="timeout" from="attack_timer" to="." method="_on_attack_timer_timeout"]
 [connection signal="timeout" from="death_timer" to="." method="_on_death_timer_timeout"]
-[connection signal="timeout" from="damage_rate" to="." method="_on_damage_rate_timeout"]
