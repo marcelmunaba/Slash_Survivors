@@ -3,7 +3,7 @@ extends Node2D
 
 const COST = 30 #energy, 30% of the full bar
 const COOLDOWN = 30.0
-const WINDUP = 0.4 #seconds of charging before the slash
+const WINDUP = 0.7 #seconds of charging before the slash
 const DAMAGE_TIMES = 3 #times the sword's damage
 const TIP = Vector2(-50, 0) #the cone starts a bit behind the player, so that it is as wide as him where he stands
 const RADIUS = 250.0 #from the tip, so 200 pixels in front of the player
