@@ -61,3 +61,7 @@ Skill Moves
 Credit system - spend credits from game score to power up the hero
 
 Normal mode - A hack and slash mode with objectives and expanding maps. Currently still in development.
+
+**Tests :**
+
+`godot --headless --path . res://tests/run_tests.tscn` checks the rules of the game (damage, energy, powerups, difficulty, cleave) without opening a window. Run it after changing a script.
