@@ -13,6 +13,7 @@ const PIXEL = 6.0 #size of the effect's pixels
 const TARGETS = 194 #physics layers: enemy, mini_boss and archer
 
 var time = DURATION #since the cleave started
+var no_energy_time = 0.0 #seconds left to show the no energy icon over the player
 var hit = [] #bodies already damaged by this cleave
 var query = PhysicsShapeQueryParameters2D.new()
 @onready var player = get_parent()
@@ -31,12 +32,13 @@ func _ready():
 
 func _process(delta):
 	Global.cleave_cooldown = maxf(Global.cleave_cooldown - delta, 0)
-	if Input.is_action_just_pressed("cleave") and Global.cleave_cooldown == 0:
-		if Global.energy >= COST:
-			start()
-		else:
-			Global.no_energy = true
+	no_energy_time -= delta
+	if Input.is_action_just_pressed("cleave"):
+		if Global.energy < COST:
+			no_energy_time = 0.8
 			$no_energy.play()
+		elif Global.cleave_cooldown == 0:
+			start()
 	if visible:
 		time += delta
 		visible = time < DURATION

@@ -73,7 +73,7 @@ func _process(delta):
 		$no_energy_icon.visible = true
 		Global.no_energy = false
 	else:
-		$no_energy_icon.visible = false
+		$no_energy_icon.visible = $cleave.no_energy_time > 0
 	
 	if (Global.on_powerup and Global.speed > Global.STARTING_SPD and Global.damage > Global.STARTING_DMG):
 		$hero.speed_scale = 3
