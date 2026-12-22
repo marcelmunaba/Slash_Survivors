@@ -25,8 +25,6 @@ func _on_area_entered(_area):
 		match id:
 			0:
 				Global.damage += damage
-				print("STARTING DMG: " + str(Global.STARTING_DMG))
-				print("DMG: " + str(Global.damage))
 			1:
 				if Global.energy >= Global.MAX_ENERGY:
 					Global.energy = 100
@@ -42,9 +40,6 @@ func _on_area_entered(_area):
 				if Global.speed > Global.MAX_SPEED: #maximum speed
 					Global.speed = Global.MAX_SPEED
 		used = true
-		print(Global.on_powerup)
-		print(Global.damage)
-		print(Global.speed)
 		$CollisionShape2D.disabled = true
 		$icon.visible = false
 		if $buff_timer.time_left > 0:
@@ -61,5 +56,4 @@ func _on_buff_timer_timeout():
 			Global.rate = 1
 		3:
 			Global.speed = Global.STARTING_SPD
-	print(Global.on_powerup)
 	queue_free()

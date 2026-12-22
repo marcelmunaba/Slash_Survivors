@@ -117,7 +117,6 @@ func attack_animation(type):
 				if Input.is_action_just_pressed("mouse left click"):
 					var mouse_pos = get_global_mouse_position()
 					var distance = (mouse_pos - position).normalized()
-					print(distance)
 					if (distance.x >= 0.5 and (absf(distance.y)) <= 0.5): #mouse clicked on right
 						direction = 0
 						$"hero".flip_h = true
@@ -174,12 +173,10 @@ func attack_animation(type):
 					$slash_sound.play()
 					if $"hero".flip_h == true:
 						$swordd/sword_hitbox_side_right.disabled = false
-						print("atk kanan dengan mouse?")
 						$"swordd/sword".flip_h = false
 						$"swordd/sword".position = Vector2(-7, 3)
 					elif $"hero".flip_h == false:
 						$swordd/sword_hitbox_side_left.disabled = false
-						print("atk kiri dengan mouse?")
 						$"swordd/sword".flip_h = true
 						$"swordd/sword".position = Vector2(8, 3)
 						$swordd/sword.z_index = 3
@@ -209,7 +206,6 @@ func _on_energy_timer_timeout(): #energy regen. Add regen rate(?)
 	Global.energy += 3*Global.rate
 
 func _on_hitbox_timer_timeout():
-	print("TIMEOUT")
 	$"swordd/hit damage".text = ""
 	$"swordd/hit damage".z_index = 0
 	$swordd/sword_hitbox_side_left.disabled = true
@@ -230,7 +226,6 @@ func _on_hitbox_timer_timeout():
 		$"swordd/sword".position = Vector2(-26, 37)
 	
 func take_damage(damage):
-	print("ouch")# Replace with function body.
 	Global.health -= damage
 	$ough.play(0.1)
 

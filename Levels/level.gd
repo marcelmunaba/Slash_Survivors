@@ -145,12 +145,8 @@ func _on_powerup_timer_timeout():
 	var pwrup = PWRUP.instantiate()
 	var index = randi_range(1,3)
 	var startpos = "powerup_locations/powerup_loc_" + str(index)
-	print(pwrup)
-	print(startpos)
 	pwrup.position = get_node(startpos).position
 	$ysort.add_child(pwrup)
-	print($ysort/Player.position)
-	print(pwrup.position)
 
 func _on_pause_pressed():
 	$CanvasLayer/pause_menu/resume_button.disabled = false
@@ -240,5 +236,4 @@ func _on_touch_toggled(button_pressed):
 	if button_pressed:
 		createJoystick()
 	else:
-		print("remove oi")
 		removeJoystick()

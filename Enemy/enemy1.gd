@@ -73,5 +73,4 @@ func _on_death_timer_timeout():
 	$attack_timer.stop()
 	Global.score += 10
 	Global.energy += 2
-	print(Global.score)
 	queue_free()# Replace with function body.

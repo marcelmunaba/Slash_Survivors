@@ -80,7 +80,6 @@ func _on_attack_timer_timeout():
 func _on_death_timer_timeout():
 	Global.score += 50
 	Global.energy += 10
-	print(Global.score)
 	queue_free()
 
 func _on_damage_rate_timeout():
