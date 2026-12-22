@@ -1,10 +1,11 @@
-[gd_scene load_steps=7 format=3 uid="uid://b7r7q05453xsq"]
+[gd_scene load_steps=8 format=3 uid="uid://b7r7q05453xsq"]
 
 [ext_resource type="Texture2D" uid="uid://bm30au8mjfc2f" path="res://joystick/textures/joystick_base_outline.png" id="1_ybxt2"]
 [ext_resource type="Script" path="res://joystick/attack_joystick.gd" id="1_yw6ph"]
 [ext_resource type="Texture2D" uid="uid://bkvmydfn5saxg" path="res://joystick/textures/joystick_tip.png" id="2_6057d"]
 [ext_resource type="FontFile" uid="uid://d3pti3a2ynei6" path="res://assets/fonts/04B_30__.TTF" id="3_mw57g"]
 [ext_resource type="PackedScene" path="res://Levels/cleave_icon.tscn" id="cleave_icon"]
+[ext_resource type="Script" path="res://joystick/cleave_pad.gd" id="cleave_pad"]
 [ext_resource type="Texture2D" uid="uid://be6j4b4cdics0" path="res://joystick/textures/joystick_tip_pressed.png" id="4_qkpfh"]
 
 [node name="Control" type="Control"]
@@ -74,13 +75,33 @@ text = ">>"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Cleave" type="TouchScreenButton" parent="Base"]
-position = Vector2(-90, -85)
-texture_normal = ExtResource("2_6057d")
-texture_pressed = ExtResource("4_qkpfh")
-action = "cleave"
+[node name="Cleave" type="Control" parent="Base"]
+layout_mode = 0
+offset_left = -120.0
+offset_top = -115.0
+offset_right = 40.0
+offset_bottom = 45.0
+mouse_filter = 2
+script = ExtResource("cleave_pad")
 
-[node name="icon" parent="Base/Cleave" instance=ExtResource("cleave_icon")]
+[node name="Ring" type="TextureRect" parent="Base/Cleave"]
+layout_mode = 0
+offset_right = 160.0
+offset_bottom = 160.0
+mouse_filter = 2
+texture = ExtResource("1_ybxt2")
+expand_mode = 1
+
+[node name="Button" type="TextureRect" parent="Base/Cleave"]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 30.0
+offset_right = 130.0
+offset_bottom = 130.0
+mouse_filter = 2
+texture = ExtResource("2_6057d")
+
+[node name="icon" parent="Base/Cleave/Button" instance=ExtResource("cleave_icon")]
 layout_mode = 0
 offset_right = 100.0
 offset_bottom = 100.0

@@ -8,6 +8,7 @@ var speed = Global.speed
 var attack_wait = 0.0 #seconds until the next attack is allowed
 var attack_queued = 0.0 #a press that comes a bit too early still counts for this many seconds
 var mouse_time = 0.0 #seconds left in which the player looks at the mouse
+var uses_mouse = false #false for touch and gamepad
 var sprint_used = 0.0 #energy used by sprinting that is not yet taken from the bar
 var exhausted = false #ran out of energy while sprinting: let go of sprint to use it again
 var attack_type = 0 #0 = slash
@@ -26,15 +27,17 @@ func _process(delta):
 		velocity.y += 1
 	mouse_time -= delta
 	if $swordd/hitbox_timer.is_stopped(): #don't turn during a swing
-		if mouse_time > 0 and not Global.touch_mode:
+		if $cleave.leads_player():
+			face_towards(Vector2.from_angle($cleave.rotation))
+		elif mouse_time > 0 and not Global.touch_mode:
 			face_mouse()
 		else:
 			face_movement()
 	attack_wait -= delta
 	attack_queued -= delta
-	if Input.is_action_just_pressed("attack") and not $cleave.charging():
+	if Input.is_action_just_pressed("attack") and not $cleave.busy():
 		attack_queued = 0.2
-	if attack_queued > 0 and attack_wait <= 0 and not $cleave.charging():
+	if attack_queued > 0 and attack_wait <= 0 and not $cleave.busy():
 		attack_queued = 0.0
 		attack_animation(attack_type) #energy will be checked in the method
 	
@@ -97,6 +100,9 @@ func _input(event):
 		return
 	if event is InputEventMouseButton or (event is InputEventMouseMotion and event.relative != Vector2.ZERO):
 		mouse_time = MOUSE_IDLE
+		uses_mouse = true
+	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5):
+		uses_mouse = false
 
 func face_movement():
 	if Input.is_action_pressed("ui_down"):
@@ -112,10 +118,12 @@ func face_mouse():
 	var to_mouse = get_global_mouse_position() - global_position
 	if to_mouse.length() < 20: #right on top of the player
 		return
-	to_mouse = to_mouse.normalized()
+	face_towards(to_mouse.normalized())
+
+func face_towards(aim):
 	for side in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
-		#has to be clearly closer, or the player would flicker when the mouse is on a diagonal
-		if to_mouse.dot(side) > to_mouse.dot(facing()) + 0.15:
+		#has to be clearly closer, or the player would flicker when aiming at a diagonal
+		if aim.dot(side) > aim.dot(facing()) + 0.15:
 			face(side)
 
 func face(side):
