@@ -7,6 +7,8 @@ const JOYSTICK = preload("res://joystick/virtual_joystick.tscn")
 const ATT_JOYSTICK = preload("res://joystick/attack_joystick.tscn")
 var diff = -1 #difficulty levels : 0,1,2
 var touch = Global.touch_mode#Global.touch_mode #true = touch input mode is on
+var joystick
+var attack_joy
 
 func _ready():
 	$CanvasLayer/pause_menu/enable_touch/Touch.button_pressed = touch
@@ -20,6 +22,7 @@ func _ready():
 	$CanvasLayer/pause_menu/volume.value = AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Master"))
 	$CanvasLayer/pause_menu/volume2.value = AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Sfx"))
 	$CanvasLayer/pause_menu/volume3.value = AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music"))
+	
 	
 func _process(_delta):
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Master"), $CanvasLayer/pause_menu/volume.value)
@@ -48,23 +51,30 @@ func _process(_delta):
 	else:
 			$CanvasLayer/poweruplabel1.text = ""
 			$CanvasLayer/poweruplabel2.text = ""
+	if attack_joy and attack_joy.is_pressed:
+		Input.action_press("attack")
+	else:
+		Input.action_release("attack")
+		
 	difficulty()
 
 func createJoystick():
 	for x in InputMap.action_get_events("attack"):
 		if x is InputEventMouseButton: 
 			InputMap.action_erase_event("attack", x)
-	var joystick = JOYSTICK.instantiate()
+			
+	joystick = JOYSTICK.instantiate()
 	$CanvasLayer.add_child(joystick)
 	var children = $CanvasLayer.get_children()
 	var index = children.size()-1
 	$CanvasLayer.move_child($CanvasLayer.get_child(index), 0)
 	
-	var attack_joy = ATT_JOYSTICK.instantiate()
+	attack_joy = ATT_JOYSTICK.instantiate()
 	$CanvasLayer.add_child(attack_joy)
 	children = $CanvasLayer.get_children()
 	index = children.size()-1
 	$CanvasLayer.move_child($CanvasLayer.get_child(index), 0)  		
+	
 
 func removeJoystick():
 	$CanvasLayer.get_child(0).visible = false
