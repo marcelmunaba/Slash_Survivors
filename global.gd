@@ -14,6 +14,8 @@ var no_energy = false
 var on_powerup = false
 var score = 0
 var touch_mode = false
+var cleave_cooldown = 0.0 #seconds until the cleave can be used again
+var cleave_cost = 30 #set by Player/cleave.gd
 var high_score = 0
 const SAVE_PATH = "user://highscore.cfg"
 

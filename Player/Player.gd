@@ -230,6 +230,29 @@ func attack_animation(type):
 		Global.no_energy = true #send signal to label
 		$AudioStreamPlayer.play()							
 
+#the side the player looks at
+func facing():
+	if direction == 1:
+		return Vector2.UP
+	if direction == 2:
+		return Vector2.DOWN
+	return Vector2.RIGHT if $hero.flip_h else Vector2.LEFT
+
+#swing the sword along with the cleave, without the normal sword hit
+func cleave_pose():
+	_on_hitbox_timer_timeout() #end the current swing
+	if direction == 1:
+		$hero.play("attack_back_slash")
+		$swordd/sword.position = Vector2(28, -2)
+	elif direction == 2:
+		$hero.play("attack_front_slash")
+		$swordd/sword.position = Vector2(-13, 37)
+	else:
+		$hero.play("attack_side_slash")
+		$swordd/sword.flip_h = not $hero.flip_h
+		$swordd/sword.position = Vector2(-7, 3) if $hero.flip_h else Vector2(8, 3)
+	$swordd/hitbox_timer.start()
+
 func _on_energy_timer_timeout(): #energy regen. Add regen rate(?)
 	Global.energy += 3*Global.rate
 
