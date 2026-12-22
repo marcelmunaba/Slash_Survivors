@@ -279,6 +279,19 @@ func test_powerups() -> void:
 	check(Global.damage, 15, "damage afterwards")
 	check(player.get_node("powerup_icon/both").visible, false, "double icon with one powerup left")
 
+func test_speed_up_makes_him_run() -> void:
+	Input.action_press("ui_right")
+	await frames(3)
+	check(player.hero.animation, &"walk_side", "animation before")
+	pick_up(3)
+	await frames(3)
+	check(player.hero.animation, &"run_side", "animation with SPEED UP")
+	await frames(30)
+	check(Global.energy, 100, "energy, running is free")
+	Input.action_release("ui_right")
+	await frames(3)
+	check(player.hero.animation, &"idle_side", "animation standing still")
+
 #--- Difficulty ---
 
 func test_difficulty_follows_the_score() -> void:
@@ -327,6 +340,21 @@ func test_cleave_hits_everything_in_front() -> void:
 	check(boss.health, 105, "health in front")
 	check(behind.health, 150, "health behind")
 	check(player.cleave.cooldown > 25, true, "cooling down")
+
+func test_cleave_heals() -> void:
+	player.hero.face(Vector2.LEFT)
+	player.cleave.uses_mouse = false
+	Global.health = 50
+	var boss: Enemy = add_enemy(MINI_BOSS, Vector2(-150, 0))
+	var soldier: Enemy = add_enemy(SOLDIER, Vector2(-120, 50))
+	for enemy: Enemy in [boss, soldier]:
+		enemy.set_physics_process(false)
+	await press("cleave")
+	await press("attack")
+	await frames(60)
+	check(boss.health, 105, "boss health")
+	check(Global.health, 68, "health, 30% of 45 from the boss and the 15 the soldier had")
+	check(player.get_node("cleave_note").text, "+18", "note")
 
 func test_cleave_needs_energy() -> void:
 	Global.energy = 20
@@ -442,6 +470,40 @@ func test_movement_pad_lets_go_when_paused_or_hidden() -> void:
 	touch_at(Vector2(400, 400), true)
 	check(base.get_global_rect().get_center(), rest, "pad on the game over screen")
 	touch_at(Vector2(400, 400), false)
+
+#--- Menu ---
+
+func test_menu_intro_plays_once() -> void:
+	var scene: PackedScene = load("res://Levels/main_menu.tscn")
+	Global.intro_played = false
+	var menu: Control = scene.instantiate()
+	add_child(menu)
+	var bg: Node2D = menu.get_node("bg")
+	var button: Control = menu.get_node("Button")
+	check(bg.to_global(menu.SWORD), Vector2(640, 360), "place of the sword at the start")
+	check(button.modulate.a, 0.0, "menu at the start")
+	await frames(270)
+	check(bg.position, Vector2(640, 360), "background after the intro")
+	check(bg.scale, Vector2(4, 4), "background size after the intro")
+	check(button.modulate.a, 1.0, "menu after the intro")
+	menu.free()
+	Global.intro_played = false
+	menu = scene.instantiate()
+	add_child(menu)
+	await frames(30)
+	var click: InputEventMouseButton = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = Vector2(640, 320) #on the play button
+	click.pressed = true
+	get_viewport().push_input(click, true)
+	check(menu.get_node("Button").modulate.a, 1.0, "menu after skipping")
+	check(menu.get_node("bg").scale, Vector2(4, 4), "background size after skipping")
+	check(menu.get_node("button delay").is_stopped(), true, "play button left alone")
+	menu.free()
+	menu = scene.instantiate()
+	add_child(menu)
+	check(menu.get_node("Button").modulate.a, 1.0, "menu when coming back")
+	menu.free()
 
 #--- Mobile ---
 

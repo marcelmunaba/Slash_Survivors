@@ -9,8 +9,11 @@ signal slashed
 const COST = 30 #energy, 30% of the full bar
 const COOLDOWN = 30.0
 const WINDUP = 0.7 #seconds of charging before the slash
-const NOTE_TIME = 0.9 #seconds the reason why it can't be used stays visible
+const NOTE_TIME = 0.9 #seconds the reason why it can't be used, or the healing, stays visible
 const DAMAGE_TIMES = 3 #times the sword's damage
+const LIFESTEAL = 0.3 #share of the health that the enemies lose
+const HEAL_COLOR = Color(0.5, 0.95, 0.45)
+const DENY_COLOR = Color(1, 0.42, 0.36)
 const TIP = Vector2(-50, 0) #the cone starts a bit behind the player, so that it is as wide as him where he stands
 const RADIUS = 250.0 #from the tip, so 200 pixels in front of the player
 const HALF_ANGLE = 0.61 #radians, 35 degrees
@@ -19,6 +22,7 @@ const DURATION = 0.35 #hitting and fading out
 const TARGETS = 194 #physics layers: enemy, mini_boss and archer
 
 var cooldown: float = 0.0 #seconds until it can be used again
+var note_time: float = 0.0 #seconds left to show the note over the player
 var denied_time: float = 0.0 #seconds left to show that it could not be used
 var no_energy_time: float = 0.0 #seconds left to show the no energy icon over the player
 var aiming: bool = false #showing the cone, nothing is paid yet
@@ -29,6 +33,8 @@ var uses_mouse: bool = false #false for touch and gamepad
 var charge: float = -1.0 #seconds spent charging, -1 = not charging
 var time: float = DURATION #since the slash started
 var hit: Array[Node2D] = [] #bodies already damaged by this cleave
+var drained: int = 0 #health the enemies lost to this cleave
+var healed: int = 0 #part of it the player got so far
 var cone: PackedVector2Array #the area that is hit, the same shape that is drawn
 var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
 @onready var hero: Hero = $"../hero"
@@ -149,6 +155,8 @@ func slash() -> void:
 	time = 0.0
 	pad_aim = Vector2.ZERO
 	hit.clear()
+	drained = 0
+	healed = 0
 	aura.release()
 	$effect.shake()
 	$slash.play()
@@ -164,9 +172,22 @@ func _physics_process(_delta: float) -> void:
 		if body in hit or not body is Enemy or body.dead:
 			continue
 		hit.append(body)
+		var before: int = body.health
 		body.take_damage(Global.damage * DAMAGE_TIMES)
+		drained += before - maxi(body.health, 0)
 		if body.dead:
 			$kill.play()
+	heal()
+
+#counts all enemies together, so that no part of a point gets lost
+func heal() -> void:
+	var amount: int = roundi(drained * LIFESTEAL) - healed
+	if amount <= 0 or Global.health <= 0: #too late when he is dead
+		return
+	healed += amount
+	if Global.health < Global.MAX_HEALTH:
+		Global.health += amount
+		show_text("+" + str(healed), -100, HEAL_COLOR)
 
 func deny_energy() -> void:
 	no_energy_time = NOTE_TIME
@@ -174,17 +195,24 @@ func deny_energy() -> void:
 
 #tell why it can't be used, over the player. The icon on the screen shakes too
 func deny(reason: String, height: float) -> void:
-	note.text = reason
-	note.position.y = height
+	show_text(reason, height, DENY_COLOR)
 	denied_time = NOTE_TIME
 	$no_energy.play()
 
+func show_text(text: String, height: float, color: Color) -> void:
+	note.text = text
+	note.position.y = height
+	note.add_theme_color_override("font_color", color)
+	note_time = NOTE_TIME
+
 func show_note(delta: float) -> void:
 	denied_time = maxf(denied_time - delta, 0)
-	var left: float = denied_time / NOTE_TIME
+	note_time = maxf(note_time - delta, 0)
+	var left: float = note_time / NOTE_TIME
 	note.visible = left > 0
 	note.modulate.a = minf(left * 3, 1)
-	note.position.x = -112 + sin(left * 40) * 6 * maxf(left - 0.5, 0)
+	#shakes when it could not be used
+	note.position.x = -112 + sin(left * 40) * 6 * maxf(denied_time / NOTE_TIME - 0.5, 0)
 
 #the player died
 func stop() -> void:
