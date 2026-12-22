@@ -19,16 +19,16 @@ const TIERS = [
 	{"score": 0, "text": "", "color": Color.WHITE,
 		"damage": 15, "soldier_health": 15, "boss_health": 150, "boss_damage": 15,
 		"soldiers": [10, 10, 10, 0, 0, 0], "bosses": [60, 0, 0], "archers": 10},
-	{"score": 150, "text": "DIFFICULTY+", "color": Color(0.278, 0.765, 0.655),
+	{"score": 150, "text": "DIFFICULTY+", "color": Color(1, 0.8, 0.38),
 		"damage": 15, "soldier_health": 15, "boss_health": 180, "boss_damage": 15,
 		"soldiers": [8, 8, 8, 10, 0, 0], "bosses": [45, 0, 0], "archers": 8},
-	{"score": 250, "text": "DIFFICULTY++\nBASE DAMAGE+", "color": Color(0.11, 0.577, 0.729),
+	{"score": 250, "text": "DIFFICULTY++\nBASE DAMAGE+", "color": Color(0.98, 0.62, 0.25),
 		"damage": 20, "soldier_health": 35, "boss_health": 220, "boss_damage": 17,
 		"soldiers": [6, 6, 6, 8, 10, 0], "bosses": [40, 0, 0], "archers": 6},
-	{"score": 400, "text": "DIFFICULTY+++\nBASE DAMAGE++", "color": Color(0.824, 0.367, 0.219),
+	{"score": 400, "text": "DIFFICULTY+++\nBASE DAMAGE++", "color": Color(0.93, 0.4, 0.27),
 		"damage": 30, "soldier_health": 45, "boss_health": 270, "boss_damage": 20,
 		"soldiers": [6, 6, 6, 6, 8, 10], "bosses": [20, 55, 0], "archers": 5},
-	{"score": 700, "text": "DIFFICULTY++++\nBASE DAMAGE+++", "color": Color(0.796, 0.213, 0.118),
+	{"score": 700, "text": "DIFFICULTY++++\nBASE DAMAGE+++", "color": Color(0.97, 0.3, 0.3),
 		"damage": 40, "soldier_health": 60, "boss_health": 330, "boss_damage": 23,
 		"soldiers": [4, 4, 4, 6, 6, 8], "bosses": [20, 30, 45], "archers": 4},
 ]
@@ -44,6 +44,10 @@ var endless_level = 0
 var soldier_health = 15
 var boss_health = 150
 var boss_damage = 15
+const GAME_OVER = preload("res://Levels/game_over.tscn")
+const SLOW = 0.3 #speed of the game while the player dies
+const SHADE = preload("res://Levels/death_shade.gd")
+var dying = false
 var touch = Global.touch_mode#Global.touch_mode #true = touch input mode is on
 var joystick
 var attack_joy
@@ -63,6 +67,8 @@ func _ready():
 	
 	
 func _process(_delta):
+	if dying:
+		return
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Master"), $CanvasLayer/pause_menu/volume.value)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Sfx"), $CanvasLayer/pause_menu/volume2.value)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), $CanvasLayer/pause_menu/volume3.value)
@@ -75,7 +81,8 @@ func _process(_delta):
 	$CanvasLayer/energy_bar.value = Global.energy
 	$CanvasLayer/health_bar.value = Global.health
 	if Global.health <= 0:
-		get_tree().change_scene_to_file("res://Levels/game_over.tscn")
+		die()
+		return
 	if Global.on_powerup:
 			if Global.powerupid() == 0:
 				$CanvasLayer/poweruplabel1.text = "DAMAGE UP!"
@@ -95,6 +102,58 @@ func _process(_delta):
 		Input.action_release("attack")
 		
 	difficulty()
+
+#the game slows down and gets dark around the player, then the game over screen appears over it
+func die():
+	dying = true
+	Input.action_release("attack")
+	$CanvasLayer.hide()
+	$ysort/Player.die()
+	for timer in SOLDIER_TIMERS + BOSS_TIMERS + ["archer_spawn"]:
+		get_node(timer).stop()
+	step_back()
+	Engine.time_scale = SLOW
+	var layer = CanvasLayer.new()
+	layer.layer = 3
+	add_child(layer)
+	var shade = SHADE.new()
+	shade.player = $ysort/Player
+	layer.add_child(shade)
+	var camera = $ysort/Player/Camera2D
+	var music = Global.getAudio()
+	var tween = create_tween().set_parallel().set_speed_scale(1 / SLOW) #in real seconds
+	tween.tween_property(shade, "amount", 1.0, 1.8)
+	tween.tween_property(camera, "zoom", Vector2(1.7, 1.7), 1.8).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(camera, "offset", Vector2(0, -115), 1.8).set_trans(Tween.TRANS_SINE) #leaves room for the text above him
+	tween.tween_property(music, "pitch_scale", 0.6, 1.8)
+	await tween.finished
+	layer.add_child(GAME_OVER.instantiate())
+
+#the enemies stop fighting and make room, so that the fallen player can be seen
+func step_back():
+	var player = $ysort/Player
+	for enemy in $ysort.get_children():
+		if enemy == player or not enemy.has_method("take_damage") or enemy.dead:
+			continue
+		if "swing" in enemy:
+			enemy.swing.stop()
+			enemy.swing.set_physics_process(false)
+		enemy.set_physics_process(false)
+		enemy.set_process(false)
+		var sprite = enemy.get_node("AnimatedSprite2D")
+		var away = enemy.position - player.position
+		if absf(away.x) < 40: #to the sides, he lies in the middle
+			away.x = 40.0 if away.x >= 0 else -40.0
+		away.y *= 0.5
+		var walk = create_tween()
+		if away.length() < 130:
+			walk.tween_property(enemy, "position", player.position + away.normalized() * randf_range(125, 150), 0.5).set_ease(Tween.EASE_OUT)
+		else:
+			walk.tween_interval(0.2)
+		if String(sprite.animation).begins_with("windup") or String(sprite.animation).begins_with("attack"):
+			sprite.play("walk_side")
+			sprite.flip_h = away.x < 0 #looks at him, the art faces left
+		walk.tween_callback(sprite.pause)
 
 func createJoystick():
 	for x in InputMap.action_get_events("attack"):

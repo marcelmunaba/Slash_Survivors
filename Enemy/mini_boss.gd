@@ -5,6 +5,7 @@ const SWING = preload("res://Enemy/melee_swing.gd")
 var speed = 100
 var BOSS_SPEED = 100
 const WALK = 0.75 #pixels per physics frame, soldiers walk 1
+const DEATH_SCALE = 10 #the death sheets have one pixel per art pixel, the others ten
 const SPREAD = 0.4 #a hit does up to 40% more or less than damage
 var health = 150
 var player_chase = false
@@ -54,29 +55,33 @@ func _physics_process(_delta):
 		direction = ["side", "back", "front"].find(swing.view)
 
 func _process(_delta):
-	if dead and $death_timer.time_left == 0:
-		match direction:
-			0:
-				$AnimatedSprite2D.play("dead_side")
-			1:
-				$AnimatedSprite2D.play("dead_back")
-			2:
-				$AnimatedSprite2D.play("dead_front")
-		$death_timer.start() 
-		$attack_timer.stop()
-		$CollisionShape2D.disabled = true
-		speed = 0
 	velocity = Vector2.ZERO
 	velocity = velocity.normalized() * speed
 	move_and_slide()
 	
 func take_damage(amount):
+	if dead:
+		return
 	health -= amount
 	$health_bar.value = health
-	flash()
 	if health <= 0:
-		swing.stop()
-		dead = true
+		die()
+	else:
+		flash()
+
+#drops his sword, falls over and burns away. The animation is as long as death_timer
+func die():
+	dead = true
+	swing.stop()
+	speed = 0
+	$attack_timer.stop()
+	$CollisionShape2D.set_deferred("disabled", true)
+	$health_bar.visible = false
+	$AnimatedSprite2D.scale *= DEATH_SCALE
+	$AnimatedSprite2D.texture_filter = TEXTURE_FILTER_NEAREST
+	$AnimatedSprite2D.speed_scale = 1
+	$AnimatedSprite2D.play("dead_" + ["side", "back", "front"][direction])
+	$death_timer.start()
 
 #flash red so it is clear that the hit counted
 func flash():
@@ -84,11 +89,15 @@ func flash():
 	create_tween().tween_property($AnimatedSprite2D, "modulate", Color.WHITE, 0.2)
 	
 func _on_attacking_area_body_entered(body):
+	if dead:
+		return
 	player = body
 	$attack_timer.start()
 	speed = 1
 
 func _on_attacking_area_body_exited(body):
+	if dead:
+		return
 	player = body
 	player_chase = false
 	$attack_timer.stop()

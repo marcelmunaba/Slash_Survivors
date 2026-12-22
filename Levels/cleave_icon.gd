@@ -43,8 +43,8 @@ func _process(_delta):
 func _draw():
 	var ready_to_use = Global.cleave_cooldown == 0 and Global.energy >= Global.cleave_cost
 	if framed:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.09, 0.07, 0.1, 0.72))
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.84, 0.64, 0.28) if ready_to_use else Color(0.9, 0.2, 0.2) if Global.cleave_denied > 0 else Color(0.36, 0.36, 0.42), false, 4)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.1, 0.055, 0.15, 0.76))
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.84, 0.64, 0.28) if ready_to_use else Color(0.9, 0.2, 0.2) if Global.cleave_denied > 0 else Color(0.557, 0.329, 0.227), false, 4)
 	var color = Color(1, 0.8, 0.3) if framed else Color(0, 0, 0)
 	if not ready_to_use:
 		color = color.lerp(Color(0.4, 0.4, 0.4), 0.75)

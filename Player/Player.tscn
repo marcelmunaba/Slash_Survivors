@@ -1,4 +1,4 @@
-[gd_scene load_steps=80 format=3 uid="uid://dyys81ow8472u"]
+[gd_scene load_steps=107 format=3 uid="uid://dyys81ow8472u"]
 
 [ext_resource type="Script" path="res://Player/Player.gd" id="1_3moqp"]
 [ext_resource type="AudioStream" uid="uid://qm41cb702rdl" path="res://assets/Audio/sword_hit_air.mp3" id="7_aip4e"]
@@ -16,6 +16,108 @@
 [ext_resource type="AudioStream" uid="uid://dtar3opljo5b3" path="res://assets/Audio/bloody-blade-103593.mp3" id="23_wq0q6"]
 [ext_resource type="PackedScene" path="res://Player/cleave.tscn" id="cleave"]
 [ext_resource type="Script" path="res://Player/cleave_aura.gd" id="cleave_aura"]
+[ext_resource type="Texture2D" path="res://assets/Player/player_cleave_sheet.png" id="cleave_sheet"]
+[ext_resource type="Texture2D" path="res://assets/Player/player_death_sheet.png" id="death_sheet"]
+
+[sub_resource type="AtlasTexture" id="death_0"]
+atlas = ExtResource("death_sheet")
+region = Rect2(0, 0, 560, 360)
+
+[sub_resource type="AtlasTexture" id="death_1"]
+atlas = ExtResource("death_sheet")
+region = Rect2(560, 0, 560, 360)
+
+[sub_resource type="AtlasTexture" id="death_2"]
+atlas = ExtResource("death_sheet")
+region = Rect2(1120, 0, 560, 360)
+
+[sub_resource type="AtlasTexture" id="death_3"]
+atlas = ExtResource("death_sheet")
+region = Rect2(1680, 0, 560, 360)
+
+[sub_resource type="AtlasTexture" id="death_4"]
+atlas = ExtResource("death_sheet")
+region = Rect2(2240, 0, 560, 360)
+
+[sub_resource type="AtlasTexture" id="death_5"]
+atlas = ExtResource("death_sheet")
+region = Rect2(2800, 0, 560, 360)
+
+[sub_resource type="AtlasTexture" id="death_6"]
+atlas = ExtResource("death_sheet")
+region = Rect2(3360, 0, 560, 360)
+
+[sub_resource type="AtlasTexture" id="cleave_side_0"]
+atlas = ExtResource("cleave_sheet")
+region = Rect2(0, 0, 360, 360)
+
+[sub_resource type="AtlasTexture" id="cleave_side_1"]
+atlas = ExtResource("cleave_sheet")
+region = Rect2(360, 0, 360, 360)
+
+[sub_resource type="AtlasTexture" id="cleave_side_2"]
+atlas = ExtResource("cleave_sheet")
+region = Rect2(720, 0, 360, 360)
+
+[sub_resource type="AtlasTexture" id="cleave_side_3"]
+atlas = ExtResource("cleave_sheet")
+region = Rect2(1080, 0, 360, 360)
+
+[sub_resource type="AtlasTexture" id="cleave_side_4"]
+atlas = ExtResource("cleave_sheet")
+region = Rect2(1440, 0, 360, 360)
+
+[sub_resource type="AtlasTexture" id="cleave_side_5"]
+atlas = ExtResource("cleave_sheet")
+region = Rect2(1800, 0, 360, 360)
+
+[sub_resource type="AtlasTexture" id="cleave_front_0"]
+atlas = ExtResource("cleave_sheet")
+region = Rect2(0, 360, 360, 360)
+
+[sub_resource type="AtlasTexture" id="cleave_front_1"]
+atlas = ExtResource("cleave_sheet")
+region = Rect2(360, 360, 360, 360)
+
+[sub_resource type="AtlasTexture" id="cleave_front_2"]
+atlas = ExtResource("cleave_sheet")
+region = Rect2(720, 360, 360, 360)
+
+[sub_resource type="AtlasTexture" id="cleave_front_3"]
+atlas = ExtResource("cleave_sheet")
+region = Rect2(1080, 360, 360, 360)
+
+[sub_resource type="AtlasTexture" id="cleave_front_4"]
+atlas = ExtResource("cleave_sheet")
+region = Rect2(1440, 360, 360, 360)
+
+[sub_resource type="AtlasTexture" id="cleave_front_5"]
+atlas = ExtResource("cleave_sheet")
+region = Rect2(1800, 360, 360, 360)
+
+[sub_resource type="AtlasTexture" id="cleave_back_0"]
+atlas = ExtResource("cleave_sheet")
+region = Rect2(0, 720, 360, 360)
+
+[sub_resource type="AtlasTexture" id="cleave_back_1"]
+atlas = ExtResource("cleave_sheet")
+region = Rect2(360, 720, 360, 360)
+
+[sub_resource type="AtlasTexture" id="cleave_back_2"]
+atlas = ExtResource("cleave_sheet")
+region = Rect2(720, 720, 360, 360)
+
+[sub_resource type="AtlasTexture" id="cleave_back_3"]
+atlas = ExtResource("cleave_sheet")
+region = Rect2(1080, 720, 360, 360)
+
+[sub_resource type="AtlasTexture" id="cleave_back_4"]
+atlas = ExtResource("cleave_sheet")
+region = Rect2(1440, 720, 360, 360)
+
+[sub_resource type="AtlasTexture" id="cleave_back_5"]
+atlas = ExtResource("cleave_sheet")
+region = Rect2(1800, 720, 360, 360)
 
 [sub_resource type="AtlasTexture" id="hero_side_0"]
 atlas = ExtResource("17_gtpqw")
@@ -231,6 +333,101 @@ region = Rect2(2520, 720, 360, 360)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_f0hsn"]
 animations = [{
+"frames": [{
+"duration": 0.9,
+"texture": SubResource("death_0")
+}, {
+"duration": 0.9,
+"texture": SubResource("death_1")
+}, {
+"duration": 1.1,
+"texture": SubResource("death_2")
+}, {
+"duration": 1.6,
+"texture": SubResource("death_3")
+}, {
+"duration": 0.5,
+"texture": SubResource("death_4")
+}, {
+"duration": 0.6,
+"texture": SubResource("death_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("death_6")
+}],
+"loop": false,
+"name": &"death",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("cleave_side_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("cleave_side_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("cleave_side_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("cleave_side_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("cleave_side_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("cleave_side_5")
+}],
+"loop": false,
+"name": &"cleave_side",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("cleave_front_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("cleave_front_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("cleave_front_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("cleave_front_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("cleave_front_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("cleave_front_5")
+}],
+"loop": false,
+"name": &"cleave_front",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("cleave_back_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("cleave_back_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("cleave_back_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("cleave_back_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("cleave_back_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("cleave_back_5")
+}],
+"loop": false,
+"name": &"cleave_back",
+"speed": 10.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("hero_back_8")

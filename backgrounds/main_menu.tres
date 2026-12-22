@@ -1,74 +1,123 @@
-[gd_resource type="SpriteFrames" load_steps=11 format=3 uid="uid://bottdidyqb554"]
+[gd_resource type="SpriteFrames" load_steps=18 format=3 uid="uid://bottdidyqb554"]
 
-[ext_resource type="Texture2D" uid="uid://dcnl373k0prl5" path="res://backgrounds/menu_animated.PNG" id="1_krwct"]
+[ext_resource type="Texture2D" path="res://backgrounds/menu_dusk.png" id="dusk"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_kkli5"]
-atlas = ExtResource("1_krwct")
-region = Rect2(0, 0, 1080, 720)
+[sub_resource type="AtlasTexture" id="dusk_0"]
+atlas = ExtResource("dusk")
+region = Rect2(0, 0, 320, 180)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_cnvvn"]
-atlas = ExtResource("1_krwct")
-region = Rect2(1080, 0, 1080, 720)
+[sub_resource type="AtlasTexture" id="dusk_1"]
+atlas = ExtResource("dusk")
+region = Rect2(320, 0, 320, 180)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_ajsrd"]
-atlas = ExtResource("1_krwct")
-region = Rect2(2160, 0, 1080, 720)
+[sub_resource type="AtlasTexture" id="dusk_2"]
+atlas = ExtResource("dusk")
+region = Rect2(640, 0, 320, 180)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_8n14y"]
-atlas = ExtResource("1_krwct")
-region = Rect2(3240, 0, 1080, 720)
+[sub_resource type="AtlasTexture" id="dusk_3"]
+atlas = ExtResource("dusk")
+region = Rect2(960, 0, 320, 180)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_cbkww"]
-atlas = ExtResource("1_krwct")
-region = Rect2(4320, 0, 1080, 720)
+[sub_resource type="AtlasTexture" id="dusk_4"]
+atlas = ExtResource("dusk")
+region = Rect2(0, 180, 320, 180)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_fhxwm"]
-atlas = ExtResource("1_krwct")
-region = Rect2(5400, 0, 1080, 720)
+[sub_resource type="AtlasTexture" id="dusk_5"]
+atlas = ExtResource("dusk")
+region = Rect2(320, 180, 320, 180)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_m6jia"]
-atlas = ExtResource("1_krwct")
-region = Rect2(6480, 0, 1080, 720)
+[sub_resource type="AtlasTexture" id="dusk_6"]
+atlas = ExtResource("dusk")
+region = Rect2(640, 180, 320, 180)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_mv6st"]
-atlas = ExtResource("1_krwct")
-region = Rect2(7560, 0, 1080, 720)
+[sub_resource type="AtlasTexture" id="dusk_7"]
+atlas = ExtResource("dusk")
+region = Rect2(960, 180, 320, 180)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_vasvw"]
-atlas = ExtResource("1_krwct")
-region = Rect2(8640, 0, 1080, 720)
+[sub_resource type="AtlasTexture" id="dusk_8"]
+atlas = ExtResource("dusk")
+region = Rect2(0, 360, 320, 180)
+
+[sub_resource type="AtlasTexture" id="dusk_9"]
+atlas = ExtResource("dusk")
+region = Rect2(320, 360, 320, 180)
+
+[sub_resource type="AtlasTexture" id="dusk_10"]
+atlas = ExtResource("dusk")
+region = Rect2(640, 360, 320, 180)
+
+[sub_resource type="AtlasTexture" id="dusk_11"]
+atlas = ExtResource("dusk")
+region = Rect2(960, 360, 320, 180)
+
+[sub_resource type="AtlasTexture" id="dusk_12"]
+atlas = ExtResource("dusk")
+region = Rect2(0, 540, 320, 180)
+
+[sub_resource type="AtlasTexture" id="dusk_13"]
+atlas = ExtResource("dusk")
+region = Rect2(320, 540, 320, 180)
+
+[sub_resource type="AtlasTexture" id="dusk_14"]
+atlas = ExtResource("dusk")
+region = Rect2(640, 540, 320, 180)
+
+[sub_resource type="AtlasTexture" id="dusk_15"]
+atlas = ExtResource("dusk")
+region = Rect2(960, 540, 320, 180)
 
 [resource]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_kkli5")
+"texture": SubResource("dusk_0")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_cnvvn")
+"texture": SubResource("dusk_1")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_ajsrd")
+"texture": SubResource("dusk_2")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_8n14y")
+"texture": SubResource("dusk_3")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_cbkww")
+"texture": SubResource("dusk_4")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_fhxwm")
+"texture": SubResource("dusk_5")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_m6jia")
+"texture": SubResource("dusk_6")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_mv6st")
+"texture": SubResource("dusk_7")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_vasvw")
+"texture": SubResource("dusk_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("dusk_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("dusk_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("dusk_11")
+}, {
+"duration": 1.0,
+"texture": SubResource("dusk_12")
+}, {
+"duration": 1.0,
+"texture": SubResource("dusk_13")
+}, {
+"duration": 1.0,
+"texture": SubResource("dusk_14")
+}, {
+"duration": 1.0,
+"texture": SubResource("dusk_15")
 }],
 "loop": true,
 "name": &"default",
-"speed": 5.0
+"speed": 9.0
 }]

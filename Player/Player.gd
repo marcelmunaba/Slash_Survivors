@@ -14,7 +14,16 @@ const HANDS = {
 }
 #first sheet frame of each kind of animation, matching the frames in Player.tscn
 const FIRST_FRAME = {"idle": 0, "walk": 4, "attack": 8, "run": 11}
-const RAISED = [55, 50, 40] #angle of the sword while charging the cleave, for each view
+#The cleave is a quick draw: the sword is held back at the far hip while charging, then slashes backhand.
+#Sword hand in each frame (0 to 2 charging, 3 to 5 the slash), then the direction the sword points in,
+#in degrees clockwise from the right. Side is facing left
+const CLEAVE_HANDS = {
+	"side": [Vector3(17, 23, 10), Vector3(20, 24, 18), Vector3(20, 24, 18), Vector3(9, 23.5, 110), Vector3(3.5, 19.5, 180), Vector3(4, 14, 225)],
+	"front": [Vector3(17, 23, -10), Vector3(20.5, 24, -18), Vector3(20.5, 24, -18), Vector3(13, 25, 100), Vector3(5.5, 23, 155), Vector3(3.5, 18.5, 195)],
+	"back": [Vector3(13, 22, 170), Vector3(7.5, 23.5, 162), Vector3(7.5, 23.5, 162), Vector3(19, 13, 290), Vector3(27, 15.5, 335), Vector3(28.5, 19.5, 370)],
+}
+const CLEAVE_POSES = [0.04, 0.1, 0.32] #end time of each frame of the slash
+const SWORD_ANGLE = 130 #degrees from where the sword art points to the right
 const SIDE_WALK = 16 #walking sideways has more frames, in a row of its own
 const STEP_SPEED = 150.0 #the walking speed that row was drawn for
 const VIEWS = ["side", "back", "front"] #by direction
@@ -37,6 +46,7 @@ var attack_type = 0 #0 = slash
 var direction = 0 #0 = side 1 = up 2 = down
 var hit_this_swing = [] #bodies already damaged by the current swing
 var swing_time = -1.0 #seconds since the current swing started, -1 = not swinging
+var dead = false
 var cleaving = false #the current swing belongs to a cleave, which draws its own slash
 
 func _ready():
@@ -45,6 +55,8 @@ func _ready():
 	place_sword()
 
 func _process(delta):
+	if dead:
+		return
 	velocity = Vector2.ZERO
 	if Input.is_action_pressed("ui_left"):
 		velocity.x -= 1
@@ -108,8 +120,8 @@ func _process(delta):
 	move_and_slide() #in godot 4 does not have arguments!
 	if swing_time >= 0:
 		update_swing(delta)
-	elif $cleave.charging() and velocity == Vector2.ZERO:
-		show_pose(0) #sword raised
+	elif $cleave.charging():
+		show_stance()
 	else:
 		move_animation(running)
 	if Global.energy > 100: #avoid energy overload
@@ -214,19 +226,23 @@ func active_hitbox():
 #so the slash always lines up with the hitbox, also during a speed powerup
 func update_swing(delta):
 	swing_time += delta
+	var poses = CLEAVE_POSES if cleaving else SWING_POSES
 	var pose = 0
-	while pose < SWING_POSES.size() and swing_time >= SWING_POSES[pose]:
+	while pose < poses.size() and swing_time >= poses[pose]:
 		pose += 1
-	if pose == SWING_POSES.size():
+	if pose == poses.size():
 		swing_time = -1.0
 		$swordd/arc.visible = false
 		move_animation()
+		return
+	if cleaving:
+		show_cleave(3 + pose)
 		return
 	show_pose(pose)
 	var arc_frame = 0
 	while arc_frame < ARC_FRAMES.size() and swing_time >= ARC_FRAMES[arc_frame]:
 		arc_frame += 1
-	$swordd/arc.visible = not cleaving and pose > 0 and arc_frame < ARC_FRAMES.size()
+	$swordd/arc.visible = pose > 0 and arc_frame < ARC_FRAMES.size()
 	if $swordd/arc.visible:
 		$swordd/arc.frame = arc_frame
 		place_arc()
@@ -237,6 +253,58 @@ func show_pose(pose):
 	$hero.frame = pose
 	place_sword()
 
+#low, the sword held back at the far hip. Shuffles his feet while moving
+func show_stance():
+	if $cleave.charge < 0.07:
+		show_cleave(0)
+	else:
+		show_cleave(1 + int($cleave.charge * 8) % 2 if velocity != Vector2.ZERO else 1)
+
+func show_cleave(frame):
+	var hero = $hero
+	hero.animation = "cleave_" + VIEWS[direction]
+	hero.pause()
+	hero.frame = frame
+	var hand = CLEAVE_HANDS[VIEWS[direction]][frame]
+	var point = (Vector2(hand.x, hand.y) + Vector2(0.5, 0.5)) * SPRITE_PIXEL - Vector2(FRAME_SIZE, FRAME_SIZE) / 2.0
+	var angle = hand.z
+	if hero.flip_h:
+		point.x = -point.x
+		angle = 180 - angle
+	$swordd/grip.position = hero.position + point * hero.scale
+	$swordd/grip.rotation_degrees = angle + SWORD_ANGLE
+	$swordd/grip/sword.scale.x = absf($swordd/grip/sword.scale.x)
+	#behind him at the hip, in front of him while it slashes
+	$swordd/grip.z_index = 1 if frame > 2 and direction != 1 else 0
+
+#start and end direction of the backhand slash, in radians
+func cleave_sweep():
+	var hands = CLEAVE_HANDS[VIEWS[direction]]
+	var sweep = Vector2(deg_to_rad(hands[1].z), deg_to_rad(hands[5].z))
+	return Vector2(PI, PI) - sweep if $hero.flip_h else sweep
+
+#falls to his knees, then on his back. His sword drops and stays stuck in the ground next to him
+func die():
+	dead = true
+	_on_hitbox_timer_timeout()
+	$swordd/hitbox_timer.stop()
+	$swordd/arc.visible = false
+	$cleave.stop()
+	$dust_layer/dust.emitting = false
+	$no_energy_icon.visible = false
+	$powerup_icon.visible = false
+	$hero.speed_scale = 1
+	$hero.play("death")
+	var side = -1 if $hero.flip_h else 1
+	var grip = $swordd/grip
+	grip.z_index = 0
+	$swordd/grip/sword.scale.x = absf($swordd/grip/sword.scale.x)
+	var place = $hero.position + Vector2(-19 * side, 0) * SPRITE_PIXEL * $hero.scale
+	var fall = create_tween()
+	fall.tween_property(grip, "position", place - Vector2(0, 45), 0.12).set_ease(Tween.EASE_OUT)
+	fall.parallel().tween_property(grip, "rotation_degrees", 90.0 + SWORD_ANGLE - 8 * side, 0.2)
+	fall.tween_property(grip, "position", place, 0.08).set_ease(Tween.EASE_IN)
+
 #put the sword's grip in the hero's hand for the frame that is showing
 func place_sword():
 	var hero = $hero
@@ -244,8 +312,6 @@ func place_sword():
 	if not action in FIRST_FRAME:
 		return
 	var hand = HANDS[VIEWS[direction]][(SIDE_WALK if hero.animation == &"walk_side" else FIRST_FRAME[action]) + hero.frame]
-	if $cleave.charging(): #sword straight up, also while walking
-		hand.z = RAISED[direction]
 	#the hands were measured with the sword arm on the left
 	var mirrored = direction == 1
 	var point = Vector2(hand.x + 0.5, hand.y + 0.5) * SPRITE_PIXEL
@@ -292,7 +358,7 @@ func cleave_pose():
 	_on_hitbox_timer_timeout() #end the current swing
 	cleaving = true
 	attack_wait = ATTACK_DELAY
-	swing_time = SWING_POSES[0] #the cleave has its own wind-up
+	swing_time = 0.0
 	update_swing(0)
 
 func _on_energy_timer_timeout(): #energy regen. Add regen rate(?)
@@ -307,6 +373,8 @@ func _on_hitbox_timer_timeout():
 	$swordd/sword_hitbox_down.disabled = true
 
 func take_damage(damage):
+	if dead:
+		return
 	Global.health -= damage
 	$ough.play(0.1)
 
@@ -323,6 +391,8 @@ func checkDmgPowerup():
 		$swordd/sword_hitbox_down.set_scale(Vector2(1, 1))
 
 func _physics_process(_delta):
+	if dead:
+		return
 	#body_entered only fires when an enemy enters the area, so an enemy that is
 	#already inside (spam clicks, a boss standing in range) would never be hit again
 	if not $swordd/hitbox_timer.is_stopped():

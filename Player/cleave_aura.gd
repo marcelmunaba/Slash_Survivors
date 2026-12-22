@@ -26,8 +26,8 @@ func release():
 	wave = 0.0
 
 func _process(delta):
-	if charge >= 0 or wave < 1 or cleave.busy() or was_busy:
-		was_busy = cleave.busy()
+	if charge >= 0 or wave < 1 or cleave.visible or was_busy:
+		was_busy = cleave.visible
 		wave = minf(wave + delta * 4, 1)
 		queue_redraw()
 
@@ -57,6 +57,9 @@ func draw_area():
 func _draw():
 	if cleave.busy():
 		draw_area()
+	draw_set_transform(cleave.global_position - global_position)
+	cleave.draw_sweep(self, false)
+	draw_set_transform(Vector2.ZERO)
 	if wave < 1:
 		ring(20 + 75 * wave, 48, 0, Color(1, 0.95, 0.7, 1 - wave))
 	if charge < 0:

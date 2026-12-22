@@ -76,6 +76,16 @@ func _process(delta):
 	if visible:
 		queue_redraw()
 
+#the player died
+func stop():
+	sword.modulate = Color.WHITE
+	hero.self_modulate = Color.WHITE
+	visible = false
+	note.visible = false
+	aura.visible = false
+	set_process(false)
+	set_physics_process(false)
+
 #the player is slow and can't attack or sprint meanwhile, see Player.gd
 func charging():
 	return charge >= 0
@@ -189,7 +199,7 @@ func draw_windup():
 	hero.self_modulate = Color.WHITE.lerp(Color(1.35, 1.2, 0.95), done * (0.7 + 0.3 * sin(charge * 40)))
 	draw_set_transform(Vector2.ZERO, -rotation)
 	var hand = grip.global_position - global_position
-	var center = sword.global_position - global_position
+	var center = sword.to_global(sword.offset) - global_position #the middle of the blade
 	var along = (center - hand).normalized()
 	var tip = center + (center - hand)
 	#sparks with a tail, from further away and more of them as it goes on
@@ -220,11 +230,34 @@ func draw_windup():
 			dot(tip + Vector2(0, k * 4), 4, light)
 	draw_set_transform(Vector2.ZERO)
 
+#golden trail of the backhand slash around the hero. The far half is drawn by the aura, behind him
+func draw_sweep(canvas, near):
+	if busy() or time >= DURATION:
+		return
+	var sweep = player.cleave_sweep()
+	var turn = signf(sweep.y - sweep.x)
+	var length = absf(sweep.y - sweep.x)
+	var done = length * minf(time / 0.1, 1)
+	var fade = 1 - clampf((time - 0.1) / 0.2, 0, 1)
+	for x in range(-19, 19):
+		for y in range(0, 10) if near else range(-10, 0):
+			var point = Vector2(x + 0.5, (y + 0.5) * 2) #a circle seen from above at an angle
+			var out = point.length() * 4
+			var along = fposmod((point.angle() - sweep.x) * turn, TAU) #radians since the start
+			if along > done or out > 76 or out < 70 - 26 * along / length: #gets wider towards the blade
+				continue
+			var color = Color(1, 1, 0.9, 0.95) if done - along < 0.6 else Color(1, 0.8, 0.3, 0.85 * along / length)
+			color.a *= fade
+			canvas.draw_rect(Rect2(x * 4, y * 4 + 6, 4, 4), color)
+
 func _draw():
 	if busy():
 		if charging():
 			draw_windup()
 		return
+	draw_set_transform(Vector2.ZERO, -rotation)
+	draw_sweep(self, true)
+	draw_set_transform(Vector2.ZERO)
 	#a crescent that flies out with a golden trail, then fades
 	var front = lerpf(80, RADIUS, minf(time / HIT_TIME, 1))
 	var fade = 1.0 - clampf((time - HIT_TIME) / (DURATION - HIT_TIME), 0, 1)

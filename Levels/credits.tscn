@@ -18,8 +18,8 @@ grow_vertical = 2
 script = ExtResource("1_q2udq")
 
 [node name="bg" parent="." instance=ExtResource("2_6lvuk")]
-position = Vector2(641.448, 363.624)
-scale = Vector2(1.18806, 1.02049)
+position = Vector2(640, 360)
+scale = Vector2(4, 4)
 
 [node name="ColorRect" type="ColorRect" parent="."]
 layout_mode = 0
@@ -27,7 +27,7 @@ offset_left = 5.0
 offset_top = 9.0
 offset_right = 1276.0
 offset_bottom = 716.0
-color = Color(0.137255, 0.137255, 0.137255, 0.854902)
+color = Color(0.1, 0.055, 0.15, 0.86)
 
 [node name="button_delay" type="Timer" parent="."]
 wait_time = 0.2
@@ -56,9 +56,9 @@ offset_top = 38.0
 offset_right = 619.0
 offset_bottom = 72.0
 scale = Vector2(2.18661, 2.18661)
-theme_override_colors/font_color = Color(0.968627, 0.717647, 0.113725, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(1, 0.8, 0.38, 1)
+theme_override_colors/font_shadow_color = Color(0.11, 0.05, 0.16, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/outline_size = 1
 theme_override_constants/shadow_outline_size = 1
 theme_override_fonts/font = ExtResource("6_3c05b")
@@ -73,9 +73,9 @@ offset_top = 157.0
 offset_right = 1240.0
 offset_bottom = 566.0
 scale = Vector2(1.0241, 1.34244)
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
+theme_override_colors/font_shadow_color = Color(0.11, 0.05, 0.16, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/outline_size = 1
 theme_override_fonts/font = ExtResource("6_3c05b")
 theme_override_font_sizes/font_size = 18
@@ -85,16 +85,16 @@ ART
 Level Designer - Marcel G. Munaba
 Character Designer - Marcel G. Munaba
 Font - 04b_30 (dafont.com)
-TileSet : craftpix.com
+TileSet : craftpix.com, recolored for the dusk theme
 I/O Sprites - Xelu Controller&Key Prompts by Thoseawesomeguys
-Color Pallette : AAP-64 (Adigun A. Polack)
+Color Palette : based on AAP-64 (Adigun A. Polack)
 Special thanks to kodeco for the character design inspiration
 
 MUSIC AND SFX
 BGM - Hero 80s by AlexiAction (pixabay.com)
 SFX - pixabay.com
 
-Art created using Pixquare - https://www.pixquare.art
+Original art created using Pixquare - https://www.pixquare.art
 Written in GDScript and Developed with Godot Engine - https://godotengine.org/license"
 horizontal_alignment = 1
 vertical_alignment = 3

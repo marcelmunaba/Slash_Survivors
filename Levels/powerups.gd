@@ -40,7 +40,7 @@ func _on_area_entered(_area):
 				if Global.speed > Global.MAX_SPEED: #maximum speed
 					Global.speed = Global.MAX_SPEED
 		used = true
-		$CollisionShape2D.disabled = true
+		$CollisionShape2D.set_deferred("disabled", true)
 		$icon.visible = false
 		if $buff_timer.time_left > 0:
 			$buff_timer.stop()
