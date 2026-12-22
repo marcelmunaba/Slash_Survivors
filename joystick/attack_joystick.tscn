@@ -59,7 +59,7 @@ theme_override_font_sizes/font_size = 80
 text = "X"
 
 [node name="Sprint" type="TouchScreenButton" parent="Base"]
-position = Vector2(-110, 95)
+position = Vector2(-142, 105)
 texture_normal = ExtResource("2_6057d")
 texture_pressed = ExtResource("4_qkpfh")
 action = "sprint"
@@ -75,7 +75,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Cleave" type="TouchScreenButton" parent="Base"]
-position = Vector2(-60, -30)
+position = Vector2(-90, -85)
 texture_normal = ExtResource("2_6057d")
 texture_pressed = ExtResource("4_qkpfh")
 action = "cleave"
