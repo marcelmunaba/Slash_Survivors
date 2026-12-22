@@ -40,9 +40,9 @@ one_shot = true
 
 [node name="Label2" type="Label" parent="."]
 layout_mode = 0
-offset_left = 384.0
+offset_left = 363.0
 offset_top = 49.0
-offset_right = 938.0
+offset_right = 917.0
 offset_bottom = 89.0
 theme_override_colors/font_color = Color(1, 0.8, 0.38, 1)
 theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
@@ -65,9 +65,9 @@ texture_hover = ExtResource("5_ddtag")
 
 [node name="endless" type="TextureButton" parent="."]
 layout_mode = 0
-offset_left = 734.0
+offset_left = 724.0
 offset_top = 184.0
-offset_right = 1054.0
+offset_right = 1044.0
 offset_bottom = 504.0
 scale = Vector2(1.12201, 1.12201)
 texture_normal = ExtResource("4_qgx4o")
@@ -75,10 +75,10 @@ texture_hover = ExtResource("7_ra2l1")
 
 [node name="Label" type="Label" parent="endless"]
 layout_mode = 0
-offset_left = -39.2153
-offset_top = -49.9104
-offset_right = 364.785
-offset_bottom = -9.91043
+offset_left = -42.0
+offset_top = -50.0
+offset_right = 362.0
+offset_bottom = -10.0
 theme_override_colors/font_color = Color(1, 0.8, 0.38, 1)
 theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/outline_size = 6
@@ -92,20 +92,20 @@ vertical_alignment = 1
 [node name="normal" type="TextureButton" parent="."]
 self_modulate = Color(0.4, 0.4, 0.4, 1)
 layout_mode = 0
-offset_left = 207.0
-offset_top = 186.0
-offset_right = 527.0
-offset_bottom = 506.0
+offset_left = 197.0
+offset_top = 184.0
+offset_right = 517.0
+offset_bottom = 504.0
 scale = Vector2(1.12201, 1.12201)
 disabled = true
 texture_normal = ExtResource("6_xrf2e")
 
 [node name="Label" type="Label" parent="normal"]
 layout_mode = 0
-offset_left = -37.4328
-offset_top = -50.8017
-offset_right = 366.568
-offset_bottom = -10.8017
+offset_left = -42.0
+offset_top = -50.0
+offset_right = 362.0
+offset_bottom = -10.0
 theme_override_colors/font_color = Color(0.78, 0.6, 0.68, 1)
 theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/outline_size = 6
@@ -136,12 +136,27 @@ stream = ExtResource("3_pyebg")
 volume_db = 15.0
 bus = &"Sfx"
 
+[node name="high_score" type="Label" parent="."]
+layout_mode = 0
+offset_left = 634.0
+offset_top = 553.0
+offset_right = 1173.0
+offset_bottom = 591.0
+theme_override_colors/font_color = Color(1, 0.8, 0.38, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("5_hp21f")
+theme_override_font_sizes/font_size = 28
+text = "High score : 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="desc" type="Label" parent="."]
 layout_mode = 0
-offset_left = 212.0
-offset_top = 562.0
-offset_right = 1087.0
-offset_bottom = 703.0
+offset_left = 202.0
+offset_top = 602.0
+offset_right = 1078.0
+offset_bottom = 706.0
 theme_override_colors/font_color = Color(1, 0.8, 0.38, 1)
 theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/outline_size = 11

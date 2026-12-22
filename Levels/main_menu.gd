@@ -3,8 +3,6 @@ extends Control
 var id
 func _ready():
 	$bg.play("default")
-	$high_score.text = "High score : " + str(Global.high_score)
-	$high_score.visible = Global.high_score > 0
 	$start_screen.visible = OS.has_feature("web") and not JavaScriptBridge.eval("!!(navigator.userActivation && navigator.userActivation.hasBeenActive)", true)
 	if $start_screen.visible:
 		check_sound()

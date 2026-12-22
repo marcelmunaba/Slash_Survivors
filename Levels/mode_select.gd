@@ -5,6 +5,8 @@ var id # 0 = main menu, 1 = endless
 func _ready():
 	$bg.play("default")
 	$desc.visible = false
+	$high_score.text = "High score : " + str(Global.high_score)
+	$high_score.visible = Global.high_score > 0
 
 func _process(_delta):
 	if $endless.is_hovered():
