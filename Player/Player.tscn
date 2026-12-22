@@ -1,4 +1,4 @@
-[gd_scene load_steps=65 format=3 uid="uid://dyys81ow8472u"]
+[gd_scene load_steps=66 format=3 uid="uid://dyys81ow8472u"]
 
 [ext_resource type="Script" path="res://Player/Player.gd" id="1_3moqp"]
 [ext_resource type="Texture2D" uid="uid://42qu61ctp06y" path="res://assets/Player/player_idle.PNG" id="4_62x7t"]
@@ -17,6 +17,7 @@
 [ext_resource type="FontFile" uid="uid://d3pti3a2ynei6" path="res://assets/fonts/04B_30__.TTF" id="22_pkrqu"]
 [ext_resource type="AudioStream" uid="uid://cpx14ijl43ov5" path="res://assets/Audio/ough-47202.mp3" id="23_tq1cy"]
 [ext_resource type="AudioStream" uid="uid://dtar3opljo5b3" path="res://assets/Audio/bloody-blade-103593.mp3" id="23_wq0q6"]
+[ext_resource type="PackedScene" path="res://Player/cleave.tscn" id="cleave"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2cfij"]
 atlas = ExtResource("17_7wk2b")
@@ -535,6 +536,8 @@ bus = &"Sfx"
 [node name="kill" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("23_wq0q6")
 bus = &"Sfx"
+
+[node name="cleave" parent="." instance=ExtResource("cleave")]
 
 [connection signal="animation_finished" from="hero" to="." method="_on_hero_animation_finished"]
 [connection signal="timeout" from="hero/energy_timer" to="." method="_on_energy_timer_timeout"]

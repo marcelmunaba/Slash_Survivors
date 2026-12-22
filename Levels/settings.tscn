@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://cyxas6tkty6tw"]
+[gd_scene load_steps=17 format=3 uid="uid://cyxas6tkty6tw"]
 
 [ext_resource type="Script" path="res://Levels/settings.gd" id="1_itmh6"]
 [ext_resource type="PackedScene" uid="uid://u0bkmsttce0b" path="res://Levels/bg.tscn" id="2_ilqpg"]
@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://bnbrjmo3y854i" path="res://assets/GUI/attack_keys.png" id="7_kmlt6"]
 [ext_resource type="Texture2D" uid="uid://b7wxgduu8up3k" path="res://assets/GUI/Keyboard & Mouse/Light/Esc_Key_Light.png" id="8_u6xs2"]
 [ext_resource type="Texture2D" uid="uid://djnrjougthvef" path="res://assets/GUI/Keyboard & Mouse/Light/Shift_Key_Light.png" id="sprint_key"]
+[ext_resource type="Texture2D" uid="uid://b1hjm8y4fx464" path="res://assets/GUI/Keyboard & Mouse/Light/Q_Key_Light.png" id="cleave_key"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h5dvp"]
 bg_color = Color(0, 0.713726, 0.427451, 1)
@@ -232,7 +233,7 @@ theme_override_colors/font_color = Color(0.913725, 0.913725, 0.913725, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = ExtResource("5_amy5i")
-text = ": pause / unpause"
+text = ": pause"
 
 [node name="sprint_key" type="TextureRect" parent="."]
 layout_mode = 0
@@ -255,6 +256,28 @@ theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = ExtResource("5_amy5i")
 theme_override_font_sizes/font_size = 38
 text = ": sprint"
+
+[node name="cleave_key" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 840
+offset_top = 582
+offset_right = 950
+offset_bottom = 692
+texture = ExtResource("cleave_key")
+expand_mode = 1
+
+[node name="cleave" type="Label" parent="."]
+layout_mode = 0
+offset_left = 970
+offset_top = 612
+offset_right = 1170
+offset_bottom = 662
+theme_override_colors/font_color = Color(0.913725, 0.913725, 0.913725, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_outline_size = 3
+theme_override_fonts/font = ExtResource("5_amy5i")
+theme_override_font_sizes/font_size = 38
+text = ": cleave"
 
 [node name="master" type="Control" parent="."]
 anchors_preset = 0

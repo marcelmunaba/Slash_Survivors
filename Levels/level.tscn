@@ -1,4 +1,4 @@
-[gd_scene load_steps=63 format=3 uid="uid://dhsfldurgleep"]
+[gd_scene load_steps=64 format=3 uid="uid://dhsfldurgleep"]
 
 [ext_resource type="PackedScene" uid="uid://dyys81ow8472u" path="res://Player/Player.tscn" id="1_elvri"]
 [ext_resource type="Script" path="res://Levels/level.gd" id="1_hufd4"]
@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://kdxnhp224pru" path="res://assets/tileSets/shadows_recolored.PNG" id="3_r3spg"]
 [ext_resource type="Texture2D" uid="uid://fnde1eb1p4r3" path="res://assets/icons/energy.PNG" id="3_yqy47"]
 [ext_resource type="FontFile" uid="uid://d3pti3a2ynei6" path="res://assets/fonts/04B_30__.TTF" id="5_wep5j"]
+[ext_resource type="PackedScene" path="res://Levels/cleave_icon.tscn" id="cleave_icon"]
 [ext_resource type="Texture2D" uid="uid://cibf6dj4eqjt8" path="res://assets/icons/healthbar_empty.PNG" id="5_xwjrp"]
 [ext_resource type="Texture2D" uid="uid://dn5rryr4gff4x" path="res://assets/icons/energy_filled.PNG" id="6_6u8o5"]
 [ext_resource type="Texture2D" uid="uid://dr16233wyq63f" path="res://assets/icons/healthbar_filled.PNG" id="6_6uvdc"]
@@ -1720,6 +1721,12 @@ offset_right = 1287.0
 offset_bottom = 1015.0
 scale = Vector2(0.0664247, 0.057307)
 texture = ExtResource("3_yqy47")
+
+[node name="cleave_icon" parent="CanvasLayer" instance=ExtResource("cleave_icon")]
+offset_left = 16.0
+offset_top = 96.0
+offset_right = 88.0
+offset_bottom = 168.0
 
 [node name="poweruplabel1" type="Label" parent="CanvasLayer"]
 offset_left = 647.0
