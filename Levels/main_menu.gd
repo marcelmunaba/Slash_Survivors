@@ -1,15 +1,19 @@
 extends Control
 
+const THROWN_SWORD = preload("res://Levels/thrown_sword.tscn")
 const SWORD = Vector2(-72, 33) #where the sword stands, in background pixels from the middle
 const INTRO_ZOOM = 5.0 #times the normal size
-const INTRO_HOLD = 0.7 #seconds that only the sword is shown
+const THROW_TIME = 0.5 #seconds that the sword flies
+const LAND_TIME = 0.7 #seconds that it wobbles in the hill
+const INTRO_HOLD = 0.3 #seconds that it stands still before the zoom
 const INTRO_TIME = 2.6 #seconds to zoom out
 
 var next_scene: String = ""
 var intro: Tween
+var sword: ThrownSword #only during the intro
 @onready var bg_place: Vector2 = $bg.position
 @onready var bg_scale: Vector2 = $bg.scale
-@onready var menu: Array[CanvasItem] = [$TextureRect, $Button, $Button2, $Button3, $settings]
+@onready var menu: Array[CanvasItem] = [$TextureRect, $Button, $Button2, $Button3, $settings, $info]
 
 func _ready() -> void:
 	$bg.play("default")
@@ -19,6 +23,8 @@ func _ready() -> void:
 	if not Global.intro_played: #already in place behind the start screen
 		zoom_to_sword(INTRO_ZOOM)
 		fade_menu(0)
+		sword = THROWN_SWORD.instantiate()
+		$bg.add_child(sword)
 	if $start_screen.visible:
 		check_sound()
 	else:
@@ -36,7 +42,7 @@ func check_sound() -> void:
 	else:
 		$start_screen/Label.show()
 
-#when the game starts: from the sword in the hill out to the whole background, then the menu appears
+#when the game starts: a sword is thrown into the hill, then it zooms out to the whole background and the menu appears
 func start_menu() -> void:
 	$start_screen.hide()
 	if Global.intro_played:
@@ -45,10 +51,26 @@ func start_menu() -> void:
 	intro = create_tween()
 	$bg.modulate = Color.BLACK
 	intro.tween_property($bg, "modulate", Color.WHITE, 0.4)
+	intro.tween_callback($sword_throw.play)
+	intro.tween_method(sword.fly, 0.0, 1.0, THROW_TIME)
+	intro.tween_callback(sword.land)
+	intro.tween_method(shake, 0.0, 1.0, LAND_TIME)
 	intro.tween_interval(INTRO_HOLD)
+	intro.tween_callback(remove_sword)
 	#the zoom shrinks by the same factor every moment, or the end would look slower than the start
 	intro.tween_method(func(done: float) -> void: zoom_to_sword(pow(INTRO_ZOOM, 1 - done)), 0.0, 1.0, INTRO_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	intro.tween_method(fade_menu, 0.0, 1.0, 0.5)
+
+#the sword wobbles and the ground shakes a little, in whole background pixels
+func shake(done: float) -> void:
+	sword.wobble(done)
+	zoom_to_sword(INTRO_ZOOM)
+	$bg.position.y += roundf(1.4 * cos(done * TAU * 5) * maxf(1 - done * 2, 0)) * $bg.scale.y
+
+#the one in the background takes over
+func remove_sword() -> void:
+	sword.queue_free()
+	sword = null
 
 #at INTRO_ZOOM the sword is in the middle of the screen, at 1 the background is in its normal place
 func zoom_to_sword(zoom: float) -> void:
@@ -62,6 +84,8 @@ func fade_menu(amount: float) -> void:
 
 func skip_intro() -> void:
 	intro.kill()
+	if sword:
+		remove_sword()
 	$bg.modulate = Color.WHITE
 	zoom_to_sword(1)
 	fade_menu(1)
@@ -85,6 +109,10 @@ func _on_button_2_pressed() -> void:
 
 func _on_button_3_pressed() -> void:
 	leave("")
+
+func _on_info_pressed() -> void:
+	Global.before_run = false
+	leave("res://Levels/info.tscn")
 
 func _on_settings_pressed() -> void:
 	leave("res://Levels/settings.tscn")

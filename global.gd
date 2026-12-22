@@ -34,6 +34,8 @@ var base_damage: int = START_DAMAGE #goes up with the difficulty
 var base_speed: int = START_SPEED
 var rate: int = 1 #energy rate
 var high_score: int = 0
+var first_run: bool = true #nobody played here yet, so the information page comes before the run
+var before_run: bool = false #the information page was opened on the way to a run, not from the menu
 var save_path: String = "user://highscore.cfg"
 var intro_played: bool = false #the menu zooms out from the sword only when the game starts
 var mobile: bool = false #on a phone or tablet, as an app or in the browser
@@ -68,6 +70,9 @@ func show_for_platform(node: Node) -> void:
 func damage_boosted() -> bool:
 	return damage > base_damage
 
+func energy_boosted() -> bool:
+	return rate > 1
+
 func speed_boosted() -> bool:
 	return speed > base_speed
 
@@ -95,18 +100,23 @@ func load_high_score() -> void:
 	var save: ConfigFile = ConfigFile.new()
 	if save.load(save_path) == OK:
 		high_score = int(save.get_value("endless", "high_score", 0))
+		first_run = high_score == 0 and not save.get_value("info", "seen", false)
 
 #call when a run ends. Returns true if the run set a new high score
 func submit_score() -> bool:
 	if score <= high_score:
 		return false
 	high_score = score
-	var save: ConfigFile = ConfigFile.new()
-	save.set_value("endless", "high_score", high_score)
-	var err: Error = save.save(save_path)
+	save()
+	return true
+
+func save() -> void:
+	var file: ConfigFile = ConfigFile.new()
+	file.set_value("endless", "high_score", high_score)
+	file.set_value("info", "seen", not first_run)
+	var err: Error = file.save(save_path)
 	if err != OK:
 		push_warning("Could not save the high score: " + error_string(err))
-	return true
 
 func music() -> AudioStreamPlayer:
 	return $AudioStreamPlayer

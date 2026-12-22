@@ -147,7 +147,7 @@ func test_enemies_walk_around_obstacles() -> void:
 			enemy.damage = 0
 			enemies.append(enemy)
 		enemies[1].get_node("attacking_range").scale *= 0.3 #or he shoots from where he starts
-		await frames(300)
+		await frames(400) #the slowest one needs about 300
 		for enemy in enemies:
 			check(enemy.in_reach, true, "%s reached the player around the %s" % [enemy.name, place])
 			enemy.free()
@@ -237,6 +237,27 @@ func test_every_direction_uses_its_hitbox() -> void:
 		check(player.hero.facing(), side, "facing")
 		check(String(player.active_hitbox().name), expected[side], "hitbox")
 
+func test_energy_comes_back_steadily() -> void:
+	var hud: CanvasLayer = level.get_node("CanvasLayer")
+	for rate: int in [1, 3]:
+		Global.energy = 50
+		Global.rate = rate
+		await frames(30)
+		var last: int = Global.energy
+		var start: int = last
+		var bar: float = hud.get_node("energy_bar").value
+		var steady: bool = true
+		for i in 120:
+			await frames(1)
+			steady = steady and Global.energy - last <= 1 and hud.get_node("energy_bar").value - bar <= 1
+			last = Global.energy
+			bar = hud.get_node("energy_bar").value
+		check(steady, true, "one by one")
+		check_near(last - start, 4 * rate, 1, "energy in 2 seconds")
+	Global.energy = 100
+	await frames(90)
+	check(hud.get_node("energy_bar").value, 100.0, "bar after a big change")
+
 func test_sprint_is_faster_and_uses_energy() -> void:
 	Input.action_press("ui_down")
 	Input.action_press("sprint")
@@ -260,6 +281,22 @@ func pick_up(kind: int) -> Node2D:
 	powerup.id = kind
 	powerup._on_area_entered(null)
 	return powerup
+
+func test_powerup_spins_until_picked_up() -> void:
+	var powerup: Node2D = POWERUP.instantiate()
+	powerup.position = Vector2(5000, 5000)
+	level.get_node("ysort").add_child(powerup)
+	var icon: PowerupIcon = powerup.get_node("icon")
+	var widths: Array = []
+	for i in 60:
+		await frames(1)
+		var width: float = icon.material.get_shader_parameter("width")
+		if width not in widths:
+			widths.append(width)
+	check(widths.size(), 4, "different widths while turning")
+	check(icon.get_node("glow").self_modulate, powerup.COLORS[powerup.id], "glow color")
+	powerup._on_area_entered(null)
+	check(icon.get_node("glow").is_visible_in_tree() or powerup.get_node("shadow").visible, false, "still seen after the pick up")
 
 func test_powerups() -> void:
 	Global.health = 50
@@ -356,6 +393,18 @@ func test_cleave_heals() -> void:
 	check(Global.health, 68, "health, 30% of 45 from the boss and the 15 the soldier had")
 	check(player.get_node("cleave_note").text, "+18", "note")
 
+func test_energy_powerup_halves_the_cooldown() -> void:
+	var cleave: Cleave = player.cleave
+	cleave.cooldown = 20
+	await frames(60)
+	check_near(cleave.cooldown, 19, 0.1, "cooldown after a second")
+	var powerup: Node2D = pick_up(1) #with full energy
+	await frames(60)
+	check_near(cleave.cooldown, 17, 0.1, "cooldown after a second with the powerup")
+	powerup._on_buff_timer_timeout()
+	await frames(60)
+	check_near(cleave.cooldown, 16, 0.1, "cooldown after the powerup")
+
 func test_cleave_needs_energy() -> void:
 	Global.energy = 20
 	await press("cleave")
@@ -404,7 +453,7 @@ func test_every_tap_on_the_touch_button_attacks() -> void:
 		check(Global.energy, energy_left, "energy")
 		tap(button, false)
 		await frames(20)
-	check(Global.energy, 90, "energy when nothing is pressed")
+	check_near(Global.energy, 90, 1, "energy when nothing is pressed") #1 may be regained by now
 
 func touch_at(position: Vector2, pressed: bool, finger: int = 0) -> void:
 	var touch: InputEventScreenTouch = InputEventScreenTouch.new()
@@ -482,7 +531,15 @@ func test_menu_intro_plays_once() -> void:
 	var button: Control = menu.get_node("Button")
 	check(bg.to_global(menu.SWORD), Vector2(640, 360), "place of the sword at the start")
 	check(button.modulate.a, 0.0, "menu at the start")
-	await frames(270)
+	await frames(40)
+	check(menu.sword.get_node("sword").position != menu.sword.place, true, "sword in the air")
+	check(bg.scale, Vector2(20, 20), "no zoom while the sword flies")
+	await frames(40)
+	check(menu.sword.get_node("sword").position, menu.sword.place, "sword in the hill")
+	check(bg.scale, Vector2(20, 20), "no zoom while it wobbles")
+	check(menu.sword.get_node("dirt").speeds.size() > 0, true, "dirt in the air")
+	await frames(240)
+	check(menu.sword, null, "thrown sword after the intro")
 	check(bg.position, Vector2(640, 360), "background after the intro")
 	check(bg.scale, Vector2(4, 4), "background size after the intro")
 	check(button.modulate.a, 1.0, "menu after the intro")
@@ -504,6 +561,65 @@ func test_menu_intro_plays_once() -> void:
 	add_child(menu)
 	check(menu.get_node("Button").modulate.a, 1.0, "menu when coming back")
 	menu.free()
+
+func test_info_page() -> void:
+	Global.first_run = true
+	Global.before_run = true
+	var info: Control = load("res://Levels/info.tscn").instantiate()
+	add_child(info)
+	player.set_physics_process(false) #the level behind the page
+	player.set_process(false)
+	Global.energy = 50
+	for i in info.tabs.size():
+		check(info.page, i, "page")
+		check(info.tabs[i].button_pressed, true, "tab selected")
+		await frames(200) #long enough to play every snippet
+		if i < info.tabs.size() - 1:
+			info._on_next_pressed()
+	check(Global.energy, 50, "energy, the snippets don't use or give any")
+	check(info.get_node("next/label").text, "PLAY", "last button before the first run")
+	info.play()
+	info.get_node("button_delay").stop()
+	info.free()
+	check(Global.first_run, false, "first run after the page")
+	Global.first_run = true
+	Global.load_high_score()
+	check(Global.first_run, false, "first run after starting the game again")
+	Global.before_run = false
+	info = load("res://Levels/info.tscn").instantiate()
+	add_child(info)
+	check(info.get_node("skip").visible, false, "skip button from the menu")
+	info.open(4)
+	check(info.get_node("next/label").text, "DONE", "last button from the menu")
+	info.free()
+
+func test_info_hero_stats_fit_on_one_line() -> void:
+	var info: Control = load("res://Levels/info.tscn").instantiate()
+	add_child(info)
+	info.open(1)
+	await frames(3)
+	for label: Label in info.get_node("page").get_children().filter(func(node: Node) -> bool: return node is Label):
+		check(label.get_line_count(), 1, "lines of '%s'" % label.text)
+	info.free()
+
+func test_info_fits_the_page() -> void:
+	#there is no window here, so the fonts would be made for a tiny one and measured wrong
+	TextServerManager.get_primary_interface().font_set_global_oversampling(1)
+	for mobile: bool in [false, true]:
+		Global.mobile = mobile
+		var info: Control = load("res://Levels/info.tscn").instantiate()
+		add_child(info)
+		for i in info.tabs.size():
+			info.open(i)
+			await frames(3)
+			for label: Label in info.get_node("page").find_children("*", "Label", true, false):
+				var height: float = label.get_line_count() * (label.get_line_height() + label.get_theme_constant("line_spacing"))
+				var top: float = label.global_position.y
+				if label.vertical_alignment == VERTICAL_ALIGNMENT_CENTER:
+					top += (label.size.y - height) / 2
+				check(top + height < 612, true, "room for '%s'" % label.text)
+		info.free()
+	Global.mobile = false
 
 #--- Mobile ---
 

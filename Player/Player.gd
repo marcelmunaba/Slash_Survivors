@@ -8,12 +8,13 @@ const ATTACK_COST = 5 #energy
 const EARLY_PRESS = 0.2 #a press that comes this many seconds too early still counts
 const SPRINT_BOOST = 1.6 #times the normal speed
 const SPRINT_COST = 10.0 #energy per second
-const ENERGY_REGEN = 3 #every time energy_timer runs out
+const ENERGY_REGEN = 2.0 #energy per second
 
 var attack_wait: float = 0.0 #seconds until the next attack is allowed
 var attack_queued: float = 0.0 #seconds that a press still counts
 var aim_at_mouse: bool = false #the attack was a mouse click
 var sprint_used: float = 0.0 #energy used by sprinting that is not yet taken from the bar
+var energy_gained: float = 0.0 #regained energy that is not yet added to the bar
 var exhausted: bool = false #ran out of energy while sprinting: let go of sprint to use it again
 var hit_this_swing: Array[Node2D] = [] #bodies already damaged by the current swing
 var dead: bool = false
@@ -28,6 +29,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if dead:
 		return
+	regain_energy(delta)
 	show_status()
 	var attacking: bool = wants_attack(delta)
 	turn(attacking)
@@ -103,6 +105,13 @@ func animate(delta: float, running: bool) -> void:
 		hero.show_stance(cleave.charge, velocity != Vector2.ZERO)
 	else:
 		hero.move(velocity, running or (Global.speed_boosted() and velocity != Vector2.ZERO))
+
+#one by one instead of several at once, so the bar rises steadily
+func regain_energy(delta: float) -> void:
+	energy_gained += ENERGY_REGEN * Global.rate * delta
+	if energy_gained >= 1:
+		Global.energy += int(energy_gained)
+		energy_gained -= int(energy_gained)
 
 #uses energy and returns true while the player is sprinting
 func sprinting(delta: float) -> bool:
@@ -216,6 +225,3 @@ func _on_swordd_body_entered(body: Node2D) -> void:
 
 func _on_hitbox_timer_timeout() -> void:
 	end_swing()
-
-func _on_energy_timer_timeout() -> void:
-	Global.energy += ENERGY_REGEN * Global.rate

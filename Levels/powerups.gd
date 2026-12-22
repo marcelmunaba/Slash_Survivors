@@ -2,6 +2,7 @@ extends Area2D
 
 enum Kind {DAMAGE, ENERGY, HP, SPEED}
 const ICONS = ["damage", "energy", "hp", "speed"] #by kind
+const COLORS = [Color(1, 0.3, 0.2), Color(1, 0.88, 0.3), Color(0.3, 1, 0.55), Color(0.25, 0.65, 1)]
 const DAMAGE_BONUS = 20
 const ENERGY_RATE = 3 #times the normal energy rate
 const HP_BONUS = 15
@@ -12,7 +13,7 @@ var used: bool = false
 
 func _ready() -> void:
 	id = randi_range(0, 3) as Kind
-	$icon.play(ICONS[id])
+	$icon.show_kind(ICONS[id], COLORS[id])
 
 func _on_area_entered(_area: Area2D) -> void:
 	if used:
@@ -22,14 +23,14 @@ func _on_area_entered(_area: Area2D) -> void:
 		Kind.DAMAGE:
 			Global.damage += DAMAGE_BONUS
 		Kind.ENERGY:
-			if Global.energy < Global.MAX_ENERGY:
-				Global.rate = ENERGY_RATE
+			Global.rate = ENERGY_RATE
 		Kind.HP:
 			Global.health += HP_BONUS
 		Kind.SPEED:
 			Global.speed += SPEED_BONUS
 	$CollisionShape2D.set_deferred("disabled", true)
 	$icon.visible = false
+	$shadow.visible = false
 	$buff_timer.start()
 
 func _on_buff_timer_timeout() -> void:

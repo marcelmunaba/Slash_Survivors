@@ -1,10 +1,43 @@
-[gd_scene load_steps=8 format=3 uid="uid://c51qvrvytrm2h"]
+[gd_scene load_steps=16 format=3 uid="uid://c51qvrvytrm2h"]
 
 [ext_resource type="Texture2D" uid="uid://dnlbv0rgxpo1w" path="res://assets/icons/dmg.PNG" id="1_75njs"]
 [ext_resource type="Script" path="res://Levels/powerups.gd" id="1_260om"]
 [ext_resource type="Texture2D" uid="uid://fnde1eb1p4r3" path="res://assets/icons/energy.PNG" id="2_miffi"]
 [ext_resource type="Texture2D" uid="uid://dmw4f854rgciy" path="res://assets/icons/hp.PNG" id="3_clyat"]
 [ext_resource type="Texture2D" uid="uid://dhs53xv1llad2" path="res://assets/icons/speed.PNG" id="4_c3n6i"]
+[ext_resource type="Script" path="res://Levels/powerup_icon.gd" id="5_icon"]
+[ext_resource type="Shader" path="res://Levels/powerup_icon.gdshader" id="6_spin"]
+
+[sub_resource type="ShaderMaterial" id="spin"]
+resource_local_to_scene = true
+shader = ExtResource("6_spin")
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="glow_colors"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 1, 1, 0.8, 1, 1, 1, 0.3, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="glow_texture"]
+gradient = SubResource("glow_colors")
+width = 48
+height = 48
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="shadow_colors"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0, 0, 0, 0.45, 0, 0, 0, 0.35, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="shadow_texture"]
+gradient = SubResource("shadow_colors")
+width = 24
+height = 10
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_oapa2"]
 animations = [{
@@ -50,10 +83,24 @@ collision_layer = 16
 collision_mask = 5
 script = ExtResource("1_260om")
 
+[node name="shadow" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, 22)
+texture = SubResource("shadow_texture")
+
 [node name="icon" type="AnimatedSprite2D" parent="."]
+material = SubResource("spin")
 scale = Vector2(0.0373507, 0.0373507)
 sprite_frames = SubResource("SpriteFrames_oapa2")
 animation = &"damage"
+script = ExtResource("5_icon")
+
+[node name="glow" type="Sprite2D" parent="icon"]
+show_behind_parent = true
+texture_filter = 1
+material = SubResource("add")
+scale = Vector2(38, 38)
+texture = SubResource("glow_texture")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 scale = Vector2(1.30126, 1.30126)
