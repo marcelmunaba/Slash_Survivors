@@ -111,7 +111,9 @@ func die():
 	$ysort/Player.die()
 	for timer in SOLDIER_TIMERS + BOSS_TIMERS + ["archer_spawn"]:
 		get_node(timer).stop()
-	step_back()
+	for enemy in $ysort.get_children():
+		if enemy is Enemy:
+			enemy.step_back()
 	Engine.time_scale = SLOW
 	var layer = CanvasLayer.new()
 	layer.layer = 3
@@ -128,32 +130,6 @@ func die():
 	tween.tween_property(music, "pitch_scale", 0.6, 1.8)
 	await tween.finished
 	layer.add_child(GAME_OVER.instantiate())
-
-#the enemies stop fighting and make room, so that the fallen player can be seen
-func step_back():
-	var player = $ysort/Player
-	for enemy in $ysort.get_children():
-		if enemy == player or not enemy.has_method("take_damage") or enemy.dead:
-			continue
-		if "swing" in enemy:
-			enemy.swing.stop()
-			enemy.swing.set_physics_process(false)
-		enemy.set_physics_process(false)
-		enemy.set_process(false)
-		var sprite = enemy.get_node("AnimatedSprite2D")
-		var away = enemy.position - player.position
-		if absf(away.x) < 40: #to the sides, he lies in the middle
-			away.x = 40.0 if away.x >= 0 else -40.0
-		away.y *= 0.5
-		var walk = create_tween()
-		if away.length() < 130:
-			walk.tween_property(enemy, "position", player.position + away.normalized() * randf_range(125, 150), 0.5).set_ease(Tween.EASE_OUT)
-		else:
-			walk.tween_interval(0.2)
-		if String(sprite.animation).begins_with("windup") or String(sprite.animation).begins_with("attack"):
-			sprite.play("walk_side")
-			sprite.flip_h = away.x < 0 #looks at him, the art faces left
-		walk.tween_callback(sprite.pause)
 
 func createJoystick():
 	for x in InputMap.action_get_events("attack"):

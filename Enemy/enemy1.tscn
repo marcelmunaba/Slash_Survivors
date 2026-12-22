@@ -1,6 +1,6 @@
 [gd_scene load_steps=6 format=3 uid="uid://c71wiivoawhgp"]
 
-[ext_resource type="Script" path="res://Enemy/enemy1.gd" id="1_kybsp"]
+[ext_resource type="Script" path="res://Enemy/soldier.gd" id="1_kybsp"]
 [ext_resource type="SpriteFrames" uid="uid://b4x3yeq2lfkdo" path="res://Enemy/soldier_sword.tres" id="2_ybxfg"]
 [ext_resource type="Texture2D" uid="uid://dwvqaayw0g8pm" path="res://assets/icons/skull.PNG" id="3_f2c5v"]
 
@@ -50,7 +50,7 @@ texture = ExtResource("3_f2c5v")
 wait_time = 0.7
 one_shot = true
 
-[connection signal="body_entered" from="attacking_area" to="." method="_on_attacking_area_body_entered"]
-[connection signal="body_exited" from="attacking_area" to="." method="_on_attacking_area_body_exited"]
+[connection signal="body_entered" from="attacking_area" to="." method="_on_reach_body_entered"]
+[connection signal="body_exited" from="attacking_area" to="." method="_on_reach_body_exited"]
 [connection signal="timeout" from="attack_timer" to="." method="_on_attack_timer_timeout"]
 [connection signal="timeout" from="death_timer" to="." method="_on_death_timer_timeout"]

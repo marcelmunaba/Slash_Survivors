@@ -355,8 +355,8 @@ one_shot = true
 wait_time = 0.6
 one_shot = true
 
-[connection signal="body_entered" from="attacking_range" to="." method="_on_attacking_range_body_entered"]
-[connection signal="body_exited" from="attacking_range" to="." method="_on_attacking_range_body_exited"]
+[connection signal="body_entered" from="attacking_range" to="." method="_on_reach_body_entered"]
+[connection signal="body_exited" from="attacking_range" to="." method="_on_reach_body_exited"]
 [connection signal="timeout" from="death_timer" to="." method="_on_death_timer_timeout"]
 [connection signal="timeout" from="damage_rate" to="." method="_on_damage_rate_timeout"]
 [connection signal="timeout" from="attack_timer" to="." method="_on_attack_timer_timeout"]
