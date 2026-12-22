@@ -16,6 +16,8 @@ const PIXELS = [
 ]
 @export var framed = true
 var shown = ""
+var was_denied = false
+@onready var home = position
 
 func _ready():
 	$bolt.visible = framed
@@ -29,19 +31,26 @@ func _process(_delta):
 	$cost.text = str(Global.cleave_cost)
 	$cost.modulate = Color(1, 1, 1) if Global.energy >= Global.cleave_cost else Color(1, 0.35, 0.3)
 	var now = str(ready_to_use, left)
-	if now != shown:
+	#shake and turn red when it was pressed but can't be used
+	var denied = Global.cleave_denied > 0
+	position.x = home.x + sin(Global.cleave_denied * 45) * 8 * Global.cleave_denied
+	$seconds.modulate = Color(1, 0.45, 0.4) if denied else Color.WHITE
+	if now != shown or denied != was_denied:
+		was_denied = denied
 		shown = now
 		queue_redraw()
 
 func _draw():
 	var ready_to_use = Global.cleave_cooldown == 0 and Global.energy >= Global.cleave_cost
 	if framed:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.18, 0.22, 0.27))
-		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 0.8, 0.3) if ready_to_use else Color(0.1, 0.12, 0.15), false, 4)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.09, 0.07, 0.1, 0.72))
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.84, 0.64, 0.28) if ready_to_use else Color(0.9, 0.2, 0.2) if Global.cleave_denied > 0 else Color(0.36, 0.36, 0.42), false, 4)
 	var color = Color(1, 0.8, 0.3) if framed else Color(0, 0, 0)
 	if not ready_to_use:
 		color = color.lerp(Color(0.4, 0.4, 0.4), 0.75)
 		color.a = 0.6
+	if Global.cleave_denied > 0:
+		color = Color(0.9, 0.2, 0.2)
 	var pixel = floorf(size.x * 0.6 / 10)
 	var corner = (size - Vector2.ONE * pixel * 10) / 2
 	for y in PIXELS.size():

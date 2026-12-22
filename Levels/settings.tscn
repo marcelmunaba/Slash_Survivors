@@ -15,13 +15,13 @@
 [ext_resource type="Texture2D" uid="uid://b1hjm8y4fx464" path="res://assets/GUI/Keyboard & Mouse/Light/Q_Key_Light.png" id="cleave_key"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h5dvp"]
-bg_color = Color(0, 0.713726, 0.427451, 1)
+bg_color = Color(0.8, 0.25, 0.27, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lv4fb"]
-bg_color = Color(0, 0.721569, 0.262745, 1)
+bg_color = Color(0.67, 0.15, 0.19, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oshbg"]
-bg_color = Color(0, 0.721569, 0.262745, 1)
+bg_color = Color(0.67, 0.15, 0.19, 1)
 shadow_color = Color(0, 0, 0, 0.662745)
 
 [node name="Control" type="Control"]

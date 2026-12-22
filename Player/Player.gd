@@ -3,6 +3,29 @@ extends CharacterBody2D
 const ATTACK_DELAY = 0.3 #shortest time between two attacks, in seconds. Longer than a swing (hitbox_timer)
 const SPRINT_BOOST = 1.6 #times the normal speed
 const SPRINT_COST = 10.0 #energy per second
+
+#Where the hero's sword hand is in each frame of the sprite sheets: x and y in sprite pixels
+#(a frame is 36x36), then the sword's rotation in degrees. Measured with the sword arm on the
+#left; the view from behind is mirrored
+const HANDS = {
+	"side": [Vector3(4, 21.5, 0), Vector3(4, 21.5, -4), Vector3(4, 22.5, 0), Vector3(4, 22.5, 4), Vector3(4, 21.5, 0), Vector3(4, 22.5, 0), Vector3(4, 21.5, 0), Vector3(4, 21.5, 0), Vector3(5, 11, 55), Vector3(4, 20.5, -45), Vector3(4, 24.5, -95), Vector3(29, 20.5, 110), Vector3(29, 22.5, 118), Vector3(29, 22.5, 126), Vector3(29, 22.5, 118), Vector3(4, 21.5, 0), Vector3(4, 22.5, 0), Vector3(4, 22.5, 0), Vector3(4, 21.5, 0), Vector3(4, 21.5, 0), Vector3(4, 22.5, 0), Vector3(4, 22.5, 0), Vector3(4, 21.5, 0), Vector3(4, 21.5, 0)],
+	"front": [Vector3(5, 23.3, -80), Vector3(5, 23.3, -84), Vector3(5, 24.3, -80), Vector3(5, 24.3, -76), Vector3(5, 23.3, -80), Vector3(5, 23.3, -80), Vector3(5, 24.3, -80), Vector3(5, 23.3, -80), Vector3(5, 11, 40), Vector3(5, 26, -95), Vector3(12, 23.5, -165), Vector3(5, 21.3, -90), Vector3(5, 24.3, -80), Vector3(5, 25.3, -70), Vector3(5, 24.3, -80)],
+	"back": [Vector3(4.5, 22, 0), Vector3(4.5, 22, -4), Vector3(4.5, 23, 0), Vector3(4.5, 23, 4), Vector3(4.5, 22, 0), Vector3(4.5, 23, 0), Vector3(4.5, 22, 0), Vector3(4.5, 22, 0), Vector3(4.5, 21, -50), Vector3(5, 11, 25), Vector3(5, 11, 80), Vector3(4.5, 20, -10), Vector3(4.5, 23, 0), Vector3(4.5, 24, 10), Vector3(4.5, 23, 0)],
+}
+#first sheet frame of each kind of animation, matching the frames in Player.tscn
+const FIRST_FRAME = {"idle": 0, "walk": 4, "attack": 8, "run": 11}
+const RAISED = [55, 50, 40] #angle of the sword while charging the cleave, for each view
+const SIDE_WALK = 16 #walking sideways has more frames, in a row of its own
+const STEP_SPEED = 150.0 #the walking speed that row was drawn for
+const VIEWS = ["side", "back", "front"] #by direction
+const SPRITE_PIXEL = 10 #size of one sprite pixel in the sheets
+const FRAME_SIZE = 360
+
+#the slash: wind up, swing, follow through (end time of each pose in seconds)
+const SWING_POSES = [0.04, 0.11, 0.22]
+#end time of each frame of the white arc, which starts together with the swing
+const ARC_FRAMES = [0.07, 0.14, 0.19]
+
 var speed = Global.speed
 var attack_wait = 0.0 #seconds until the next attack is allowed
 var attack_queued = 0.0 #a press that comes a bit too early still counts for this many seconds
@@ -13,7 +36,14 @@ var exhausted = false #ran out of energy while sprinting: let go of sprint to us
 var attack_type = 0 #0 = slash
 var direction = 0 #0 = side 1 = up 2 = down
 var hit_this_swing = [] #bodies already damaged by the current swing
-				
+var swing_time = -1.0 #seconds since the current swing started, -1 = not swinging
+var cleaving = false #the current swing belongs to a cleave, which draws its own slash
+
+func _ready():
+	#keep the sword in the hand whenever the hero's frame changes
+	$hero.frame_changed.connect(place_sword)
+	place_sword()
+
 func _process(delta):
 	velocity = Vector2.ZERO
 	if Input.is_action_pressed("ui_left"):
@@ -24,18 +54,22 @@ func _process(delta):
 		velocity.x += 1
 	if Input.is_action_pressed("ui_down"):
 		velocity.y += 1
-	if $swordd/hitbox_timer.is_stopped(): #don't turn during a swing
-		if $cleave.leads_player():
-			face_towards(Vector2.from_angle($cleave.rotation))
-		else:
-			face_movement()
 	attack_wait -= delta
 	attack_queued -= delta
 	if Input.is_action_just_pressed("attack") and not $cleave.busy():
 		attack_queued = 0.2
 		aim_at_mouse = Input.is_action_just_pressed("mouse left click") and not Global.touch_mode
-	if attack_queued > 0 and attack_wait <= 0 and not $cleave.busy():
+	var attacking = attack_queued > 0 and attack_wait <= 0 and not $cleave.busy()
+	#the hero keeps facing the way he swings until the swing is over
+	if swing_time < 0 and $cleave.leads_player():
+		face_towards(Vector2.from_angle($cleave.rotation))
+	elif swing_time < 0 or attacking:
+		face_movement()
+	if attacking:
 		attack_queued = 0.0
+		if $swordd/hitbox_timer.time_left > 0:
+			$swordd/hitbox_timer.stop()
+			_on_hitbox_timer_timeout() #end the current swing cleanly before starting a new one
 		attack_animation(attack_type) #energy will be checked in the method
 	
 	if Global.no_energy:
@@ -66,12 +100,18 @@ func _process(delta):
 	velocity = velocity.normalized() * Global.speed
 	if $cleave.charging():
 		velocity *= 0.5
-	if sprinting(delta):
+	var running = sprinting(delta)
+	if running:
 		velocity = velocity.limit_length(1) * minf(Global.speed * SPRINT_BOOST, Global.MAX_SPEED)
-		if $swordd/hitbox_timer.is_stopped():
-			$hero.speed_scale = maxf($hero.speed_scale, 2)
+		$hero.speed_scale = minf($hero.speed_scale, 1.5) #the run is already fast
+	$dust_layer/dust.emitting = running and get_real_velocity().length() > 10
 	move_and_slide() #in godot 4 does not have arguments!
-	move_animation(velocity)
+	if swing_time >= 0:
+		update_swing(delta)
+	elif $cleave.charging() and velocity == Vector2.ZERO:
+		show_pose(0) #sword raised
+	else:
+		move_animation(running)
 	if Global.energy > 100: #avoid energy overload
 		Global.energy = 100
 
@@ -110,6 +150,10 @@ func face_movement():
 	elif Input.is_action_pressed("ui_left"):
 		face(Vector2.LEFT)
 
+func face(side):
+	direction = 1 if side == Vector2.UP else 2 if side == Vector2.DOWN else 0
+	$hero.flip_h = side == Vector2.RIGHT
+
 func face_mouse():
 	var to_mouse = get_global_mouse_position() - global_position
 	if to_mouse.length() < 20: #right on top of the player
@@ -125,78 +169,114 @@ func face_towards(aim):
 		if aim.dot(side) > aim.dot(facing()) + 0.15:
 			face(side)
 
-func face(side):
-	$swordd/sword.flip_v = side == Vector2.DOWN
-	$swordd/sword.flip_h = side == Vector2.RIGHT
-	$hero.flip_h = side == Vector2.RIGHT
-	if side == Vector2.UP:
-		direction = 1
-		$swordd/sword.play("up")
-		$swordd/sword.position = Vector2(30, 10)
-	elif side == Vector2.DOWN:
-		direction = 2
-		$swordd/sword.play("up")
-		$swordd/sword.position = Vector2(-29, 37)
-	else:
-		direction = 0
-		$swordd/sword.play("side")
-		$swordd/sword.position = Vector2(59, 2) if side == Vector2.RIGHT else Vector2(-50, 0)
+func move_animation(running = false):
+	var action = "idle"
+	if running:
+		action = "run"
+	elif velocity != Vector2.ZERO:
+		action = "walk"
+	#moving backwards plays the steps in reverse
+	var backwards = velocity.dot(facing()) < 0
+	var speed_factor = 1.0
+	if action == "walk" and direction == 0:
+		speed_factor = velocity.length() / STEP_SPEED / $hero.speed_scale #steps as fast as he moves
+	$hero.play(action + "_" + VIEWS[direction], -speed_factor if backwards else speed_factor, backwards)
+	place_sword()
 
-func move_animation(_velocityy):
-	if $swordd/hitbox_timer.is_stopped():
-		if velocity.y == 0 and velocity.x == 0 and direction == 0:
-			$"hero".play("idle_side")
-		elif velocity.y == 0 and velocity.x == 0 and direction == 1:
-			$"hero".play("idle_back")
-		elif velocity.y == 0 and velocity.x == 0 and direction == 2:
-			$"hero".play("idle_front")
-		else:
-			#walking backwards plays the walk in reverse
-			var backwards = velocity.dot(facing()) < 0
-			$hero.play(["walk_side", "walk_up", "walk_down"][direction], -1.0 if backwards else 1.0, backwards)
-			
 func attack_animation(type):
-	if Global.energy_suff():
+	if not Global.energy_suff():
+		Global.no_energy = true #send signal to label
+		$AudioStreamPlayer.play()
+		return
+	if type == 0:
 		if aim_at_mouse:
 			face_mouse()
-		if type == 0:
-			#if Input.is_action_just_pressed("attack"):
-			if type == 0:	
-				if direction == 0 :
-					$"hero".play("attack_side_slash")
-					$slash_sound.play()
-					if $"hero".flip_h == true:
-						$swordd/sword_hitbox_side_right.disabled = false
-						$"swordd/sword".flip_h = false
-						$"swordd/sword".position = Vector2(-7, 3)
-					elif $"hero".flip_h == false:
-						$swordd/sword_hitbox_side_left.disabled = false
-						$"swordd/sword".flip_h = true
-						$"swordd/sword".position = Vector2(8, 3)
-						$swordd/sword.z_index = 3
+		active_hitbox().disabled = false
+		hit_this_swing.clear()
+		attack_wait = ATTACK_DELAY
+		$slash_sound.play()
+		$swordd/hitbox_timer.start(0)
+		Global.energy -= 5
+		cleaving = false
+		swing_time = 0.0
+		update_swing(0)
 
-				elif direction == 1:
-					$swordd/sword_hitbox_up.disabled = false
-					$swordd/sword.z_index = 0
-					$"hero".flip_h = false
-					$"hero".play("attack_back_slash")
-					$slash_sound.play()
-					$"swordd/sword".position = Vector2(28, -2)
-				else:
-					$swordd/sword_hitbox_down.disabled = false
-					$"hero".flip_h = false
-					$"hero".play("attack_front_slash")
-					$slash_sound.play()
-					$"swordd/sword".position = Vector2(-13, 37)
-				hit_this_swing.clear()
-				attack_wait = ATTACK_DELAY
-				$swordd/hitbox_timer.start(0)									
-				if Global.energy-5 >= 0:    
-					Global.energy -= 5
-				$swordd/sword.z_index = 0
+func active_hitbox():
+	if direction == 1:
+		return $swordd/sword_hitbox_up
+	elif direction == 2:
+		return $swordd/sword_hitbox_down
+	elif $hero.flip_h:
+		return $swordd/sword_hitbox_side_right
+	return $swordd/sword_hitbox_side_left
+
+#show the pose for this moment of the swing. Timed here and not by the sprite's own speed,
+#so the slash always lines up with the hitbox, also during a speed powerup
+func update_swing(delta):
+	swing_time += delta
+	var pose = 0
+	while pose < SWING_POSES.size() and swing_time >= SWING_POSES[pose]:
+		pose += 1
+	if pose == SWING_POSES.size():
+		swing_time = -1.0
+		$swordd/arc.visible = false
+		move_animation()
+		return
+	show_pose(pose)
+	var arc_frame = 0
+	while arc_frame < ARC_FRAMES.size() and swing_time >= ARC_FRAMES[arc_frame]:
+		arc_frame += 1
+	$swordd/arc.visible = not cleaving and pose > 0 and arc_frame < ARC_FRAMES.size()
+	if $swordd/arc.visible:
+		$swordd/arc.frame = arc_frame
+		place_arc()
+
+func show_pose(pose):
+	$hero.animation = "attack_" + VIEWS[direction] + "_slash"
+	$hero.pause()
+	$hero.frame = pose
+	place_sword()
+
+#put the sword's grip in the hero's hand for the frame that is showing
+func place_sword():
+	var hero = $hero
+	var action = String(hero.animation).get_slice("_", 0)
+	if not action in FIRST_FRAME:
+		return
+	var hand = HANDS[VIEWS[direction]][(SIDE_WALK if hero.animation == &"walk_side" else FIRST_FRAME[action]) + hero.frame]
+	if $cleave.charging(): #sword straight up, also while walking
+		hand.z = RAISED[direction]
+	#the hands were measured with the sword arm on the left
+	var mirrored = direction == 1
+	var point = Vector2(hand.x + 0.5, hand.y + 0.5) * SPRITE_PIXEL
+	if mirrored:
+		point.x = 32 * SPRITE_PIXEL - point.x
+	point -= Vector2(FRAME_SIZE, FRAME_SIZE) / 2.0
+	if hero.flip_h:
+		point.x = -point.x
+		mirrored = true
+	var side = -1 if mirrored else 1
+	$swordd/grip.position = hero.position + point * hero.scale
+	$swordd/grip.rotation_degrees = hand.z * side
+	$swordd/grip/sword.scale.x = absf($swordd/grip/sword.scale.x) * side
+	#a slash downwards ends with the sword in front of the hero
+	$swordd/grip.z_index = 1 if direction == 2 and action == "attack" and hero.frame == 2 else 0
+
+#the arc is drawn bulging to the left and sweeping from top to bottom
+func place_arc():
+	var arc = $swordd/arc
+	var size = $hero.scale
+	if Global.on_powerup and Global.powerupid() == 0:
+		size *= 1.3 #DAMAGE UP also gives more reach
+	if direction == 1:
+		arc.rotation_degrees = 90
+		arc.scale = Vector2(size.x, -size.y)
+	elif direction == 2:
+		arc.rotation_degrees = -90
+		arc.scale = size
 	else:
-		Global.no_energy = true #send signal to label
-		$AudioStreamPlayer.play()							
+		arc.rotation_degrees = 0
+		arc.scale = Vector2(-size.x if $hero.flip_h else size.x, size.y)
 
 #the side the player looks at
 func facing():
@@ -208,19 +288,12 @@ func facing():
 
 #swing the sword along with the cleave, without the normal sword hit
 func cleave_pose():
+	$swordd/hitbox_timer.stop()
 	_on_hitbox_timer_timeout() #end the current swing
-	if direction == 1:
-		$hero.play("attack_back_slash")
-		$swordd/sword.position = Vector2(28, -2)
-	elif direction == 2:
-		$hero.play("attack_front_slash")
-		$swordd/sword.position = Vector2(-13, 37)
-	else:
-		$hero.play("attack_side_slash")
-		$swordd/sword.flip_h = not $hero.flip_h
-		$swordd/sword.position = Vector2(-7, 3) if $hero.flip_h else Vector2(8, 3)
+	cleaving = true
 	attack_wait = ATTACK_DELAY
-	$swordd/hitbox_timer.start()
+	swing_time = SWING_POSES[0] #the cleave has its own wind-up
+	update_swing(0)
 
 func _on_energy_timer_timeout(): #energy regen. Add regen rate(?)
 	Global.energy += 3*Global.rate
@@ -232,24 +305,9 @@ func _on_hitbox_timer_timeout():
 	$swordd/sword_hitbox_side_right.disabled = true
 	$swordd/sword_hitbox_up.disabled = true
 	$swordd/sword_hitbox_down.disabled = true
-	if direction == 0:
-		if $"hero".flip_h == true:
-			$"swordd/sword".position = Vector2(50, 0)
-			$"swordd/sword".flip_h = true
-			$"swordd/hit damage".position = Vector2(50, 0)
-		else:
-			$"swordd/sword".flip_h = false
-			$"swordd/sword".position = Vector2(-50, 0)	
-	elif direction == 1:
-		$"swordd/sword".position = Vector2(30, 10)
-	else:
-		$"swordd/sword".position = Vector2(-26, 37)
-	
+
 func take_damage(damage):
 	Global.health -= damage
-	#flash red so it is clear that you were hit
-	$hero.modulate = Color(1, 0.25, 0.25)
-	create_tween().tween_property($hero, "modulate", Color.WHITE, 0.25)
 	$ough.play(0.1)
 
 func checkDmgPowerup():

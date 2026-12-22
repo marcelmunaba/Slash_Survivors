@@ -9,6 +9,8 @@ var dead = false
 func _physics_process(_delta):
 	if dead:
 		$CollisionShape2D.disabled = true
+		if $AnimatedSprite2D.animation.begins_with("dead"):
+			return #let the death animation finish
 		if (player.position.y - position.y > 0) and (absf(player.position.x - position.x) < 30):
 			$AnimatedSprite2D.play("dead_front")
 		elif (player.position.y - position.y <= 0) and (absf(player.position.x - position.x) < 30):
@@ -35,6 +37,7 @@ func _physics_process(_delta):
 		elif (player.position.y - position.y <= 0) and (absf(player.position.x - position.x) < 30):
 			$AnimatedSprite2D.play("attack_back")
 		elif (absf(player.position.x - position.x)) >= 30:
+			$AnimatedSprite2D.flip_h = player.position.x > position.x
 			$AnimatedSprite2D.play("attack_side")
 
 		if $damage_rate.time_left == 0:
