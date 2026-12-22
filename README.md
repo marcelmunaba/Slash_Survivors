@@ -64,7 +64,7 @@ Normal mode - A hack and slash mode with objectives and expanding maps. Currentl
 
 **Tests :**
 
-These check the rules of the game (damage, energy, powerups, difficulty, cleave, touch) without opening a window. Run them after changing a script. On a Mac, in the project folder:
+These check the rules of the game (damage, energy, powerups, difficulty, enemy routes, cleave, touch) without opening a window. Run them after changing a script. On a Mac, in the project folder:
 
 ```bash
 /Applications/Godot.app/Contents/MacOS/Godot --headless --import

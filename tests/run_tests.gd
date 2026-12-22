@@ -130,6 +130,44 @@ func test_enemies_walk_at_their_speed() -> void:
 		check_near(start.distance_to(enemy.position), enemy.speed, 3, "distance at double speed")
 		enemy.free()
 
+func test_enemies_walk_around_obstacles() -> void:
+	var places: Dictionary = { #where the enemy starts, where the player stands
+		"house": [Vector2(400, 60), Vector2(860, -50)],
+		"tree": [Vector2(1146, 480), Vector2(1146, 660)],
+		"lamp": [Vector2(891, 110), Vector2(891, 280)],
+		"flag": [Vector2(431, 380), Vector2(431, 540)],
+		"invisible wall": [Vector2(100, 290), Vector2(100, 110)]}
+	for place: String in places:
+		player.position = places[place][1]
+		var enemies: Array[Enemy] = []
+		for scene: PackedScene in [SOLDIER, ARCHER, MINI_BOSS]:
+			var enemy: Enemy = add_enemy(scene, places[place][0] - player.position)
+			enemy.collision_mask = 33 #only the player and the obstacles, not each other
+			enemy.speed = 240 #saves time
+			enemy.damage = 0
+			enemies.append(enemy)
+		enemies[1].get_node("attacking_range").scale *= 0.3 #or he shoots from where he starts
+		await frames(300)
+		for enemy in enemies:
+			check(enemy.in_reach, true, "%s reached the player around the %s" % [enemy.name, place])
+			enemy.free()
+
+func test_enemies_do_not_stick_to_the_player() -> void:
+	player.position = Vector2(620, 560)
+	for scene: PackedScene in [SOLDIER, ARCHER, MINI_BOSS]:
+		var enemy: Enemy = add_enemy(scene, Vector2(0, -60)) #standing on top of him
+		enemy.speed = 0
+		enemy.damage = 0
+		for i in 40:
+			enemy.position = enemy.position.move_toward(player.position, 1)
+			await frames(1)
+		var start: Vector2 = enemy.position
+		Input.action_press("ui_right")
+		await frames(30)
+		Input.action_release("ui_right")
+		check_near(enemy.position.x, start.x, 5, "place of the enemy after the player walked off")
+		enemy.free()
+
 func test_soldier_dies_and_gives_points() -> void:
 	var soldier: Enemy = add_enemy(SOLDIER, Vector2(-300, 100))
 	soldier.health = 35
