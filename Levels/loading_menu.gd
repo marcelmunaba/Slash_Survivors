@@ -24,7 +24,8 @@ func _process(_delta):
 			$flashing_timer.start()
 			done = true
 		
-		if Input.is_action_pressed("mouse left click"):
+		#just_pressed also catches clicks shorter than one frame
+		if Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("mouse left click"):
 			get_tree().change_scene_to_file("res://Levels/level.tscn")
 
 
