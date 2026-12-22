@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://dkwpe74ueysck"]
+[gd_scene load_steps=10 format=3 uid="uid://dkwpe74ueysck"]
 
 [ext_resource type="Script" path="res://Levels/mode_select.gd" id="1_eqgfp"]
 [ext_resource type="SpriteFrames" uid="uid://bottdidyqb554" path="res://backgrounds/main_menu.tres" id="2_biarb"]
@@ -9,7 +9,6 @@
 [ext_resource type="FontFile" uid="uid://d3pti3a2ynei6" path="res://assets/fonts/04B_30__.TTF" id="5_hp21f"]
 [ext_resource type="Texture2D" uid="uid://dimbykqv608tq" path="res://assets/GUI/normal.PNG" id="6_xrf2e"]
 [ext_resource type="Texture2D" uid="uid://crjeatk8ltbmp" path="res://assets/GUI/endless_hover.PNG" id="7_ra2l1"]
-[ext_resource type="Texture2D" uid="uid://bhy7j3osvd7i3" path="res://assets/GUI/normal_hover.PNG" id="9_ruyrn"]
 
 [node name="Control" type="Control"]
 texture_filter = 1
@@ -90,14 +89,15 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="normal" type="TextureButton" parent="."]
+self_modulate = Color(0.4, 0.4, 0.4, 1)
 layout_mode = 0
 offset_left = 207.0
 offset_top = 186.0
 offset_right = 527.0
 offset_bottom = 506.0
 scale = Vector2(1.12201, 1.12201)
+disabled = true
 texture_normal = ExtResource("6_xrf2e")
-texture_hover = ExtResource("9_ruyrn")
 
 [node name="Label" type="Label" parent="normal"]
 layout_mode = 0
@@ -111,6 +111,22 @@ theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("5_hp21f")
 theme_override_font_sizes/font_size = 36
 text = "Normal"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="soon" type="Label" parent="normal"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 110.0
+offset_right = 310.0
+offset_bottom = 210.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = ExtResource("5_hp21f")
+theme_override_font_sizes/font_size = 36
+text = "COMING
+SOON"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -137,4 +153,3 @@ autowrap_mode = 2
 [connection signal="timeout" from="button_delay" to="." method="_on_button_delay_timeout"]
 [connection signal="pressed" from="Button" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="endless" to="." method="_on_endless_pressed"]
-[connection signal="pressed" from="normal" to="." method="_on_story_pressed"]
