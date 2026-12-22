@@ -83,6 +83,7 @@ func removeJoystick():
 	$CanvasLayer.get_child(0).queue_free()
 	$CanvasLayer.get_child(1).visible = false
 	$CanvasLayer.get_child(1).queue_free()
+	attack_joy = null #_process reads it every frame
 	var a = InputEventMouseButton.new()
 	a.button_index = 1
 	InputMap.action_add_event("attack",	a)

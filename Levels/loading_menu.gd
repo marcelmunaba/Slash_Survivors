@@ -4,6 +4,7 @@ var tips = ["Tip : It costs 5 energy to attack. Use and time your attacks wisely
 			"Tip : It may be wise to stack powerups at the right time.",
 			"Tip : You can attack while moving by using mouse left click.",
 			"Tip : The commander has high attack damage but long windup time.",
+			"Tip : Hold Shift to sprint. It drains your energy, so save some for attacking!",
 			"Tip : Don't overspam your attacks.",
 			"Tip : The damage powerup not only gives you bonus attack damage, but also increases your attack range!"]
 var done = false
