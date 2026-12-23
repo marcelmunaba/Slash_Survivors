@@ -40,7 +40,7 @@ Special thanks to kodeco for the main character inspiration
 Menu music - Last Light (AI-generated)  
 Battle music - Dusk Run (AI-generated) 
 
-SFX - Pixabay, some AI-generated (sword throw and landing, shockwave, charging) 
+SFX - Pixabay, some AI-generated (sword throw and landing, shockwave, charging, arrow rain, burning house) 
 
 Original art created using Pixquare - https://www.pixquare.art/ 
 
