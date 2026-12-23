@@ -921,6 +921,20 @@ func test_shockwave_charge_makes_him_slow() -> void:
 	Input.action_release("ui_right")
 	check_near(player.position.x, charged, 3, "stands with the sword in the ground")
 
+func test_charging_can_be_heard() -> void:
+	spawner.stop()
+	for skill: Node in [player.cleave, player.shockwave]:
+		var sound: AudioStreamPlayer = skill.get_node("charge_sound")
+		check_near(sound.stream.get_length(), Cleave.WINDUP, 0.01, "length of the sound")
+		check(sound.playing, false, "sound before charging")
+		if skill is Cleave:
+			skill.start_charging()
+		else:
+			skill.start()
+		check(sound.playing, true, "sound while charging")
+		skill.stop()
+		check(sound.playing, false, "sound when he dies")
+
 func test_stun_stops_attacks() -> void:
 	spawner.stop()
 	var soldier: Enemy = add_enemy(SOLDIER, Vector2(-30, 10))

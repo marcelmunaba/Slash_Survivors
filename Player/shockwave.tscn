@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://Player/shockwave.gd" id="1"]
 [ext_resource type="AudioStream" path="res://assets/Audio/shockwave.wav" id="2"]
+[ext_resource type="AudioStream" path="res://assets/Audio/charge_shockwave.wav" id="charge"]
 
 [node name="shockwave" type="Node2D" groups=["shockwave"]]
 script = ExtResource("1")
@@ -9,4 +10,8 @@ script = ExtResource("1")
 [node name="boom" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2")
 volume_db = 3.0
+bus = &"Sfx"
+
+[node name="charge_sound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("charge")
 bus = &"Sfx"

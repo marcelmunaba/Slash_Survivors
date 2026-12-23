@@ -20,7 +20,8 @@ func _ready() -> void:
 	hero = player.hero
 	cleave = player.cleave
 	player.dash.get_node("whoosh").stream = null
-	player.shockwave.get_node("boom").stream = null
+	for sound: String in ["boom", "charge_sound"]:
+		player.shockwave.get_node(sound).stream = null
 	player.shockwave.top_level = false #or it would not be in the picture
 	for sound: AudioStreamPlayer in cleave.find_children("*", "AudioStreamPlayer"):
 		sound.stream = null

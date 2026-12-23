@@ -154,6 +154,7 @@ func start_charging() -> void:
 	Global.energy -= COST
 	cooldown = Upgrades.cooldown(Upgrades.count("cooldown"))
 	charge = 0.0
+	$charge_sound.play() #as long as WINDUP
 
 func slash() -> void:
 	charge = -1.0
@@ -224,6 +225,7 @@ func show_note(delta: float) -> void:
 
 #the player died
 func stop() -> void:
+	$charge_sound.stop()
 	charge = -1.0
 	stop_aiming()
 	note.visible = false

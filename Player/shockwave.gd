@@ -74,6 +74,7 @@ func start() -> void:
 	hit.clear()
 	player.end_swing()
 	player.hero.stop_swing()
+	$charge_sound.play() #as long as WINDUP
 
 func advance(delta: float) -> void:
 	if time < 0:
@@ -181,6 +182,7 @@ func deny(reason: String, height: float) -> void:
 func stop() -> void:
 	if charging():
 		clear_glow()
+	$charge_sound.stop()
 	time = -1.0
 	queue_redraw()
 	set_process(false)
