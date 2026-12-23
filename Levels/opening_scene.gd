@@ -1,7 +1,7 @@
 class_name OpeningScene
 extends Node2D
 #The start of a run from the menu: the hero comes out of his house and draws his sword.
-#The game waits until it is over. Any key or tap skips it
+#The game waits until it is over
 
 const DOOR = Vector2(611, 64)
 const PLACE = Vector2(606, 128) #at the foot of the stairs, where the run starts
@@ -21,7 +21,6 @@ const GLINT = 4.0 #size of its pixels, before the zoom
 var playing: bool = false
 var glint: float = -1.0 #0 to 1, -1 = none
 var camera: Camera2D
-var tween: Tween
 @onready var player: Player = $"../ysort/Player"
 @onready var hero: Hero = player.get_node("hero")
 @onready var view: Camera2D = player.get_node("Camera2D")
@@ -47,7 +46,7 @@ func play() -> void:
 	hero.face(Vector2.DOWN)
 	hero.play("walk_front")
 	come_closer(0)
-	tween = create_tween()
+	var tween: Tween = create_tween()
 	tween.tween_interval(WAIT)
 	tween.tween_method(come_closer, 0.0, 1.0, WALK)
 	tween.tween_callback(grab)
@@ -66,16 +65,6 @@ func play() -> void:
 func _process(_delta: float) -> void:
 	if playing:
 		queue_redraw()
-
-func _input(event: InputEvent) -> void:
-	if playing and event.is_pressed() and not event.is_echo() and not event is InputEventMouseMotion:
-		tween.kill()
-		playing = false
-		#the press was only for the scene, it still counts as new in this frame
-		await get_tree().process_frame
-		await get_tree().physics_frame
-		await get_tree().process_frame
-		end()
 
 #from the dark doorway down the stairs
 func come_closer(way: float) -> void:

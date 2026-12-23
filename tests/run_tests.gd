@@ -1393,34 +1393,36 @@ func test_opening_scene() -> void:
 	var hero: Hero = player.hero
 	var usual: Vector2 = hero.scale
 	check(scene.playing, false, "scene after a retry")
-	for skip: bool in [false, true]:
-		scene.play()
-		check(get_tree().paused, true, "game waits")
-		check(level.get_node("CanvasLayer").visible, false, "bars during the scene")
-		check(hero.grip.visible, false, "sword in the door")
-		check(hero.modulate.a, 0.0, "seen in the door")
-		if skip:
-			await frames(10)
+	scene.play()
+	check(get_tree().paused, true, "game waits")
+	check(level.get_node("CanvasLayer").visible, false, "bars during the scene")
+	check(hero.grip.visible, false, "sword in the door")
+	check(hero.modulate.a, 0.0, "seen in the door")
+	#keys do nothing until it is over
+	await frames(10)
+	for code: Key in [KEY_SPACE, KEY_ESCAPE]:
+		for pressed: bool in [true, false]:
 			var key: InputEventKey = InputEventKey.new()
-			key.keycode = KEY_SPACE
-			key.pressed = true
+			key.keycode = code
+			key.physical_keycode = code
+			key.pressed = pressed
 			Input.parse_input_event(key)
-			await frames(8)
-			key = key.duplicate()
-			key.pressed = false
-			Input.parse_input_event(key)
-		else:
-			var waited: int = 0
-			while scene.playing and waited < 400:
-				await frames(1)
-				waited += 1
-		check(scene.playing, false, "still playing, skipped: %s" % skip)
-		check(get_tree().paused, false, "still paused")
-		check(player.position.distance_to(OpeningScene.PLACE) < 5, true, "at the foot of the stairs")
-		check(hero.scale.is_equal_approx(usual) and hero.modulate == Color.WHITE and hero.grip.visible, true, "looks as usual")
-		check(level.get_node("CanvasLayer").visible, true, "bars afterwards")
-		check(scene.view.is_current(), true, "usual camera")
-	check(player.attack_wait <= 0, true, "the skip was no attack")
+			await frames(5)
+	check(scene.playing, true, "goes on after a key")
+	check(get_tree().paused, true, "game waits after a key")
+	var waited: int = 0
+	while scene.playing and waited < 400:
+		await frames(1)
+		waited += 1
+	check(scene.playing, false, "still playing")
+	check(get_tree().paused, false, "still paused")
+	check(player.position.distance_to(OpeningScene.PLACE) < 5, true, "at the foot of the stairs")
+	check(hero.scale.is_equal_approx(usual) and hero.modulate == Color.WHITE and hero.grip.visible, true, "looks as usual")
+	check(level.get_node("CanvasLayer").visible, true, "bars afterwards")
+	check(level.get_node("CanvasLayer/pause_menu").visible, false, "pause menu afterwards")
+	check(scene.view.is_current(), true, "usual camera")
+	await frames(3)
+	check(player.attack_wait <= 0, true, "the key was no attack")
 	Input.action_press("ui_down")
 	await frames(30)
 	check(player.position.y > OpeningScene.PLACE.y + 30, true, "can walk away from the stairs")
