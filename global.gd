@@ -2,6 +2,7 @@ extends Node
 #The state of the current run, the high score and the music. Kept while the scenes change
 
 signal stats_changed #health, energy, score, damage or speed
+signal healed(before: int) #by a powerup
 
 #both repeat by themselves, without a gap
 const MENU_MUSIC = preload("res://assets/Audio/last_light.ogg")
