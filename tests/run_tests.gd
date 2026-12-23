@@ -376,7 +376,7 @@ func test_enemy_limits() -> void:
 
 #--- Map changes and events ---
 
-func test_every_tier_changes_the_map() -> void:
+func test_tiers_change_the_map() -> void:
 	var changes: MapChanges = level.get_node("map_changes")
 	check(MapChanges.MESSAGES.size(), spawner.TIERS.size(), "messages")
 	check(MapChanges.LIGHTS.size(), spawner.TIERS.size(), "lights")
@@ -385,16 +385,17 @@ func test_every_tier_changes_the_map() -> void:
 	check(changes.get_node("fog").visible, false, "fog at the start")
 	Global.score = spawner.TIERS[1].score
 	await frames(2)
-	check(level.get_node("ysort/campfire").visible, false, "campfire in the second tier")
-	check(level.get_node("CanvasLayer/event_announce").visible, false, "message about the campfires")
+	check(level.get_node("CanvasLayer/event_announce").visible, false, "message in the second tier")
 	Global.score = spawner.TIERS[2].score
 	await frames(2)
 	check(changes.get_node("fog").visible, true, "fog in the third tier")
 	check(level.get_node("CanvasLayer/event_announce").text, MapChanges.MESSAGES[2], "message about the fog")
 	check(changes.fence_broken, false, "fence in the third tier")
+	check(level.get_node("ysort/campfire").visible, true, "campfire in the third tier")
 	Global.score = spawner.TIERS[4].score
 	await frames(200)
 	check(changes.fence_broken, true, "fence in the last tier")
+	check(level.get_node("ysort/campfire").visible, false, "campfire in the last tier")
 	check(changes.get_node("light").color.is_equal_approx(MapChanges.LIGHTS[4]), true, "light in the last tier")
 	var screen: Control = await reach_endless(20)
 	while screen.visible:
