@@ -19,6 +19,8 @@ func _ready() -> void:
 	$bg.play("default")
 	if Global.mobile:
 		$start_screen/Label.text = "Tap to start"
+	if OS.has_feature("web"): #a page can't close itself, quitting would only freeze the game
+		$Button3.hide()
 	$start_screen.visible = OS.has_feature("web") and not JavaScriptBridge.eval("!!(navigator.userActivation && navigator.userActivation.hasBeenActive)", true)
 	if not Global.intro_played: #already in place behind the start screen
 		zoom_to_sword(INTRO_ZOOM)
