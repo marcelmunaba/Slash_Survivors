@@ -40,6 +40,10 @@ func attack() -> void:
 	sprite.play("attack_" + facing)
 	$damage_rate.start()
 
+#once he draws the bow he shoots, also if the player gets out of his range
+func attacking() -> bool:
+	return not $damage_rate.is_stopped()
+
 func stop_attack() -> void:
 	$damage_rate.stop()
 
@@ -57,7 +61,3 @@ func _on_damage_rate_timeout() -> void:
 	$cooldown.start()
 	if facing != "side": #only the side animation has a release frame
 		sprite.play("idle_" + facing)
-
-func _on_reach_body_exited(body: Node2D) -> void:
-	super(body)
-	$damage_rate.stop()

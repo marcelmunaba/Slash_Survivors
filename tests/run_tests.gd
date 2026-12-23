@@ -239,6 +239,31 @@ func test_damage_up_glows() -> void:
 	check(player.hero.sword.self_modulate, Color.WHITE, "sword afterwards")
 
 #as far as the screen shows: wider than high
+func test_archer_finishes_his_shot() -> void:
+	spawner.stop()
+	player.position = Vector2(600, 400)
+	var archer: Enemy = add_enemy(ARCHER, Vector2(-200, 0))
+	var waited: int = 0
+	while not archer.attacking() and waited < 120:
+		await frames(1)
+		waited += 1
+	check(archer.attacking(), true, "draws his bow")
+	var place: Vector2 = archer.position
+	player.position += Vector2(550, 0) #far out of his range
+	await frames(30)
+	check(archer.in_reach, false, "player in his range")
+	check(archer.attacking(), true, "still draws his bow")
+	check(archer.position.distance_to(place) < 2, true, "stands while he draws")
+	await frames(45)
+	var arrows: Array = level.get_node("ysort").get_children().filter(func(node: Node) -> bool: return node is Arrow)
+	check(arrows.size(), 1, "arrows")
+	await frames(30)
+	check(archer.position.x > place.x + 10, true, "follows him afterwards")
+	#a stun still stops him
+	archer.attack()
+	archer.stun(1, Vector2.ZERO)
+	check(archer.attacking(), false, "draws his bow while stunned")
+
 func test_archer_range() -> void:
 	player.position = Vector2(600, 400)
 	for offset: Vector2 in [Vector2(-450, 0), Vector2(0, 450)]:
