@@ -601,6 +601,7 @@ func test_level_up_waits_for_a_choice() -> void:
 	check(get_tree().paused, true, "game paused")
 	var message: Label = level.get_node("CanvasLayer/event_announce")
 	check(message.modulate.a, 0.0, "message behind the title")
+	check(Global.music().can_process(), true, "music during the choice")
 	check(screen.ids.size(), 3, "choices")
 	check(screen.ids[0] != screen.ids[1] and screen.ids[1] != screen.ids[2] and screen.ids[0] != screen.ids[2], true, "all different")
 	screen.choose(0)
@@ -613,6 +614,9 @@ func test_level_up_waits_for_a_choice() -> void:
 	screen.open_time = 1
 	screen.choose(0)
 	check(message.modulate.a, 1.0, "message after the choice")
+	level._on_pause_pressed()
+	check(Global.music().can_process(), false, "music in the pause menu")
+	level._on_resume_button_pressed()
 	check(Global.upgrades.size(), 1, "upgrades")
 	check(screen.visible, false, "screen after the choice")
 	check(get_tree().paused, false, "paused after the choice")
@@ -799,9 +803,23 @@ func test_dash_goes_through_enemies() -> void:
 	check(Global.health, 95, "health when hit afterwards")
 	check(player.get_node("arrow_hitbox").collision_layer, 256, "arrows can hit again")
 	await frames(10)
-	check(player.collision_mask & Dash.ENEMIES, Dash.ENEMIES, "blocked by enemies again")
+	check(player.get_collision_exceptions().size(), 0, "enemies that let him through")
 	await press("dash")
 	check(player.dash.active(), false, "dash during the cooldown")
+
+func test_dash_does_not_push_enemies() -> void:
+	spawner.stop()
+	level.get_node("map_events").stop()
+	player.position = Vector2(700, 60)
+	var enemies: Array = [add_enemy(MINI_BOSS, Vector2(70, 34)), add_enemy(SOLDIER, Vector2(130, 6)), add_enemy(ARCHER, Vector2(190, 0))]
+	await frames(3)
+	var before: Array = enemies.map(func(enemy: Enemy) -> Vector2: return enemy.position)
+	player.dash.start(Vector2.RIGHT)
+	while player.dash.active():
+		await get_tree().process_frame
+	check_near(player.position.x, 880, 3, "place of the player")
+	for i in enemies.size(): #they still walk a bit
+		check(enemies[i].position.distance_to(before[i]) < 20, true, "enemy %d stays, moved %d" % [i, enemies[i].position.distance_to(before[i])])
 
 func test_dash_can_end_in_an_enemy() -> void:
 	spawner.stop()
@@ -815,10 +833,10 @@ func test_dash_can_end_in_an_enemy() -> void:
 	while player.dash.active():
 		await get_tree().process_frame
 	await frames(5)
-	check(player.collision_mask & Dash.ENEMIES, 0, "free to walk out")
+	check(player.get_collision_exceptions().size(), 1, "free to walk out")
 	Input.action_press("ui_left")
 	await frames(60)
-	check(player.collision_mask & Dash.ENEMIES, Dash.ENEMIES, "blocked once he is out")
+	check(player.get_collision_exceptions().size(), 0, "blocked once he is out")
 
 func test_dash_stops_at_walls() -> void:
 	spawner.stop()
