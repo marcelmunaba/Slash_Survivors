@@ -1,8 +1,8 @@
 extends Enemy
-#Stops at a distance and shoots arrows
+#Stops at a distance and shoots arrows. His range is wider than high, like the screen,
+#so that he can be seen while he shoots
 
 const ARROW = preload("res://Enemy/arrow.tscn")
-const RANGE = 0.8 #times the size in the scene, so that he stands on screen while he shoots
 
 var facing: String = "side"
 
@@ -11,9 +11,6 @@ func _init() -> void:
 	health = 1 #any hit kills him
 	damage = 5
 	points = 15 #more than a soldier, he has to be chased
-
-func _ready() -> void:
-	$attacking_range.scale *= RANGE
 
 #draws the bow. The arrow leaves it when damage_rate runs out, which matches the release frame
 func attack() -> void:

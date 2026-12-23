@@ -1,5 +1,5 @@
 extends Control
-#The information page: how to play, the hero, the enemies, the powerups and how the waves get harder.
+#The information page: how to play, the hero, the enemies, the powerups, the waves and the events.
 #Opened from the main menu, and once by itself before the first run.
 #The numbers and pictures come from the game itself, so they stay right when the balance changes
 
@@ -7,6 +7,7 @@ const Spawner = preload("res://Levels/spawner.gd")
 const Powerup = preload("res://Levels/powerups.gd")
 const FONT = preload("res://assets/fonts/04B_30__.TTF")
 const TOUCH_CONTROLS = preload("res://Levels/touch_controls.tscn")
+const SUPPLY_CRATE = preload("res://Levels/supply_crate.tscn")
 const KEYS = "res://assets/GUI/Keyboard & Mouse/Light/%s_Key_Light.png"
 const ICONS = "res://assets/icons/%s.PNG"
 const CREAM = Color(1, 0.94, 0.84)
@@ -21,7 +22,7 @@ const PICTURE = 180.0 #height of the moving pictures
 var page: int = 0
 var next_scene: String = ""
 @onready var tabs: Array[Node] = $tabs.get_children()
-@onready var builders: Array[Callable] = [show_basics, show_hero, show_enemies, show_powerups, show_waves]
+@onready var builders: Array[Callable] = [show_basics, show_hero, show_enemies, show_powerups, show_waves, show_events]
 
 func _ready() -> void:
 	$bg.play("default")
@@ -178,8 +179,33 @@ func show_waves() -> void:
 		row.color = SHADE if y == 0 else CARD
 		for x in rows[y].size():
 			text(row, str(rows[y][x]), Rect2(x * WIDTH / 5, 0, WIDTH / 5, 50), 17 if y == 0 else 24, GOLD if y == 0 or x == 0 else CREAM)
-	text($page, "Then the enemies get faster and stronger every %d points." % Spawner.ENDLESS_STEP,
+	text($page, "Each step also changes the map. After the last one, enemies get stronger every %d points." % Spawner.ENDLESS_STEP,
 		Rect2(40, 415, WIDTH - 80, 70), 20, CREAM)
+
+func show_events() -> void:
+	text($page, "About once a minute something happens. You get a warning first.", Rect2(0, 5, WIDTH, 40), 22, CREAM)
+	var ambush: Node2D = Node2D.new()
+	for i in 3:
+		var soldier: Enemy = Spawner.SOLDIER.instantiate()
+		var snippet: EnemySnippet = EnemySnippet.new(soldier)
+		snippet.steps = [["walk_side", -1, EnemySnippet.WALK_TIME]]
+		soldier.free()
+		snippet.position = Vector2(i * 70 - 70, (i % 2) * 20 - 10)
+		ambush.add_child(snippet)
+	var supplies: Node2D = Node2D.new()
+	var crate: Node = SUPPLY_CRATE.instantiate()
+	for part: String in ["glow", "picture"]:
+		var picture: Node = crate.get_node(part)
+		crate.remove_child(picture)
+		picture.owner = null
+		supplies.add_child(picture)
+	crate.free()
+	var events: Array = [
+		[ambush, "Ambush", "A line of fast soldiers comes from one side.\n\nThe arrow shows you where."],
+		[ArrowSnippet.new(), "Arrow rain", "%d damage per hit\n\nLeave the red marks before the arrows land." % MapEvents.ARROW_DAMAGE],
+		[supplies, "Supply drop", "Health and one more powerup, guarded by a commander.\n\nBreak the crate within %d seconds." % MapEvents.TIMES[MapEvents.Kind.SUPPLIES]]]
+	for i in events.size():
+		snippet_card(i, 3, 60, events[i][0], events[i][1], events[i][2])
 
 func per_minute(tier: Dictionary) -> int:
 	var count: float = 0.0

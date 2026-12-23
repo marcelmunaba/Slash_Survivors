@@ -8,11 +8,10 @@ const ENERGY_RATE = 3 #times the normal energy rate
 const HP_BONUS = 15
 const SPEED_BONUS = 100
 
-var id: Kind
+var id: Kind #set before it is added to the level
 var used: bool = false
 
 func _ready() -> void:
-	id = randi_range(0, 3) as Kind
 	$icon.show_kind(ICONS[id], COLORS[id])
 
 func _on_area_entered(_area: Area2D) -> void:

@@ -72,9 +72,9 @@ mouse_filter = 2
 
 [node name="basics" type="TextureButton" parent="tabs"]
 layout_mode = 0
-offset_left = 140.0
+offset_left = 136.0
 offset_top = 30.0
-offset_right = 352.0
+offset_right = 316.0
 offset_bottom = 96.0
 toggle_mode = true
 texture_normal = SubResource("button")
@@ -85,22 +85,22 @@ stretch_mode = 0
 
 [node name="label" type="Label" parent="tabs/basics"]
 layout_mode = 0
-offset_right = 212.0
+offset_right = 180.0
 offset_bottom = 66.0
 theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
 theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("6")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 21
 text = "BASICS"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="hero" type="TextureButton" parent="tabs"]
 layout_mode = 0
-offset_left = 362.0
+offset_left = 323.0
 offset_top = 30.0
-offset_right = 574.0
+offset_right = 503.0
 offset_bottom = 96.0
 toggle_mode = true
 texture_normal = SubResource("button")
@@ -111,22 +111,22 @@ stretch_mode = 0
 
 [node name="label" type="Label" parent="tabs/hero"]
 layout_mode = 0
-offset_right = 212.0
+offset_right = 180.0
 offset_bottom = 66.0
 theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
 theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("6")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 21
 text = "HERO"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="enemies" type="TextureButton" parent="tabs"]
 layout_mode = 0
-offset_left = 584.0
+offset_left = 510.0
 offset_top = 30.0
-offset_right = 796.0
+offset_right = 690.0
 offset_bottom = 96.0
 toggle_mode = true
 texture_normal = SubResource("button")
@@ -137,22 +137,22 @@ stretch_mode = 0
 
 [node name="label" type="Label" parent="tabs/enemies"]
 layout_mode = 0
-offset_right = 212.0
+offset_right = 180.0
 offset_bottom = 66.0
 theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
 theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("6")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 21
 text = "ENEMIES"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="powerups" type="TextureButton" parent="tabs"]
 layout_mode = 0
-offset_left = 806.0
+offset_left = 697.0
 offset_top = 30.0
-offset_right = 1018.0
+offset_right = 877.0
 offset_bottom = 96.0
 toggle_mode = true
 texture_normal = SubResource("button")
@@ -163,22 +163,22 @@ stretch_mode = 0
 
 [node name="label" type="Label" parent="tabs/powerups"]
 layout_mode = 0
-offset_right = 212.0
+offset_right = 180.0
 offset_bottom = 66.0
 theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
 theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("6")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 21
 text = "POWERUPS"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="waves" type="TextureButton" parent="tabs"]
 layout_mode = 0
-offset_left = 1028.0
+offset_left = 884.0
 offset_top = 30.0
-offset_right = 1240.0
+offset_right = 1064.0
 offset_bottom = 96.0
 toggle_mode = true
 texture_normal = SubResource("button")
@@ -189,14 +189,40 @@ stretch_mode = 0
 
 [node name="label" type="Label" parent="tabs/waves"]
 layout_mode = 0
-offset_right = 212.0
+offset_right = 180.0
 offset_bottom = 66.0
 theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
 theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("6")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 21
 text = "WAVES"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="events" type="TextureButton" parent="tabs"]
+layout_mode = 0
+offset_left = 1071.0
+offset_top = 30.0
+offset_right = 1251.0
+offset_bottom = 96.0
+toggle_mode = true
+texture_normal = SubResource("button")
+texture_pressed = SubResource("button_hover")
+texture_hover = SubResource("button_hover")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="label" type="Label" parent="tabs/events"]
+layout_mode = 0
+offset_right = 180.0
+offset_bottom = 66.0
+theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 21
+text = "EVENTS"
 horizontal_alignment = 1
 vertical_alignment = 1
 

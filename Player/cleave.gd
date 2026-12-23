@@ -178,6 +178,9 @@ func _physics_process(_delta: float) -> void:
 		drained += before - maxi(body.health, 0)
 		if body.dead:
 			$kill.play()
+	for crate: SupplyCrate in get_tree().get_nodes_in_group("crates"):
+		if Geometry2D.is_point_in_polygon(to_local(crate.global_position), cone):
+			crate.take_hit(SupplyCrate.HITS)
 	heal()
 
 #counts all enemies together, so that no part of a point gets lost

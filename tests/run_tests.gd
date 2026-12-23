@@ -207,6 +207,19 @@ func test_archer_shoots() -> void:
 	await frames(170)
 	check(Global.health, 95, "health after one arrow")
 
+#as far as the screen shows: wider than high
+func test_archer_range() -> void:
+	player.position = Vector2(600, 400)
+	for offset: Vector2 in [Vector2(-450, 0), Vector2(0, 450)]:
+		var archer: Enemy = add_enemy(ARCHER, offset)
+		for i in 600:
+			await frames(1)
+			if archer.in_reach:
+				break
+		var distance: float = archer.position.distance_to(player.position)
+		check_near(distance, 310 if offset.y == 0 else 190, 25, "distance when he shoots, from %s" % offset)
+		archer.free()
+
 #--- Player ---
 
 func test_attack_costs_energy_and_hits_once() -> void:
@@ -359,6 +372,215 @@ func test_enemy_limits() -> void:
 	check(get_tree().get_nodes_in_group("soldiers").size(), spawner.MAX_SOLDIERS, "soldiers")
 	check(get_tree().get_nodes_in_group("bosses").size(), spawner.MAX_BOSSES, "bosses")
 	check(get_tree().get_nodes_in_group("archers").size(), spawner.MAX_ARCHERS, "archers")
+
+#--- Map changes and events ---
+
+func test_every_tier_changes_the_map() -> void:
+	var changes: MapChanges = level.get_node("map_changes")
+	check(MapChanges.MESSAGES.size(), spawner.TIERS.size(), "messages")
+	check(MapChanges.LIGHTS.size(), spawner.TIERS.size(), "lights")
+	for i in range(1, spawner.TIERS.size()):
+		check(MapChanges.MESSAGES[i] != "", true, "message for tier %d" % i)
+	await frames(5)
+	check(level.get_node("ysort/campfire").visible, true, "campfire at the start")
+	check(changes.get_node("fog").visible, false, "fog at the start")
+	Global.score = spawner.TIERS[1].score
+	await frames(2)
+	check(level.get_node("ysort/campfire").visible, false, "campfire in the second tier")
+	check(level.get_node("CanvasLayer/event_announce").text, MapChanges.MESSAGES[1], "message")
+	Global.score = spawner.TIERS[2].score
+	await frames(2)
+	check(changes.get_node("fog").visible, true, "fog in the third tier")
+	check(changes.fence_broken, false, "fence in the third tier")
+	Global.score = spawner.TIERS[4].score
+	await frames(200)
+	check(changes.fence_broken, true, "fence in the last tier")
+	check(changes.get_node("light").color.is_equal_approx(MapChanges.LIGHTS[4]), true, "light in the last tier")
+	Global.score = spawner.TIERS[4].score + spawner.ENDLESS_STEP * 20
+	await frames(200)
+	check(changes.get_node("light").color.is_equal_approx(MapChanges.LAST_LIGHT), true, "light in endless levels")
+
+func test_only_enemies_use_the_broken_fence() -> void:
+	spawner.stop()
+	player.position = Vector2(1072, 40)
+	var early: Enemy = spawner.add_soldier(Vector2(1072, -186))
+	await frames(300)
+	check(early.position.y < -100, true, "stays outside while the fence stands")
+	level.get_node("map_changes").break_fence()
+	var late: Enemy = spawner.add_soldier(Vector2(1040, -186))
+	late.speed = 100
+	await frames(200)
+	check(late.position.y > -60, true, "comes in through the gap")
+	early.free()
+	late.free()
+	Input.action_press("ui_up")
+	await frames(200)
+	Input.action_release("ui_up")
+	check(player.position.y > -110, true, "player stays inside")
+
+func test_events_come_one_after_another() -> void:
+	var events: MapEvents = level.get_node("map_events")
+	spawner.stop()
+	player.set_process(false)
+	var seen: Array = []
+	for i in 3:
+		events.time = 0
+		await frames(2)
+		check(events.phase, MapEvents.Phase.WARNING, "warned first")
+		check(level.get_node("CanvasLayer/event_announce").visible, true, "warning shown")
+		seen.append(events.kind)
+		events.time = 0
+		await frames(2)
+		check(events.phase, MapEvents.Phase.RUNNING, "started")
+		events.finish()
+	seen.sort()
+	check(seen, MapEvents.Kind.values(), "every kind once")
+	for kind: int in MapEvents.Kind.values():
+		var round_time: float = MapEvents.PAUSE + MapEvents.WARNING + MapEvents.TIMES[kind]
+		check(round_time >= 55 and round_time <= 66, true, "about once a minute")
+
+func test_ambush() -> void:
+	var events: MapEvents = level.get_node("map_events")
+	for side: String in MapEvents.SIDES:
+		events.warn(MapEvents.Kind.AMBUSH)
+		events.side = side
+		check(spawner.get_node("enemy_spawn_1").paused, true, "usual soldiers wait")
+		events.start()
+		await frames(2)
+		var soldiers: Array = get_tree().get_nodes_in_group("soldiers")
+		check(soldiers.size(), MapEvents.AMBUSH_SIZE, "soldiers from the " + side)
+		var before: Array = soldiers.map(func(soldier: Enemy) -> float: return soldier.position.distance_to(player.position))
+		await frames(120)
+		for i in soldiers.size():
+			check(soldiers[i].position.distance_to(player.position) < before[i] - 60, true, "soldier from the %s gets closer" % side)
+			soldiers[i].free()
+		events.finish()
+		check(spawner.get_node("enemy_spawn_1").paused, false, "usual soldiers go on")
+	#never more than the limit, the others wait for room
+	for i in spawner.MAX_SOLDIERS - 2:
+		spawner.add_soldier(Vector2(5000 + i * 100, 5000))
+	events.warn(MapEvents.Kind.AMBUSH)
+	events.start()
+	await frames(3)
+	check(get_tree().get_nodes_in_group("soldiers").size(), spawner.MAX_SOLDIERS, "soldiers when it is crowded")
+	check(events.left_to_come, MapEvents.AMBUSH_SIZE - 2, "soldiers that wait")
+
+func test_arrow_rain_can_be_dodged() -> void:
+	var events: MapEvents = level.get_node("map_events")
+	spawner.stop()
+	player.position = Vector2(600, 400)
+	await frames(2)
+	for dodge: bool in [false, true]:
+		Global.health = 100
+		events.add_mark(player.position + ArrowMark.FEET)
+		await frames(20)
+		if dodge:
+			Input.action_press("ui_right") #walking is enough
+		await frames(70)
+		Input.action_release("ui_right")
+		check(Global.health, 100 if dodge else 100 - MapEvents.ARROW_DAMAGE, "health, dodged: %s" % dodge)
+		await frames(60)
+	check(get_tree().get_nodes_in_group("arrow_marks").size(), 0, "marks left")
+
+func test_supply_drop() -> void:
+	var events: MapEvents = level.get_node("map_events")
+	spawner.stop()
+	player.position = Vector2(600, 400)
+	events.warn(MapEvents.Kind.SUPPLIES)
+	events.start()
+	var guard: Enemy = get_tree().get_first_node_in_group("bosses")
+	var place: Vector2 = guard.position
+	check(events.pointer.visible, true, "arrow to the crate")
+	await frames(90)
+	check(guard.position.distance_to(place) < 5, true, "guard stays")
+	guard.take_damage(1)
+	await frames(60)
+	check(guard.position.distance_to(place) > 5, true, "guard fights after a hit")
+	guard.free()
+	player.hero.face(Vector2.LEFT)
+	player.position = events.crate.position + Vector2(20, 0)
+	await frames(30)
+	check(events.crate.hits_left, SupplyCrate.HITS, "hits left after walking into it")
+	for i in SupplyCrate.HITS:
+		check(is_instance_valid(events.crate), true, "crate before hit %d" % (i + 1))
+		await press("attack")
+		await frames(30)
+	var powerups: Array = level.get_node("ysort").get_children().filter(func(node: Node) -> bool: return node.scene_file_path == POWERUP.resource_path)
+	check(powerups.size(), 2, "powerups in the crate")
+	check(powerups[0].id, 2, "one of them is health")
+	check(events.phase, MapEvents.Phase.PAUSE, "over once the crate is open")
+	check(events.pointer.visible, false, "arrow is gone")
+
+func test_cleave_breaks_the_crate() -> void:
+	var events: MapEvents = level.get_node("map_events")
+	spawner.stop()
+	player.position = Vector2(600, 400)
+	events.warn(MapEvents.Kind.SUPPLIES)
+	events.start()
+	get_tree().get_first_node_in_group("bosses").free()
+	await frames(60)
+	player.position = events.crate.position + Vector2(120, 0)
+	player.hero.face(Vector2.LEFT)
+	player.cleave.uses_mouse = false
+	await press("cleave")
+	await press("attack")
+	await frames(60)
+	check(is_instance_valid(events.crate), false, "crate after a cleave")
+
+func test_supplies_can_be_reached() -> void:
+	spawner.stop()
+	var soldier: Enemy = spawner.add_soldier(Vector2(600, 400))
+	var routes: EnemyRoutes = level.get_node("ysort/routes")
+	await frames(2)
+	for place: Vector2 in MapEvents.DROPS + [Vector2(1072, 0)]:
+		check(routes.is_clear(soldier, place) or not routes.find(soldier, place).is_empty(), true, "way to %s" % place)
+
+func test_death_ends_the_event() -> void:
+	var events: MapEvents = level.get_node("map_events")
+	events.warn(MapEvents.Kind.ARROWS)
+	events.start()
+	await frames(3)
+	check(get_tree().get_nodes_in_group("arrow_marks").size() > 0, true, "marks")
+	events.stop()
+	await frames(3)
+	check(get_tree().get_nodes_in_group("arrow_marks").size(), 0, "marks after death")
+	check(events.is_processing(), false, "more events")
+
+func test_map_message_waits_for_the_warning() -> void:
+	var hud: Node = level.get_node("CanvasLayer")
+	level.get_node("map_events").warn(MapEvents.Kind.ARROWS)
+	var warning: String = hud.get_node("event_announce").text
+	hud.announce_change("later")
+	check(hud.get_node("event_announce").text, warning, "text during the warning")
+	hud.get_node("event_timer").timeout.emit()
+	check(hud.get_node("event_announce").text, "later", "text after the warning")
+
+func test_pointer_stays_clear_of_the_hud() -> void:
+	var hud: Node = level.get_node("CanvasLayer")
+	for thing: String in ["stats_panel", "score_panel", "cleave_icon", "event_announce"]:
+		check(EdgePointer.FREE.intersects(hud.get_node(thing).get_rect()), false, "pointer over " + thing)
+
+func test_low_health_turns_the_edges_red() -> void:
+	var edges: CanvasItem = level.get_node("atmosphere/low_health")
+	spawner.stop()
+	await frames(3)
+	check(edges.visible, false, "red with full health")
+	Global.health = 25
+	await frames(60)
+	check(edges.visible, true, "red with 25 health")
+	var weak: float = 0.0
+	for i in 120:
+		await frames(1)
+		weak = maxf(weak, edges.modulate.a)
+	Global.health = 5
+	var strong: float = 0.0
+	for i in 120:
+		await frames(1)
+		strong = maxf(strong, edges.modulate.a)
+	check(strong > weak, true, "stronger with less health")
+	Global.health = 80
+	await frames(60)
+	check(edges.visible, false, "red after healing")
 
 #--- Cleave ---
 
@@ -590,7 +812,7 @@ func test_info_page() -> void:
 	info = load("res://Levels/info.tscn").instantiate()
 	add_child(info)
 	check(info.get_node("skip").visible, false, "skip button from the menu")
-	info.open(4)
+	info.open(info.tabs.size() - 1)
 	check(info.get_node("next/label").text, "DONE", "last button from the menu")
 	info.free()
 

@@ -112,6 +112,7 @@ pointing/emulate_touch_from_mouse=true
 2d_physics/layer_7="mini_boss"
 2d_physics/layer_8="archer"
 2d_physics/layer_9="player_arrow_hitbox"
+2d_physics/layer_10="player_wall"
 
 [rendering]
 

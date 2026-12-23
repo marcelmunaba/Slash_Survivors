@@ -7,6 +7,7 @@ const SIDE_HEIGHT = 70.0 #less than this above or below the player: he is seen f
 const FRONT_WIDTH = 30.0 #less than this to the side when he dies: he is seen from the front or back
 const ROUTE_TIME = 0.25 #seconds between two looks for a route
 const CORNER_REACHED = 4.0 #pixels
+const GUARD_RANGE = 230.0 #a guard attacks when the player is closer
 
 var speed: float = 60.0 #pixels per second
 var health: int = 15
@@ -19,6 +20,7 @@ var route: PackedVector2Array = [] #corners on the way around obstacles, empty =
 var route_time: float = randf() * ROUTE_TIME #until the next look. Random, so that not all look in the same frame
 var looked_from: Vector2 = Vector2.INF #where he was at the last look
 var waiting: bool = false #behind other enemies
+var guarding: bool = false #stands still until the player comes close or hits him
 @onready var routes: EnemyRoutes = $"../routes"
 @onready var collision: CollisionShape2D = $CollisionShape2D
 @onready var player: Node2D = $"../Player"
@@ -28,7 +30,10 @@ func _physics_process(delta: float) -> void:
 	if dead:
 		return
 	velocity = Vector2.ZERO
-	if not attacking():
+	if guarding:
+		sprite.play("idle_front")
+		guarding = position.distance_to(player.position) > GUARD_RANGE
+	elif not attacking():
 		if in_reach:
 			attack()
 		else:
@@ -78,6 +83,7 @@ func show_walk(to_target: Vector2, side_height: float) -> void:
 func take_damage(amount: int) -> void:
 	if dead:
 		return
+	guarding = false
 	health -= amount
 	if health > 0:
 		flash()
