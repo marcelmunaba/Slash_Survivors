@@ -1030,7 +1030,8 @@ func test_runs_have_their_own_music() -> void:
 	var music: AudioStreamPlayer = Global.music()
 	check(music.stream, Global.RUN_MUSIC, "music of the run")
 	check(music.playing, true, "playing")
-	check(Global.RUN_MUSIC.loop, true, "repeats without a gap")
+	for song: AudioStream in [Global.MENU_MUSIC, Global.RUN_MUSIC]:
+		check(song.loop, true, "repeats without a gap")
 	check(music.bus, &"Music", "volume setting")
 	music.pitch_scale = 0.6
 	Global.play_music(Global.MENU_MUSIC)

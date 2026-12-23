@@ -3,8 +3,9 @@ extends Node
 
 signal stats_changed #health, energy, score, damage or speed
 
-const MENU_MUSIC = preload("res://assets/Audio/hero-80s-127027.mp3")
-const RUN_MUSIC = preload("res://assets/Audio/dusk_run.ogg") #repeats by itself, without a gap
+#both repeat by themselves, without a gap
+const MENU_MUSIC = preload("res://assets/Audio/last_light.ogg")
+const RUN_MUSIC = preload("res://assets/Audio/dusk_run.ogg")
 const MAX_HEALTH = 100 #at the start
 const MAX_ENERGY = 100
 const MAX_SPEED = 500

@@ -37,7 +37,8 @@ Color Palette : based on AAP-64 (Adigun A. Polack)
 
 Special thanks to kodeco for the main character inspiration
 
-BGM - Hero 80s by AlexiAction in Pixabay 
+Menu music - Last Light (AI-generated)  
+Battle music - Dusk Run (AI-generated) 
 
 SFX - Pixabay 
 
