@@ -1,4 +1,4 @@
-[gd_scene load_steps=75 format=3 uid="uid://dhsfldurgleep"]
+[gd_scene load_steps=82 format=3 uid="uid://dhsfldurgleep"]
 
 [ext_resource type="PackedScene" uid="uid://dyys81ow8472u" path="res://Player/Player.tscn" id="1_elvri"]
 [ext_resource type="Script" path="res://Levels/glow.gd" id="glow_gd"]
@@ -6,6 +6,11 @@
 [ext_resource type="Script" path="res://Levels/hud.gd" id="hud"]
 [ext_resource type="Script" path="res://Levels/spawner.gd" id="spawner"]
 [ext_resource type="Script" path="res://Enemy/routes.gd" id="routes"]
+[ext_resource type="Script" path="res://Levels/map_changes.gd" id="map_changes"]
+[ext_resource type="Script" path="res://Levels/map_events.gd" id="map_events"]
+[ext_resource type="Script" path="res://Levels/edge_pointer.gd" id="edge_pointer"]
+[ext_resource type="Shader" path="res://Levels/fog.gdshader" id="fog"]
+[ext_resource type="AudioStream" path="res://assets/Audio/sword_land.wav" id="crash"]
 [ext_resource type="Texture2D" uid="uid://tmu32q4361md" path="res://assets/tileSets/ground_recolored.PNG" id="2_in4yy"]
 [ext_resource type="Texture2D" uid="uid://bll0hqld5jep5" path="res://assets/icons/health_filled.PNG" id="2_ry5jf"]
 [ext_resource type="Texture2D" uid="uid://cnkhjarrhwvqq" path="res://assets/tileSets/craftpix-net-729551-free-fields-tileset-pixel-art-for-tower-defense/objects_rearranged.PNG" id="3_5n5js"]
@@ -1645,6 +1650,15 @@ border_width_bottom = 4
 border_color = Color(0.557, 0.329, 0.227, 1)
 anti_aliasing = false
 
+[sub_resource type="ShaderMaterial" id="fog_material"]
+shader = ExtResource("fog")
+shader_parameter/amount = 0.0
+shader_parameter/time = 0.0
+shader_parameter/color = Color(0.62, 0.6, 0.74, 1)
+
+[sub_resource type="RectangleShape2D" id="player_wall_shape"]
+size = Vector2(150, 16)
+
 [node name="Level" type="Node"]
 script = ExtResource("1_hufd4")
 
@@ -1701,6 +1715,32 @@ shape = SubResource("RectangleShape2D_qbc2y")
 [node name="CollisionShape2D7" type="CollisionShape2D" parent="invis_wall"]
 position = Vector2(603, 969)
 shape = SubResource("RectangleShape2D_fqtme")
+
+[node name="player_wall" type="StaticBody2D" parent="."]
+position = Vector2(1072, -112)
+collision_layer = 512
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="player_wall"]
+shape = SubResource("player_wall_shape")
+
+[node name="map_changes" type="Node2D" parent="."]
+script = ExtResource("map_changes")
+
+[node name="light" type="CanvasModulate" parent="map_changes"]
+
+[node name="fog" type="ColorRect" parent="map_changes"]
+visible = false
+material = SubResource("fog_material")
+offset_left = -100.0
+offset_top = -200.0
+offset_right = 1380.0
+offset_bottom = 960.0
+mouse_filter = 2
+
+[node name="crash" type="AudioStreamPlayer" parent="map_changes"]
+stream = ExtResource("crash")
+bus = &"Sfx"
 
 [node name="glows" type="Node2D" parent="."]
 z_index = 4
@@ -2198,6 +2238,32 @@ vertical_alignment = 1
 wait_time = 5.0
 one_shot = true
 
+[node name="event_announce" type="Label" parent="CanvasLayer"]
+visible = false
+texture_filter = 1
+offset_left = 140.0
+offset_top = 112.0
+offset_right = 1140.0
+offset_bottom = 156.0
+theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("5_wep5j")
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="event_timer" type="Timer" parent="CanvasLayer"]
+wait_time = 4.0
+one_shot = true
+
+[node name="pointer" type="Control" parent="CanvasLayer"]
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+script = ExtResource("edge_pointer")
+
 [node name="ysort" type="Node2D" parent="."]
 y_sort_enabled = true
 
@@ -2318,6 +2384,9 @@ position = Vector2(1263, 724)
 [node name="Marker2D6" type="Marker2D" parent="spawner/StartPositions"]
 position = Vector2(-5, 796)
 
+[node name="Marker2D7" type="Marker2D" parent="spawner/StartPositions"]
+position = Vector2(1072, -186)
+
 [node name="enemy_spawn_1" type="Timer" parent="spawner"]
 wait_time = 10.0
 autostart = true
@@ -2368,6 +2437,9 @@ position = Vector2(172, 607)
 wait_time = 15.0
 autostart = true
 
+[node name="map_events" type="Node" parent="."]
+script = ExtResource("map_events")
+
 [node name="game_loaded" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("8_frajs")
 bus = &"Sfx"
@@ -2378,3 +2450,8 @@ bus = &"Sfx"
 [connection signal="toggled" from="CanvasLayer/pause_menu/enable_touch/Touch" to="." method="_on_touch_toggled"]
 [connection signal="timeout" from="CanvasLayer/announce_timer" to="CanvasLayer" method="_on_announce_timer_timeout"]
 [connection signal="announced" from="spawner" to="CanvasLayer" method="announce"]
+[connection signal="tier_started" from="spawner" to="map_changes" method="start_tier"]
+[connection signal="endless_started" from="spawner" to="map_changes" method="start_endless"]
+[connection signal="announced" from="map_changes" to="CanvasLayer" method="announce_change"]
+[connection signal="announced" from="map_events" to="CanvasLayer" method="announce_event"]
+[connection signal="timeout" from="CanvasLayer/event_timer" to="CanvasLayer" method="_on_event_timer_timeout"]

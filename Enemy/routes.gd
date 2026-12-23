@@ -2,7 +2,7 @@ class_name EnemyRoutes
 extends Node
 #Finds ways around the trees, houses, lamps, flags and invisible walls.
 #Every kind of enemy has its own grid, because a boss needs wider gaps than a soldier.
-#The obstacles never move, so each grid is made once, when the first enemy of its kind needs it
+#Each grid is made once, when the first enemy of its kind needs it. If an obstacle changes, call update()
 
 const OBJECTS = 32 #physics layer "objects"
 const CELL = 16 #pixels
@@ -11,6 +11,7 @@ const NEARBY = 6 #cells
 const TRIES = 6 #most ends to try for one route
 
 var grids: Dictionary = {} #collision shape: AStarGrid2D
+var poses: Dictionary = {} #collision shape: its transform for an enemy at (0, 0)
 var nearby: Array[Vector2i] = [] #steps to the cells around a cell, closest first
 
 func _ready() -> void:
@@ -70,10 +71,15 @@ func is_clear(enemy: Enemy, target: Vector2) -> bool:
 
 #the enemy's own collision shape, as if he stood at the place
 func shape_query(enemy: Enemy, place: Vector2) -> PhysicsShapeQueryParameters2D:
+	var pose: Transform2D = enemy.transform * enemy.collision.transform
+	pose.origin -= enemy.position
+	return pose_query(enemy.collision.shape, pose, place)
+
+func pose_query(shape: Shape2D, pose: Transform2D, place: Vector2) -> PhysicsShapeQueryParameters2D:
 	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
-	query.shape = enemy.collision.shape
-	query.transform = enemy.transform * enemy.collision.transform
-	query.transform.origin += place - enemy.position
+	query.shape = shape
+	query.transform = pose
+	query.transform.origin += place
 	query.collision_mask = OBJECTS
 	return query
 
@@ -83,10 +89,18 @@ func cell_at(place: Vector2) -> Vector2i:
 func grid_for(enemy: Enemy) -> AStarGrid2D:
 	var shape: Shape2D = enemy.collision.shape
 	if not grids.has(shape):
-		grids[shape] = make_grid(enemy)
+		poses[shape] = shape_query(enemy, Vector2.ZERO).transform
+		grids[shape] = make_grid()
+		check_cells(shape, AREA)
 	return grids[shape]
 
-func make_grid(enemy: Enemy) -> AStarGrid2D:
+#an obstacle in this part of the level (in pixels) is gone or new
+func update(area: Rect2) -> void:
+	var start: Vector2i = cell_at(area.position)
+	for shape: Shape2D in grids:
+		check_cells(shape, Rect2i(start, cell_at(area.end) - start + Vector2i.ONE))
+
+func make_grid() -> AStarGrid2D:
 	var grid: AStarGrid2D = AStarGrid2D.new()
 	grid.region = AREA
 	grid.cell_size = Vector2(CELL, CELL)
@@ -95,10 +109,13 @@ func make_grid(enemy: Enemy) -> AStarGrid2D:
 	grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	grid.update()
-	var space: PhysicsDirectSpaceState2D = enemy.get_world_2d().direct_space_state
-	for y in range(AREA.position.y, AREA.end.y):
-		for x in range(AREA.position.x, AREA.end.x):
-			var cell: Vector2i = Vector2i(x, y)
-			var query: PhysicsShapeQueryParameters2D = shape_query(enemy, grid.get_point_position(cell))
-			grid.set_point_solid(cell, not space.intersect_shape(query, 1).is_empty())
 	return grid
+
+func check_cells(shape: Shape2D, cells: Rect2i) -> void:
+	var grid: AStarGrid2D = grids[shape]
+	var space: PhysicsDirectSpaceState2D = get_viewport().world_2d.direct_space_state
+	for y in range(cells.position.y, cells.end.y):
+		for x in range(cells.position.x, cells.end.x):
+			var cell: Vector2i = Vector2i(x, y)
+			var query: PhysicsShapeQueryParameters2D = pose_query(shape, poses[shape], grid.get_point_position(cell))
+			grid.set_point_solid(cell, not space.intersect_shape(query, 1).is_empty())

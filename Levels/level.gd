@@ -35,6 +35,7 @@ func die() -> void:
 	$CanvasLayer.hide()
 	player.die()
 	$spawner.stop()
+	$map_events.stop()
 	for enemy in $ysort.get_children():
 		if enemy is Enemy:
 			enemy.step_back()
