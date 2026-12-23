@@ -3,6 +3,10 @@ extends Node
 
 signal stats_changed #health, energy, score, damage or speed
 
+#both repeat by themselves, without a gap
+const MENU_MUSIC = preload("res://assets/Audio/last_light.ogg")
+const RUN_MUSIC = preload("res://assets/Audio/dusk_run.ogg")
+const FADE_TIME = 2.5 #seconds until the menu music is at full volume
 const MAX_HEALTH = 100 #at the start
 const MAX_ENERGY = 100
 const MAX_SPEED = 500
@@ -40,6 +44,7 @@ var first_run: bool = true #nobody played here yet, so the information page come
 var before_run: bool = false #the information page was opened on the way to a run, not from the menu
 var save_path: String = "user://highscore.cfg"
 var intro_played: bool = false #the menu zooms out from the sword only when the game starts
+var fade: Tween #of the menu music
 var mobile: bool = false #on a phone or tablet, as an app or in the browser
 #In touch mode a tap anywhere would also count as a mouse click, so only the touch button attacks
 var touch_mode: bool = false:
@@ -54,6 +59,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	load_high_score()
+	unpack_music(MENU_MUSIC)
 	if mobile:
 		touch_mode = true
 
@@ -136,3 +142,22 @@ func restart_music() -> void:
 
 func _on_audio_stream_player_finished() -> void:
 	music().play()
+
+#browsers unpack a whole song when it is first played, which can make the game stutter. This does it earlier
+func unpack_music(song: AudioStream) -> void:
+	if OS.has_feature("web") and not AudioServer.is_stream_registered_as_sample(song):
+		AudioServer.register_stream_as_sample(song)
+
+func play_music(song: AudioStream) -> void:
+	if fade:
+		fade.kill()
+	music().stream = song
+	set_music_volume(1)
+	if song == MENU_MUSIC: #starts softly, the music of the run at once
+		set_music_volume(0)
+		fade = create_tween()
+		fade.tween_method(set_music_volume, 0.0, 1.0, FADE_TIME)
+	restart_music()
+
+func set_music_volume(amount: float) -> void:
+	music().volume_db = linear_to_db(maxf(amount, 0.001))

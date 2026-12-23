@@ -12,6 +12,7 @@ var touch_controls: Array[Control] = []
 @onready var player: Player = $ysort/Player
 
 func _ready() -> void:
+	Global.play_music(Global.RUN_MUSIC)
 	$CanvasLayer/pause_menu/enable_touch/Touch.button_pressed = Global.touch_mode
 	$game_loaded.play()
 	$ysort/campfire.play()
@@ -82,7 +83,7 @@ func _on_resume_button_pressed() -> void:
 
 func _on_quit_button_pressed() -> void:
 	Global.submit_score()
-	Global.restart_music()
+	Global.play_music(Global.MENU_MUSIC)
 	Global.reset()
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://Levels/main_menu.tscn")

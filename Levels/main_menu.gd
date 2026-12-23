@@ -42,7 +42,8 @@ func check_sound() -> void:
 	else:
 		$start_screen/Label.show()
 
-#when the game starts: a sword is thrown into the hill, then it zooms out to the whole background and the menu appears
+#when the game starts: a sword is thrown into the hill, then it zooms out to the whole background,
+#the music starts and the menu appears
 func start_menu() -> void:
 	$start_screen.hide()
 	if Global.intro_played:
@@ -60,6 +61,7 @@ func start_menu() -> void:
 	intro.tween_callback(remove_sword)
 	#the zoom shrinks by the same factor every moment, or the end would look slower than the start
 	intro.tween_method(func(done: float) -> void: zoom_to_sword(pow(INTRO_ZOOM, 1 - done)), 0.0, 1.0, INTRO_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	intro.tween_callback(start_music)
 	intro.tween_method(fade_menu, 0.0, 1.0, 0.5)
 
 #the sword wobbles and the ground shakes a little, in whole background pixels
@@ -79,6 +81,11 @@ func zoom_to_sword(zoom: float) -> void:
 	$bg.scale = bg_scale * zoom
 	$bg.position = bg_place - focus * $bg.scale
 
+#not again if the intro is skipped while the menu appears
+func start_music() -> void:
+	if not Global.music().playing:
+		Global.play_music(Global.MENU_MUSIC)
+
 func fade_menu(amount: float) -> void:
 	for item in menu:
 		item.modulate.a = amount
@@ -92,6 +99,7 @@ func skip_intro() -> void:
 	$bg.modulate = Color.WHITE
 	zoom_to_sword(1)
 	fade_menu(1)
+	start_music()
 
 #wait for the release, so that the click doesn't also press a button behind the screen
 func _input(event: InputEvent) -> void:
