@@ -28,6 +28,18 @@ const PIXELS = {
 		".....#.##.",
 		"...##.....",
 	],
+	"shockwave": [
+		"....##....",
+		"...####...",
+		"....##....",
+		"....##....",
+		"....##....",
+		"#...##...#",
+		"#.#.##.#.#",
+		"#.#....#.#",
+		".#.####.#.",
+		"..#....#..",
+	],
 }
 const PADLOCK = [
 	"..####..",
@@ -40,13 +52,13 @@ const PADLOCK = [
 	"########",
 	"########",
 ]
-const COLORS = {"cleave": Color(1, 0.8, 0.3), "dash": Color(0.6, 0.9, 1)}
+const COLORS = {"cleave": Color(1, 0.8, 0.3), "dash": Color(0.6, 0.9, 1), "shockwave": Color(0.8, 0.66, 1)}
 
 @export var framed: bool = true
 @export var skill_name: String = "cleave" #also the group of its node
 @export var key: String = "Q"
 var shown: String = "" #what was drawn last
-var skill: Node: #the player's Cleave or Dash, looked up when it is first needed
+var skill: Node: #the player's Cleave, Dash or Shockwave, looked up when it is first needed
 	get:
 		if skill == null:
 			skill = get_tree().get_first_node_in_group(skill_name)

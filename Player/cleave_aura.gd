@@ -1,9 +1,10 @@
 extends Node2D
-#Aiming and charging the cleave, the part behind the hero: the area that will be hit, a ring on the ground that closes in on him,
+#Aiming and charging the cleave, and charging the shockwave in its color, the part behind the hero: the area that will be hit, a ring on the ground that closes in on him,
 #light rising around him, and a shock wave at every third of the charge
 
 const PIXEL = 4.0
 const GOLD = Color(1, 0.78, 0.3)
+var light: Color = GOLD
 var charge: float = -1.0 #0 to 1, -1 = off
 var wave: float = 1.0 #0 to 1, 1 = over
 var steps: int = 0
@@ -13,7 +14,8 @@ var was_busy: bool = false
 func _ready() -> void:
 	global_scale = Vector2.ONE
 
-func show_charge(amount: float) -> void:
+func show_charge(amount: float, color: Color = GOLD) -> void:
+	light = color
 	if amount < charge or charge < 0:
 		steps = 0
 	charge = amount
@@ -64,7 +66,7 @@ func _draw() -> void:
 		ring(20 + 75 * wave, 48, 0, Color(1, 0.95, 0.7, 1 - wave))
 	if charge < 0:
 		return
-	ring(80 - 44 * charge, 40, charge * 5, Color(GOLD, 0.35 + 0.65 * charge))
+	ring(80 - 44 * charge, 40, charge * 5, Color(light, 0.35 + 0.65 * charge))
 	ring(68 - 40 * charge, 10, -charge * 8, Color(1, 0.95, 0.7, 0.4 + 0.6 * charge))
 	#more and taller rays the longer he charges
 	var rays = 4 + int(charge * 12)
@@ -72,4 +74,4 @@ func _draw() -> void:
 		var x = sin(i * 2.4) * 34
 		var part = fmod(charge * 2.5 + i * 0.29, 1.0)
 		for k in 3 + int(charge * 6):
-			dot(Vector2(x, cos(i * 2.4) * 10 - part * 80 - k * PIXEL), Color(GOLD, (1 - part) * (0.3 + 0.5 * charge)))
+			dot(Vector2(x, cos(i * 2.4) * 10 - part * 80 - k * PIXEL), Color(light, (1 - part) * (0.3 + 0.5 * charge)))

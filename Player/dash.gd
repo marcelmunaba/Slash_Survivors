@@ -27,7 +27,7 @@ func _process(delta: float) -> void:
 	denied_time = maxf(denied_time - delta, 0)
 	cooldown = maxf(cooldown - delta * (Cleave.ENERGY_BOOST if Global.energy_boosted() else 1), 0)
 	show_wind(delta)
-	if Input.is_action_just_pressed("dash") and not active() and not player.cleave.charging():
+	if Input.is_action_just_pressed("dash") and not active() and not player.cleave.charging() and not player.shockwave.active():
 		try_to_start()
 
 func active() -> bool:

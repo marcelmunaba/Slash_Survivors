@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://Player/cleave.gd" id="1"]
 [ext_resource type="AudioStream" uid="uid://qm41cb702rdl" path="res://assets/Audio/sword_hit_air.mp3" id="2"]
 [ext_resource type="AudioStream" uid="uid://dtar3opljo5b3" path="res://assets/Audio/bloody-blade-103593.mp3" id="3"]
 [ext_resource type="AudioStream" uid="uid://d1oxtvmdxjm7v" path="res://assets/Audio/no_energy.mp3" id="4"]
 [ext_resource type="Script" path="res://Player/cleave_effect.gd" id="5"]
+[ext_resource type="AudioStream" path="res://assets/Audio/charge_cleave.wav" id="charge"]
 
 [node name="cleave" type="Node2D" groups=["cleave"]]
 visible = false
@@ -26,4 +27,8 @@ bus = &"Sfx"
 
 [node name="no_energy" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4")
+bus = &"Sfx"
+
+[node name="charge_sound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("charge")
 bus = &"Sfx"

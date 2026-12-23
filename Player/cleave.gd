@@ -72,7 +72,7 @@ func _process(delta: float) -> void:
 	cooldown = maxf(cooldown - delta * (ENERGY_BOOST if Global.energy_boosted() else 1), 0)
 	if aiming:
 		update_aim()
-	elif Input.is_action_just_pressed("cleave"):
+	elif Input.is_action_just_pressed("cleave") and not $"../shockwave".active():
 		try_to_aim()
 	elif visible:
 		time += delta
@@ -86,7 +86,7 @@ func charging() -> bool:
 func busy() -> bool:
 	return aiming or charging()
 
-#it is there from the start, the dash is not
+#it is there from the start, the others are not
 func locked() -> bool:
 	return false
 
@@ -154,6 +154,7 @@ func start_charging() -> void:
 	Global.energy -= COST
 	cooldown = Upgrades.cooldown(Upgrades.count("cooldown"))
 	charge = 0.0
+	$charge_sound.play() #as long as WINDUP
 
 func slash() -> void:
 	charge = -1.0
@@ -224,6 +225,7 @@ func show_note(delta: float) -> void:
 
 #the player died
 func stop() -> void:
+	$charge_sound.stop()
 	charge = -1.0
 	stop_aiming()
 	note.visible = false

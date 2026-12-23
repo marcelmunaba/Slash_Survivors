@@ -111,16 +111,16 @@ func show_basics() -> void:
 func show_keys() -> void:
 	var controls: Array = [["Move", "or arrow keys", ["W", "A", "S", "D"]], ["Basic attack", "or left click", ["Space"]],
 		["Sprint", "hold", ["Shift"]], ["Cleave", "then click", ["Q"]],
-		["Dash", "upgrade", ["E"]], ["Pause", "", ["Esc"]]]
-	var places: Array = [0.0, 316.0, 612.0, 768.0, 934.0, 1075.0]
+		["Dash", "upgrade", ["E"]], ["Shockwave", "upgrade", ["R"]], ["Pause", "", ["Esc"]]]
+	var places: Array = [0.0, 263.0, 508.0, 641.0, 779.0, 897.0, 1090.0]
 	for i in controls.size():
 		var keys: Array = controls[i][2]
-		var width: float = [300.0, 280.0, 140.0, 150.0, 125.0, 125.0][i]
+		var width: float = [253.0, 235.0, 123.0, 128.0, 108.0, 183.0, 110.0][i]
 		var box: Control = card(Rect2(places[i], 10, width, 205))
 		for k in keys.size():
-			icon(box, KEYS % keys[k], Rect2((width - keys.size() * 74) / 2 + k * 74 - 6, 18, 86, 86))
-		text(box, controls[i][0], Rect2(0, 108, width, 40), 28, GOLD)
-		text(box, controls[i][1], Rect2(0, 152, width, 36), 18, CREAM)
+			icon(box, KEYS % keys[k], Rect2((width - keys.size() * 60) / 2 + k * 60 - 13, 18, 86, 86))
+		text(box, controls[i][0], Rect2(0, 108, width, 40), 24, GOLD)
+		text(box, controls[i][1], Rect2(0, 152, width, 36), 17, CREAM)
 
 func show_hero() -> void:
 	var stats: Array = [["Health", Global.MAX_HEALTH], ["Energy", Global.MAX_ENERGY], ["Base damage", Global.START_DAMAGE], ["Speed", Global.START_SPEED]]
@@ -129,16 +129,17 @@ func show_hero() -> void:
 	var moves: Array = [
 		["attack", "Basic attack", "%d energy\n\nHits everyone in front." % Player.ATTACK_COST],
 		["sprint", "Sprint", "%d energy per second\n\n%sx speed" % [Player.SPRINT_COST, Player.SPRINT_BOOST]],
-		["cleave", "Cleave", "%d energy\n%d seconds cooldown\n\n%dx damage in a cone\n%d%% lifesteal" % [
+		["cleave", "Cleave", "%d energy\n%ds cooldown\n\n%dx damage in a cone\n%d%% lifesteal" % [
 			Cleave.COST, Cleave.COOLDOWN, Cleave.DAMAGE_TIMES, roundi(Cleave.LIFESTEAL * 100)]],
-		["dash", "Dash", "%d energy\n%d seconds cooldown\n\nNothing can hit you.\nUnlocked by an upgrade." % [Dash.COST, Dash.COOLDOWN]]]
+		["dash", "Dash", "%d energy\n%ds cooldown\n\nInvulnerable during the dash.\nUpgrade only." % [Dash.COST, Dash.COOLDOWN]],
+		["shockwave", "Shockwave", "%d energy\n%ds cooldown\n\nKnocks back and stuns surrounding enemies for %s seconds.\nUpgrade only." % [Shockwave.COST, Shockwave.COOLDOWN, Shockwave.STUN]]]
 	for i in moves.size():
 		var snippet: HeroSnippet = HeroSnippet.new()
 		snippet.move = moves[i][0]
 		var box: Control = snippet_card(i, moves.size(), 60, snippet, moves[i][1], moves[i][2])
 		if moves[i][0] == "cleave":
-			snippet.position.x = 75
-		snippet.scale = Vector2.ONE * {"cleave": 0.85, "dash": 1.3}.get(moves[i][0], 1.7)
+			snippet.position.x = 55
+		snippet.scale = Vector2.ONE * {"cleave": 0.62, "dash": 1.1, "shockwave": 0.9}.get(moves[i][0], 1.7)
 		box.move_child(snippet.get_parent(), 0)
 
 func show_enemies() -> void:
@@ -271,8 +272,8 @@ func snippet_card(index: int, count: int, top: float, snippet: Node2D, title: St
 	box.add_child(stage)
 	snippet.position = stage.size / 2
 	stage.add_child(snippet)
-	text(box, title, Rect2(0, PICTURE + 12, width, 40), 28, GOLD)
-	text(box, about, Rect2(12, PICTURE + 56, width - 24, 485 - top - PICTURE - 60), 19, CREAM).vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	text(box, title, Rect2(0, PICTURE + 12, width, 40), 28 if count < 5 else 22, GOLD)
+	text(box, about, Rect2(12, PICTURE + 56, width - 24, 485 - top - PICTURE - 60), 19 if count < 5 else 17, CREAM).vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	return box
 
 func text(parent: Node, words: String, rect: Rect2, font_size: int, color: Color, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_CENTER) -> Label:
