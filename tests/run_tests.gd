@@ -476,6 +476,46 @@ func test_fence_scene() -> void:
 	for i in soldiers.size():
 		check(soldiers[i].position.y > places[i].y + 60, true, "soldier %d goes on to the player" % i)
 
+func test_house_burns_in_endless() -> void:
+	spawner.stop()
+	spawner.set_process(true)
+	var fire: HouseFire = level.get_node("ysort/house/fire")
+	var scene: HouseScene = level.get_node("house_scene")
+	var screen: Control = level.get_node("CanvasLayer/level_up")
+	check(HouseFire.FLAMES.all(func(flame: Array) -> bool: return flame[2] >= 0), true, "times")
+	level.get_node("map_changes").fence_broken = true
+	spawner.tier_index = spawner.TIERS.size() - 1
+	Global.score = spawner.TIERS[-1].score + 100
+	await frames(3)
+	check(scene.playing or fire.burning, false, "house in the last tier")
+	Global.score = spawner.TIERS[-1].score + spawner.ENDLESS_STEP
+	await frames(3)
+	check(scene.playing, true, "scene at the first endless level")
+	check(get_tree().paused, true, "game frozen")
+	check(fire.burning, false, "fire before the camera is there")
+	var seen: bool = false
+	var seconds: float = 0.0
+	while scene.playing:
+		await get_tree().process_frame
+		seconds += 1.0 / 60
+		if fire.burning and not seen:
+			seen = true
+			check(screen.visible, false, "upgrades during the scene")
+			check(get_viewport().get_camera_2d().get_screen_center_position().distance_to(level.get_node("ysort/house").position) < 60, true, "house on the screen")
+	check(seen, true, "burning")
+	check(seconds < 6, true, "short")
+	check(screen.visible, true, "upgrades after the scene")
+	while screen.visible:
+		screen.open_time = 1
+		screen.choose(0)
+	check(get_viewport().get_camera_2d(), player.get_node("Camera2D"), "camera afterwards")
+	var before: float = fire.time
+	await frames(30)
+	check(fire.time > before, true, "burns on")
+	Global.score += spawner.ENDLESS_STEP
+	await frames(3)
+	check(scene.playing, false, "scene at the next level")
+
 func test_soldiers_stop_before_a_player_at_the_fence() -> void:
 	spawner.stop()
 	player.position = Vector2(1072, -60)
@@ -688,7 +728,7 @@ func reach_endless(endless_level: int) -> Control:
 	return level.get_node("CanvasLayer/level_up")
 
 func scene_over() -> void:
-	while level.get_node("fence_scene").playing:
+	while level.get_node("fence_scene").playing or level.get_node("house_scene").playing:
 		await get_tree().process_frame
 
 func test_level_up_waits_for_a_choice() -> void:
