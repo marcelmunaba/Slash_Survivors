@@ -19,6 +19,8 @@
 [ext_resource type="Script" path="res://Levels/house_fire.gd" id="house_fire"]
 [ext_resource type="AudioStream" path="res://assets/Audio/fire_hit.wav" id="fire_hit"]
 [ext_resource type="Script" path="res://Levels/edge_pointer.gd" id="edge_pointer"]
+[ext_resource type="Script" path="res://Levels/opening_scene.gd" id="opening_scene"]
+[ext_resource type="AudioStream" path="res://assets/Audio/sword_draw.wav" id="sword_draw"]
 [ext_resource type="Shader" path="res://Levels/fog.gdshader" id="fog"]
 [ext_resource type="AudioStream" path="res://assets/Audio/sword_land.wav" id="crash"]
 [ext_resource type="Texture2D" uid="uid://tmu32q4361md" path="res://assets/tileSets/ground_recolored.PNG" id="2_in4yy"]
@@ -2557,6 +2559,14 @@ bus = &"Sfx"
 
 [node name="game_loaded" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("8_frajs")
+bus = &"Sfx"
+
+[node name="opening_scene" type="Node2D" parent="."]
+script = ExtResource("opening_scene")
+
+[node name="sword_draw" type="AudioStreamPlayer" parent="opening_scene"]
+stream = ExtResource("sword_draw")
+volume_db = -6.0
 bus = &"Sfx"
 
 [connection signal="pressed" from="CanvasLayer/pause" to="." method="_on_pause_pressed"]

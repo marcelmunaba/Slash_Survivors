@@ -19,6 +19,9 @@ func _ready() -> void:
 	$ysort/campfire2.play()
 	for i in 4:
 		$ysort/flags.get_child(i).play_flag(i + 1)
+	if Global.opening:
+		Global.opening = false
+		$opening_scene.play()
 
 func _process(_delta: float) -> void:
 	if dying:

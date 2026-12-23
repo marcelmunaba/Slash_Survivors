@@ -1388,6 +1388,52 @@ func test_runs_have_their_own_music() -> void:
 	await frames(5)
 	check_near(music.volume_db, 0.0, 0.01, "the run starts at full volume")
 
+func test_opening_scene() -> void:
+	var scene: OpeningScene = level.get_node("opening_scene")
+	var hero: Hero = player.hero
+	var usual: Vector2 = hero.scale
+	check(scene.playing, false, "scene after a retry")
+	for skip: bool in [false, true]:
+		scene.play()
+		check(get_tree().paused, true, "game waits")
+		check(level.get_node("CanvasLayer").visible, false, "bars during the scene")
+		check(hero.grip.visible, false, "sword in the door")
+		check(hero.modulate.a, 0.0, "seen in the door")
+		if skip:
+			await frames(10)
+			var key: InputEventKey = InputEventKey.new()
+			key.keycode = KEY_SPACE
+			key.pressed = true
+			Input.parse_input_event(key)
+			await frames(8)
+			key = key.duplicate()
+			key.pressed = false
+			Input.parse_input_event(key)
+		else:
+			var waited: int = 0
+			while scene.playing and waited < 400:
+				await frames(1)
+				waited += 1
+		check(scene.playing, false, "still playing, skipped: %s" % skip)
+		check(get_tree().paused, false, "still paused")
+		check(player.position.distance_to(OpeningScene.PLACE) < 5, true, "at the foot of the stairs")
+		check(hero.scale.is_equal_approx(usual) and hero.modulate == Color.WHITE and hero.grip.visible, true, "looks as usual")
+		check(level.get_node("CanvasLayer").visible, true, "bars afterwards")
+		check(scene.view.is_current(), true, "usual camera")
+	check(player.attack_wait <= 0, true, "the skip was no attack")
+	Input.action_press("ui_down")
+	await frames(30)
+	check(player.position.y > OpeningScene.PLACE.y + 30, true, "can walk away from the stairs")
+
+func test_opening_only_from_the_menu() -> void:
+	Global.opening = true
+	level.free()
+	level = LEVEL.instantiate()
+	add_child(level)
+	player = level.get_node("ysort/Player")
+	check(level.get_node("opening_scene").playing, true, "scene from the menu")
+	check(Global.opening, false, "scene of the next run")
+
 func test_info_page() -> void:
 	Global.first_run = true
 	Global.before_run = true
