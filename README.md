@@ -5,8 +5,8 @@ A top-down 2D pixel hack and slash game. Leave your house, draw your sword and s
 **[Play it in the browser on itch.io](https://marcelmunaba.itch.io/slash-survivors)**
 
 ![Main menu](Screenshots/showcase/main_menu.gif)
-![The hero comes out of his house and draws his sword](Screenshots/showcase/2_opening.png)
-![An ambush of elite soldiers and archers](Screenshots/showcase/3_fight.png)
+![Dashing through enemies](Screenshots/showcase/2_dash.png)
+![Hitting a group of enemies with the cleave](Screenshots/showcase/3_cleave.png)
 ![The burning house at the first endless level](Screenshots/showcase/4_burning_house.png)
 ![Choosing an upgrade](Screenshots/showcase/5_upgrades.png)
 ![Game over](Screenshots/showcase/6_game_over.png)
@@ -20,9 +20,8 @@ Report bugs and feedback : https://forms.gle/XZc4ZRax5QuAGDc8A
 - Powerups for damage, speed, energy and health
 - Events: ambushes, arrow rain and supply drops
 - A map that changes during the run: fog, a broken fence and a burning house
-- Endless levels that get harder, with a choice of three upgrades
+- Endless levels with difficulty progression
 - Keyboard and mouse or touch controls
-- A "?" page in the game that explains all of it
 
 **Controls :**
 
@@ -31,7 +30,7 @@ Report bugs and feedback : https://forms.gle/XZc4ZRax5QuAGDc8A
 | Move | WASD / Arrow keys |
 | Attack | Space / Left click |
 | Sprint | Hold Shift |
-| Cleave | Q, then attack |
+| Cleave | Q |
 | Dash (unlocked with an upgrade) | E |
 | Shockwave (unlocked with an upgrade) | R |
 | Pause | Esc |
