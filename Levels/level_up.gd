@@ -41,6 +41,7 @@ func open() -> void:
 	waiting -= 1
 	ids = Upgrades.pick(CARDS)
 	open_time = 0.0
+	Global.music().process_mode = PROCESS_MODE_ALWAYS #goes on, unlike in the pause menu
 	get_tree().paused = true
 	for card in cards.get_children():
 		card.free()
@@ -74,6 +75,7 @@ func choose(index: int) -> void:
 	Upgrades.take(ids[index])
 	hide()
 	get_tree().paused = false
+	Global.music().process_mode = PROCESS_MODE_INHERIT
 	if waiting > 0:
 		open()
 

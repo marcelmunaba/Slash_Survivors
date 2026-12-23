@@ -216,10 +216,10 @@ func show_events() -> void:
 	var arrows: ArrowSnippet = ArrowSnippet.new()
 	arrows.scale = Vector2.ONE * 0.8 #four cards are narrow
 	var events: Array = [
-		[ambush, "Ambush", "Fast soldiers.\n\nThe arrow shows where."],
-		[arrows, "Arrow rain", "%d damage per hit.\n\nAvoid the red." % MapEvents.ARROW_DAMAGE],
-		[supplies, "Supply drop", "A knight guards the crate.\n\nBreak it for two powerups.\n\n%d seconds" % MapEvents.TIMES[MapEvents.Kind.SUPPLIES]],
-		[upgrade_cards(), "Upgrade", "Pick 1 of 3.\n\nEvery %d points after %d." % [
+		[ambush, "Ambush", "Fast soldiers"],
+		[arrows, "Arrow rain", "%d damage\n\nAvoid the red" % MapEvents.ARROW_DAMAGE],
+		[supplies, "Supply drop", "Guarded by a knight\n\nTwo powerups\n\n%d seconds" % MapEvents.TIMES[MapEvents.Kind.SUPPLIES]],
+		[upgrade_cards(), "Upgrade", "Pick 1 of 3\n\nEvery %d points after %d" % [
 			Spawner.ENDLESS_STEP, Spawner.TIERS[-1].score]]]
 	for i in events.size():
 		snippet_card(i, events.size(), 5, events[i][0], events[i][1], events[i][2])

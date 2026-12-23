@@ -86,7 +86,7 @@ func warn(new_kind: Kind) -> void:
 			#the usual soldiers wait, so that there is room for these
 			spawner.hold_soldiers(true)
 			pointer.point_at(SIDES[side][2].lerp(SIDES[side][3], 0.5))
-			announced.emit("Ambush from the %s!" % side)
+			announced.emit("Ambush!") #the arrow shows from where
 		Kind.ARROWS:
 			announced.emit("Arrow rain!")
 		Kind.SUPPLIES:

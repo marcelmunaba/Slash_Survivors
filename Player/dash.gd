@@ -10,7 +10,7 @@ const SPEED = 900.0 #so 180 pixels far
 const FADE = 0.25 #seconds until the wind is gone afterwards
 const TRAIL_STEP = 0.04 #seconds between two copies of him
 const NOTE_TIME = 0.9
-const ENEMIES = 66 #physics layers that stand in his way: enemy and mini_boss
+const ENEMIES = 194 #physics layers: enemy, mini_boss and archer
 const ARROWS = 256 #physics layer of the arrow_hitbox
 const TINT = Color(0.75, 0.95, 1.15, 0.8)
 
@@ -20,7 +20,7 @@ var left: float = 0.0 #seconds of the dash that are left
 var wind: float = 0.0 #how strong it blows, 0 to 1
 var direction: Vector2 = Vector2.RIGHT
 var trail_wait: float = 0.0
-var inside: bool = false #he can still walk through enemies, because the dash ended in one
+var passing: Array = [] #enemies that he and they can walk through: all during the dash, then those he still touches
 @onready var player: Player = get_parent()
 
 func _process(delta: float) -> void:
@@ -56,9 +56,8 @@ func start(towards: Vector2) -> void:
 	direction = towards.normalized()
 	left = TIME
 	trail_wait = 0.0
-	inside = false
 	player.end_swing() #or the sword would cut everyone he passes
-	player.collision_mask &= ~ENEMIES
+	let_through()
 	player.get_node("arrow_hitbox").collision_layer = 0 #arrows fly through him
 	player.hero.self_modulate = TINT
 	$whoosh.play()
@@ -73,23 +72,34 @@ func velocity(delta: float) -> Vector2:
 
 func end() -> void:
 	left = 0.0
-	inside = true
 	player.get_node("arrow_hitbox").collision_layer = ARROWS
 	player.hero.self_modulate = Color.WHITE
 
-#enemies only block him again once he is out of them, or he would get stuck
-func _physics_process(_delta: float) -> void:
-	if inside and not touches_enemy():
-		inside = false
-		player.collision_mask |= ENEMIES
+#works in both directions. Only changing his collision_mask is not enough, the enemies would be pushed away
+func let_through() -> void:
+	for enemy in player.get_parent().get_children():
+		if enemy is Enemy and not enemy in passing:
+			passing.append(enemy)
+			player.add_collision_exception_with(enemy)
 
-func touches_enemy() -> bool:
+#they only block each other again once he is out of them, or he would get stuck
+func _physics_process(_delta: float) -> void:
+	if active() or passing.is_empty():
+		return
+	var touched: Array = touched_enemies()
+	for enemy in passing:
+		if is_instance_valid(enemy) and not enemy in touched:
+			player.remove_collision_exception_with(enemy)
+	passing = touched
+
+func touched_enemies() -> Array:
 	var body: CollisionShape2D = player.get_node("body_collision")
 	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
 	query.shape = body.shape
 	query.transform = body.global_transform
 	query.collision_mask = ENEMIES
-	return not get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+	var found: Array = get_world_2d().direct_space_state.intersect_shape(query, 64)
+	return found.map(func(result: Dictionary) -> Node: return result.collider).filter(func(body: Node) -> bool: return body in passing)
 
 func show_wind(delta: float) -> void:
 	if not active():
