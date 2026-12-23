@@ -138,7 +138,7 @@ func restart_music() -> void:
 func _on_audio_stream_player_finished() -> void:
 	music().play()
 
-#browsers unpack a whole song when it is first played, which would freeze the game for a second. This does it earlier
+#browsers unpack a whole song when it is first played, which can make the game stutter. This does it earlier
 func unpack_music(song: AudioStream) -> void:
 	if OS.has_feature("web") and not AudioServer.is_stream_registered_as_sample(song):
 		AudioServer.register_stream_as_sample(song)
