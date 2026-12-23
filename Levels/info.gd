@@ -203,7 +203,7 @@ func show_events() -> void:
 	var events: Array = [
 		[ambush, "Ambush", "A line of fast soldiers comes from one side.\n\nThe arrow shows you where."],
 		[ArrowSnippet.new(), "Arrow rain", "%d damage per hit\n\nLeave the red marks before the arrows land." % MapEvents.ARROW_DAMAGE],
-		[supplies, "Supply drop", "Health and one more powerup, guarded by a commander.\n\nGone after %d seconds." % MapEvents.TIMES[MapEvents.Kind.SUPPLIES]]]
+		[supplies, "Supply drop", "Health and one more powerup, guarded by a commander.\n\nBreak the crate within %d seconds." % MapEvents.TIMES[MapEvents.Kind.SUPPLIES]]]
 	for i in events.size():
 		snippet_card(i, 3, 60, events[i][0], events[i][1], events[i][2])
 

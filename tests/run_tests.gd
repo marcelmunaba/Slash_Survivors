@@ -497,14 +497,35 @@ func test_supply_drop() -> void:
 	await frames(60)
 	check(guard.position.distance_to(place) > 5, true, "guard fights after a hit")
 	guard.free()
-	events.crate._on_area_entered(null)
-	events.crate._on_area_entered(null)
-	await frames(3)
+	player.hero.face(Vector2.LEFT)
+	player.position = events.crate.position + Vector2(20, 0)
+	await frames(30)
+	check(events.crate.hits_left, SupplyCrate.HITS, "hits left after walking into it")
+	for i in SupplyCrate.HITS:
+		check(is_instance_valid(events.crate), true, "crate before hit %d" % (i + 1))
+		await press("attack")
+		await frames(30)
 	var powerups: Array = level.get_node("ysort").get_children().filter(func(node: Node) -> bool: return node.scene_file_path == POWERUP.resource_path)
 	check(powerups.size(), 2, "powerups in the crate")
 	check(powerups[0].id, 2, "one of them is health")
 	check(events.phase, MapEvents.Phase.PAUSE, "over once the crate is open")
 	check(events.pointer.visible, false, "arrow is gone")
+
+func test_cleave_breaks_the_crate() -> void:
+	var events: MapEvents = level.get_node("map_events")
+	spawner.stop()
+	player.position = Vector2(600, 400)
+	events.warn(MapEvents.Kind.SUPPLIES)
+	events.start()
+	get_tree().get_first_node_in_group("bosses").free()
+	await frames(60)
+	player.position = events.crate.position + Vector2(120, 0)
+	player.hero.face(Vector2.LEFT)
+	player.cleave.uses_mouse = false
+	await press("cleave")
+	await press("attack")
+	await frames(60)
+	check(is_instance_valid(events.crate), false, "crate after a cleave")
 
 func test_supplies_can_be_reached() -> void:
 	spawner.stop()
