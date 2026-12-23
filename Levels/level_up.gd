@@ -23,6 +23,11 @@ var open_time: float = 0.0
 func _ready() -> void:
 	process_mode = PROCESS_MODE_WHEN_PAUSED
 	hide()
+	visibility_changed.connect(hide_message)
+
+#the message about the map would show through behind the title. It goes on after the choice
+func hide_message() -> void:
+	get_node("../event_announce").modulate.a = 0.0 if visible else 1.0
 
 #one choice for each level, also if several were reached at once
 func start_endless(level: int) -> void:
