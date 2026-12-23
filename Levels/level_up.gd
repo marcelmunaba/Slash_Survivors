@@ -36,7 +36,7 @@ func start_endless(level: int) -> void:
 		open.call_deferred()
 
 func open() -> void:
-	if waiting <= 0 or Global.health <= 0 or visible or $"../../fence_scene".playing: #it comes after the scene
+	if waiting <= 0 or Global.health <= 0 or visible or $"../../fence_scene".playing or $"../../house_scene".playing: #it comes after the scenes
 		return
 	waiting -= 1
 	ids = Upgrades.pick(CARDS)
