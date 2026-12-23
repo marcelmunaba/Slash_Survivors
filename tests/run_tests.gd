@@ -221,6 +221,12 @@ func test_arrow_hit_is_shown() -> void:
 	check(player.hero.modulate, Color.WHITE, "color afterwards")
 	check(player.get_node("Camera2D").offset, Vector2.ZERO, "camera afterwards")
 
+func test_eyes_are_known_in_every_frame() -> void:
+	var frames_of_hero: SpriteFrames = player.hero.sprite_frames
+	for animation: String in frames_of_hero.get_animation_names():
+		if animation.contains("side") or animation.contains("front"):
+			check(HeroPoses.EYES[animation].size(), frames_of_hero.get_frame_count(animation), "eyes in " + animation)
+
 func test_damage_up_glows() -> void:
 	spawner.stop()
 	await frames(5)

@@ -27,7 +27,7 @@ var dead: bool = false
 
 func _ready() -> void:
 	cleave.slashed.connect(_on_cleave_slashed)
-	PowerGlow.add_to(self)
+	hero.add_child(BurningEyes.new())
 
 func _process(delta: float) -> void:
 	if dead:
