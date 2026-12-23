@@ -211,12 +211,34 @@ func show_events() -> void:
 		picture.owner = null
 		supplies.add_child(picture)
 	crate.free()
+	var arrows: ArrowSnippet = ArrowSnippet.new()
+	arrows.scale = Vector2.ONE * 0.8 #four cards are narrow
 	var events: Array = [
-		[ambush, "Ambush", "Fast soldiers from one side.\n\nAn arrow shows where."],
-		[ArrowSnippet.new(), "Arrow rain", "%d damage per hit\n\nLeave the red marks." % MapEvents.ARROW_DAMAGE],
-		[supplies, "Supply drop", "Two powerups and a guard.\n\nBreak it within %d seconds." % MapEvents.TIMES[MapEvents.Kind.SUPPLIES]]]
+		[ambush, "Ambush", "Fast soldiers.\n\nThe arrow shows where."],
+		[arrows, "Arrow rain", "%d damage per hit.\n\nAvoid the red." % MapEvents.ARROW_DAMAGE],
+		[supplies, "Supply drop", "Break the crate for two powerups.\n\n%d seconds" % MapEvents.TIMES[MapEvents.Kind.SUPPLIES]],
+		[upgrade_cards(), "Upgrade", "Pick 1 of 3.\n\nEvery %d points after %d." % [
+			Spawner.ENDLESS_STEP, Spawner.TIERS[-1].score]]]
 	for i in events.size():
-		snippet_card(i, 3, 5, events[i][0], events[i][1], events[i][2])
+		snippet_card(i, events.size(), 5, events[i][0], events[i][1], events[i][2])
+
+#three small cards like on the upgrade screen
+func upgrade_cards() -> Node2D:
+	var cards: Node2D = Node2D.new()
+	var ids: Array = ["damage", "max_health", "energy"]
+	for i in ids.size():
+		var edge: ColorRect = ColorRect.new()
+		edge.color = GOLD if i == 1 else Color(0.557, 0.329, 0.227)
+		edge.position = Vector2(i * 80 - 115, -48)
+		edge.size = Vector2(70, 96)
+		cards.add_child(edge)
+		var inside: ColorRect = ColorRect.new()
+		inside.color = Color(0.2, 0.11, 0.27)
+		inside.position = Vector2(4, 4)
+		inside.size = edge.size - Vector2(8, 8)
+		edge.add_child(inside)
+		icon(edge, ICONS % Upgrades.LIST[ids[i]].icon, Rect2(12, 25, 46, 46))
+	return cards
 
 func per_minute(tier: Dictionary) -> int:
 	var count: float = 0.0
