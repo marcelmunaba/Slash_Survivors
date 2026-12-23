@@ -380,18 +380,17 @@ func test_every_tier_changes_the_map() -> void:
 	var changes: MapChanges = level.get_node("map_changes")
 	check(MapChanges.MESSAGES.size(), spawner.TIERS.size(), "messages")
 	check(MapChanges.LIGHTS.size(), spawner.TIERS.size(), "lights")
-	for i in range(1, spawner.TIERS.size()):
-		check(MapChanges.MESSAGES[i] != "", true, "message for tier %d" % i)
 	await frames(5)
 	check(level.get_node("ysort/campfire").visible, true, "campfire at the start")
 	check(changes.get_node("fog").visible, false, "fog at the start")
 	Global.score = spawner.TIERS[1].score
 	await frames(2)
 	check(level.get_node("ysort/campfire").visible, false, "campfire in the second tier")
-	check(level.get_node("CanvasLayer/event_announce").text, MapChanges.MESSAGES[1], "message")
+	check(level.get_node("CanvasLayer/event_announce").visible, false, "message about the campfires")
 	Global.score = spawner.TIERS[2].score
 	await frames(2)
 	check(changes.get_node("fog").visible, true, "fog in the third tier")
+	check(level.get_node("CanvasLayer/event_announce").text, MapChanges.MESSAGES[2], "message about the fog")
 	check(changes.fence_broken, false, "fence in the third tier")
 	Global.score = spawner.TIERS[4].score
 	await frames(200)
@@ -927,6 +926,29 @@ func test_info_page() -> void:
 	info.open(info.tabs.size() - 1)
 	check(info.get_node("next/label").text, "DONE", "last button from the menu")
 	info.free()
+
+func test_info_page_from_the_pause_menu() -> void:
+	Global.before_run = true #stays so during the first run
+	var menu: Control = level.get_node("CanvasLayer/pause_menu")
+	level._on_pause_pressed()
+	menu._on_info_pressed()
+	var info: Control = level.get_node("CanvasLayer").get_children()[-1]
+	check(menu.visible, false, "pause menu behind the page")
+	check(info.get_node("skip").visible, false, "skip button")
+	info.open(info.tabs.size() - 1)
+	check(info.get_node("next/label").text, "DONE", "last button")
+	await frames(30)
+	var key: InputEventAction = InputEventAction.new()
+	key.action = "pause.unpause"
+	key.pressed = true
+	Input.parse_input_event(key)
+	await frames(2)
+	Input.action_release("pause.unpause")
+	await frames(30)
+	check(is_instance_valid(info), false, "page after the pause key")
+	check(menu.visible, true, "pause menu again")
+	check(get_tree().paused, true, "still paused")
+	Global.before_run = false
 
 func test_info_hero_stats_fit_on_one_line() -> void:
 	var info: Control = load("res://Levels/info.tscn").instantiate()

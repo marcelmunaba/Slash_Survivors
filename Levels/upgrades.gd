@@ -42,23 +42,23 @@ static func take(id: String) -> void:
 			Global.base_speed += SPEED
 			Global.speed += SPEED
 
-#what it does, then the number now and after it
+#a short note, if the title is not enough, then the number now and after it
 static func describe(id: String) -> Array:
 	var now: int = count(id)
 	match id:
 		"damage":
-			return ["Base damage", Global.base_damage, Global.base_damage + DAMAGE]
+			return ["", Global.base_damage, Global.base_damage + DAMAGE]
 		"saver":
-			return ["Energy cost of attacks and sprint", percent(energy_cost(now)), percent(energy_cost(now + 1))]
+			return ["Attack and sprint cost", percent(energy_cost(now)), percent(energy_cost(now + 1))]
 		"health":
-			return ["Health per minute", roundi(now * HEALTH * 60), roundi((now + 1) * HEALTH * 60)]
+			return ["Per minute", roundi(now * HEALTH * 60), roundi((now + 1) * HEALTH * 60)]
 		"max_health":
-			return ["Most health you can have", Global.max_health, Global.max_health + MAX_HEALTH]
+			return ["", Global.max_health, Global.max_health + MAX_HEALTH]
 		"energy":
-			return ["Energy per second", roundi(Player.ENERGY_REGEN + now * ENERGY), roundi(Player.ENERGY_REGEN + (now + 1) * ENERGY)]
+			return ["Per second", roundi(Player.ENERGY_REGEN + now * ENERGY), roundi(Player.ENERGY_REGEN + (now + 1) * ENERGY)]
 		"cooldown":
-			return ["Cleave cooldown in seconds", roundi(cooldown(now)), roundi(cooldown(now + 1))]
-	return ["Speed", Global.base_speed, Global.base_speed + SPEED]
+			return ["Cooldown in seconds", roundi(cooldown(now)), roundi(cooldown(now + 1))]
+	return ["", Global.base_speed, Global.base_speed + SPEED]
 
 static func percent(share: float) -> String:
 	return "%d%%" % roundi(share * 100)
