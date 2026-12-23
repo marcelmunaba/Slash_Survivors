@@ -7,8 +7,8 @@ signal announced(text: String)
 
 const Dirt = preload("res://Levels/dirt.gd")
 const COLD_FIRE = preload("res://Levels/cold_campfire.tres")
-#shown when the tier with the same index starts. The campfires go out with the red sky
-const MESSAGES = ["", "", "Fog rolls in", "The fence breaks open", "The sky turns red"]
+#shown when the tier with the same index starts. The red sky comes without a text
+const MESSAGES = ["", "", "Fog rolls in", "The fence breaks open", ""]
 #color of the light, by tier. Enemies and powerups are lit too, so it never gets too dark to see them
 const LIGHTS = [Color.WHITE, Color.WHITE, Color(0.86, 0.87, 0.98), Color(0.86, 0.87, 0.98), Color(1, 0.76, 0.72)]
 const LAST_LIGHT = Color(1, 0.7, 0.65) #reached after ENDLESS_LEVELS
