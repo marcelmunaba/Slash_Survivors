@@ -393,6 +393,8 @@ func test_tiers_change_the_map() -> void:
 	check(changes.fence_broken, false, "fence in the third tier")
 	check(level.get_node("ysort/campfire").visible, true, "campfire in the third tier")
 	Global.score = spawner.TIERS[4].score
+	await frames(2)
+	await scene_over()
 	await frames(200)
 	check(changes.fence_broken, true, "fence in the last tier")
 	check(level.get_node("ysort/campfire").visible, false, "campfire in the last tier")
@@ -403,6 +405,40 @@ func test_tiers_change_the_map() -> void:
 		screen.choose(0)
 	await frames(200)
 	check(changes.get_node("light").color.is_equal_approx(MapChanges.LAST_LIGHT), true, "light in endless levels")
+
+func test_fence_scene() -> void:
+	spawner.stop()
+	spawner.set_process(true)
+	var scene: FenceScene = level.get_node("fence_scene")
+	var camera: Camera2D = player.get_node("Camera2D")
+	player.position = Vector2(500, 450)
+	var enemy: Enemy = add_enemy(SOLDIER, Vector2(200, 0))
+	Global.score = spawner.TIERS[3].score
+	await frames(3)
+	check(scene.playing, true, "scene")
+	check(get_tree().paused, true, "game frozen")
+	check(Global.music().can_process(), true, "music during the scene")
+	check(level.get_node("CanvasLayer").visible, false, "bars and buttons during the scene")
+	check(level.get_node("map_changes").fence_broken, false, "fence before the camera is there")
+	var before: Vector2 = enemy.position
+	var broken_in_view: bool = false
+	var seconds: float = 0.0
+	while scene.playing:
+		await get_tree().process_frame
+		seconds += 1.0 / 60
+		if level.get_node("map_changes").fence_broken and not broken_in_view:
+			var current: Camera2D = get_viewport().get_camera_2d()
+			var seen: Rect2 = Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size / current.zoom)
+			seen.position = current.get_screen_center_position() - seen.size / 2
+			check(seen.encloses(MapChanges.GAP), true, "fence on the screen when it breaks")
+			broken_in_view = true
+	check(broken_in_view, true, "fence broke")
+	check(seconds < 4, true, "short")
+	check_near(enemy.position.distance_to(before), 0, 2, "how far the enemy went")
+	check(get_viewport().get_camera_2d(), camera, "camera afterwards")
+	check(get_tree().paused, false, "still frozen")
+	check(level.get_node("CanvasLayer").visible, true, "bars and buttons afterwards")
+	check(level.get_node("map_changes").can_process(), true, "map changes")
 
 func test_only_enemies_use_the_broken_fence() -> void:
 	spawner.stop()
@@ -593,7 +629,12 @@ func reach_endless(endless_level: int) -> Control:
 	Global.score = spawner.TIERS[-1].score + spawner.ENDLESS_STEP * endless_level
 	for i in 3:
 		await get_tree().process_frame
+	await scene_over()
 	return level.get_node("CanvasLayer/level_up")
+
+func scene_over() -> void:
+	while level.get_node("fence_scene").playing:
+		await get_tree().process_frame
 
 func test_level_up_waits_for_a_choice() -> void:
 	var screen: Control = await reach_endless(1)
