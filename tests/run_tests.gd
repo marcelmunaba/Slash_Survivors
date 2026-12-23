@@ -885,6 +885,7 @@ func test_shockwave_throws_back_and_stuns() -> void:
 		check(enemies[0].stunned > 0, false, "stunned before the thrust")
 		await get_tree().process_frame
 	check(player.hero.sword.modulate, Color.WHITE, "sword after charging")
+	check(player.shockwave.get_node("boom").playing, true, "sound of the thrust")
 	before = enemies.map(func(enemy: Enemy) -> Vector2: return enemy.position)
 	Global.health = 100
 	await frames(37)
