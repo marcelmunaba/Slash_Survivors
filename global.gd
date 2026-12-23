@@ -2,6 +2,7 @@ extends Node
 #The state of the current run, the high score and the music. Kept while the scenes change
 
 signal stats_changed #health, energy, score, damage or speed
+signal healed(before: int) #by a powerup
 
 #both repeat by themselves, without a gap
 const MENU_MUSIC = preload("res://assets/Audio/last_light.ogg")
@@ -133,8 +134,12 @@ func music() -> AudioStreamPlayer:
 
 #stops the game but not the music, unlike the pause menu
 func freeze(on: bool) -> void:
-	music().process_mode = PROCESS_MODE_ALWAYS if on else PROCESS_MODE_INHERIT
+	#in this order the music is never paused, not even for a moment. In the browser it would start again
+	if on:
+		music().process_mode = PROCESS_MODE_ALWAYS
 	get_tree().paused = on
+	if not on:
+		music().process_mode = PROCESS_MODE_INHERIT
 
 func restart_music() -> void:
 	music().pitch_scale = 1

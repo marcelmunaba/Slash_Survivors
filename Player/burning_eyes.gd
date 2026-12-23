@@ -1,42 +1,47 @@
 class_name BurningEyes
 extends Node2D
-#While DAMAGE UP lasts, his eyes burn and the sword glows red. Drawn in the pixels of the hero, who is the parent
+#Flames in the eyes of a character, whose picture is the parent. Drawn in the pixels of that picture
 
-const CELL = 10.0 #a pixel of the hero, HeroPoses.SPRITE_PIXEL
 const CORE = Color(1, 0.95, 0.3)
 const COLORS = [Color(1, 0.4, 0.05), Color(1, 0.55, 0.1), Color(1, 0.3, 0.08), Color(0.85, 0.12, 0.08)] #from the eye upwards
-const SWORD = Color(2.4, 0.75, 0.4)
 const FADE_SPEED = 4.0 #per second
 const FLICKER = 12.0 #times per second
 
+var eyes: Dictionary #by animation and frame, like HeroPoses.EYES
+var pixel: float #size of one pixel in the picture
+var frame_size: Vector2
+var burning: bool = true
 var strength: float = 0.0 #0 to 1
-var time: float = 0.0
-@onready var hero: Hero = get_parent()
-@onready var player: Player = hero.get_parent()
+var time: float = randf() * 10 #so that not all flicker alike
+@onready var picture: AnimatedSprite2D = get_parent()
+
+func _init(all_eyes: Dictionary, pixel_size: float, size: Vector2) -> void:
+	eyes = all_eyes
+	pixel = pixel_size
+	frame_size = size
 
 func _process(delta: float) -> void:
 	var before: float = strength
-	strength = move_toward(strength, 1.0 if Global.damage_boosted() and not player.dead else 0.0, FADE_SPEED * delta)
+	strength = move_toward(strength, 1.0 if burning else 0.0, FADE_SPEED * delta)
 	time += delta
 	if strength > 0 or before > 0:
-		hero.sword.self_modulate = Color.WHITE.lerp(SWORD, strength * (0.8 + 0.2 * sin(time * 9))) #not modulate, the cleave uses that
 		queue_redraw()
 
 func cell(x: int, y: int, color: Color) -> void:
 	color.a *= strength
-	var left: float = x * CELL - HeroPoses.FRAME_SIZE / 2.0
-	if hero.flip_h:
-		left = -left - CELL
-	draw_rect(Rect2(left, y * CELL - HeroPoses.FRAME_SIZE / 2.0, CELL, CELL), color)
+	var left: float = x * pixel - frame_size.x / 2
+	if picture.flip_h:
+		left = -left - pixel
+	draw_rect(Rect2(left, y * pixel - frame_size.y / 2, pixel, pixel), color)
 
 #nothing to see from behind
 func _draw() -> void:
-	if strength <= 0 or not hero.animation in HeroPoses.EYES:
+	if strength <= 0 or not picture.animation in eyes:
 		return
-	var eyes: Vector3i = HeroPoses.EYES[hero.animation][hero.frame]
-	var side: bool = hero.animation.contains("side")
-	draw_eye(eyes.x, eyes.z, 1 if side else -1, not side)
-	draw_eye(eyes.y, eyes.z, 1, true)
+	var place: Vector3i = eyes[picture.animation][picture.frame]
+	var side: bool = picture.animation.contains("side")
+	draw_eye(place.x, place.z, 1 if side else -1, not side)
+	draw_eye(place.y, place.z, 1, true)
 
 #the flames lean outwards, or back from the side. The far eye is only one pixel wide from the side
 func draw_eye(x: int, y: int, outwards: int, wide: bool) -> void:

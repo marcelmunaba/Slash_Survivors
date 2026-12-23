@@ -5,9 +5,12 @@ const BAR_MIDDLE = Vector2(160, 156.5) #in the pictures of the bars
 const ENERGY_SPEED = 40.0 #per second, how fast the bar follows when a lot changes at once
 
 var shown_energy: float = Global.energy
+@onready var heart_size: Vector2 = $heart.scale
+@onready var heart_place: Vector2 = $heart.position
 
 func _ready() -> void:
 	Global.stats_changed.connect(update_stats)
+	Global.healed.connect(show_healing)
 	update_stats()
 
 func update_stats() -> void:
@@ -18,8 +21,18 @@ func update_stats() -> void:
 	$health_bar.max_value = Global.max_health
 	$health_bar.value = Global.health
 	set_process(true)
-	$poweruplabel1.text = "DAMAGE UP!" if Global.damage_boosted() else ""
-	$poweruplabel2.text = "SPEED UP!" if Global.speed_boosted() else ""
+
+func show_healing(before: int) -> void:
+	var effect: HealEffect = HealEffect.new(before, Global.health)
+	$heart.add_sibling(effect)
+	var beat: Tween = create_tween()
+	beat.tween_method(beat_heart, 1.0, 1.3, 0.1)
+	beat.tween_method(beat_heart, 1.3, 1.0, 0.3)
+
+#bigger around its middle
+func beat_heart(times: float) -> void:
+	$heart.scale = heart_size * times
+	$heart.position = heart_place - $heart.size * heart_size * (times - 1) / 2
 
 #counts to the new energy instead of jumping there
 func _process(delta: float) -> void:
