@@ -651,6 +651,26 @@ func test_cleave_breaks_the_crate() -> void:
 	await frames(60)
 	check(is_instance_valid(events.crate), false, "crate after a cleave")
 
+class PauseCounter extends Node:
+	var pauses: int = 0
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_PAUSED:
+			pauses += 1
+
+#a paused song would start again in the browser
+func test_music_plays_through_a_scene() -> void:
+	var counter: PauseCounter = PauseCounter.new()
+	Global.music().add_child(counter)
+	Global.freeze(true)
+	check(get_tree().paused, true, "game during the scene")
+	Global.freeze(false)
+	check(get_tree().paused, false, "game after the scene")
+	check(counter.pauses, 0, "pauses of the music")
+	get_tree().paused = true
+	check(counter.pauses, 1, "the pause menu still pauses it")
+	get_tree().paused = false
+	counter.free()
+
 func test_supplies_can_be_reached() -> void:
 	spawner.stop()
 	var soldier: Enemy = spawner.add_soldier(Vector2(600, 400))
