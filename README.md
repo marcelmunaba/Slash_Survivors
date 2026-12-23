@@ -1,23 +1,49 @@
-A top-down 2D pixel hack and slash game. Fight your way through endless waves of enemies and collect as much points as possible or work your way through the objectives in normal mode (currently still in development)! 
+# Slash Survivors
+
+A top-down 2D pixel hack and slash game. Leave your house, draw your sword and survive endless waves of soldiers, archers and commanders for as many points as you can.
+
+**[Play it in the browser on itch.io](https://marcelmunaba.itch.io/slash-survivors)**
 
 ![Main menu](Screenshots/showcase/main_menu.gif)
-![Mode select](Screenshots/showcase/2_mode_select.png)
-![Fighting soldiers, archers and a knight](Screenshots/showcase/3_fight.png)
-![Charging the cleave](Screenshots/showcase/4_cleave_charge.png)
-![The cleave slash](Screenshots/showcase/5_cleave_slash.png)
+![The hero comes out of his house and draws his sword](Screenshots/showcase/2_opening.png)
+![An ambush of elite soldiers and archers](Screenshots/showcase/3_fight.png)
+![The burning house at the first endless level](Screenshots/showcase/4_burning_house.png)
+![Choosing an upgrade](Screenshots/showcase/5_upgrades.png)
 ![Game over](Screenshots/showcase/6_game_over.png)
 
-Report bugs and  feedbacks : https://forms.gle/XZc4ZRax5QuAGDc8A
+Report bugs and feedback : https://forms.gle/XZc4ZRax5QuAGDc8A
+
+**Features :**
+
+- Three skill moves: cleave from the start, dash and shockwave as upgrades
+- Soldiers, archers and commanders, and faster elites that come in ambushes
+- Powerups for damage, speed, energy and health
+- Events: ambushes, arrow rain and supply drops
+- A map that changes during the run: fog, a broken fence and a burning house
+- Endless levels that get harder, with a choice of three upgrades
+- Keyboard and mouse or touch controls
+- A "?" page in the game that explains all of it
 
 **Controls :**
 
-WASD/Arrow keys to move
+| Action | Keyboard and mouse |
+| --- | --- |
+| Move | WASD / Arrow keys |
+| Attack | Space / Left click |
+| Sprint | Hold Shift |
+| Cleave | Q, then attack |
+| Dash (unlocked with an upgrade) | E |
+| Shockwave (unlocked with an upgrade) | R |
+| Pause | Esc |
 
-Space/Mouse left click to attack
+On a phone or tablet there is a joystick and a button for each action. On a computer the touch controls can be turned on in the settings.
 
-Esc to pause or unpause
+**Under the hood :**
 
-
+- Enemies find their way around obstacles and wait for a gap instead of pushing
+- The web build has no threads, so the level loads in small steps while the menu keeps moving
+- The numbers on the "?" page come from the game itself, so they stay right when the balance changes
+- Automated tests play the game without a window, see below
 
 **Credits :**
 
@@ -46,22 +72,36 @@ Original art created using Pixquare - https://www.pixquare.art/
 
 Written in GDScript and Developed with Godot Engine -https://godotengine.org/license
 
-
 **Changelogs :**
 
-Version 1.0.0.0 - Initial Release
+Version 1.1
+
+- New enemies: archers and elites
+- Skill moves: cleave, dash and shockwave
+- Sprint
+- Endless levels with upgrades
+- Events, and a map that changes during the run
+- Opening scene at the house
+- Information page
+- New look for the menus, the bars and the map
+- New music and sounds
+- High score and retry
+
+Version 1.0.1.1 - Improved touch support
 
 Version 1.0.1.0 - Added touch support
 
-**Planned Features :** 
+Version 1.0.0.0 - Initial release
+
+**Planned Features :**
 
 More enemy types
 
-Skill Moves
+A larger map
 
-Credit system - spend credits from game score to power up the hero
+Credit system - spend credits from the game score to power up the hero
 
-Normal mode - A hack and slash mode with objectives and expanding maps. Currently still in development.
+Normal mode - objectives and expanding maps
 
 **Tests :**
 
