@@ -3,6 +3,8 @@ extends Node
 
 signal stats_changed #health, energy, score, damage or speed
 
+const MENU_MUSIC = preload("res://assets/Audio/hero-80s-127027.mp3")
+const RUN_MUSIC = preload("res://assets/Audio/dusk_run.ogg") #repeats by itself, without a gap
 const MAX_HEALTH = 100 #at the start
 const MAX_ENERGY = 100
 const MAX_SPEED = 500
@@ -131,3 +133,7 @@ func restart_music() -> void:
 
 func _on_audio_stream_player_finished() -> void:
 	music().play()
+
+func play_music(song: AudioStream) -> void:
+	music().stream = song
+	restart_music()

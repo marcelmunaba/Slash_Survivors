@@ -1026,6 +1026,18 @@ func test_menu_intro_plays_once() -> void:
 	check(menu.get_node("Button").modulate.a, 1.0, "menu when coming back")
 	menu.free()
 
+func test_runs_have_their_own_music() -> void:
+	var music: AudioStreamPlayer = Global.music()
+	check(music.stream, Global.RUN_MUSIC, "music of the run")
+	check(music.playing, true, "playing")
+	check(Global.RUN_MUSIC.loop, true, "repeats without a gap")
+	check(music.bus, &"Music", "volume setting")
+	music.pitch_scale = 0.6
+	Global.play_music(Global.MENU_MUSIC)
+	check(music.stream, Global.MENU_MUSIC, "music of the menu")
+	check(music.pitch_scale, 1.0, "speed after dying")
+	Global.play_music(Global.RUN_MUSIC)
+
 func test_info_page() -> void:
 	Global.first_run = true
 	Global.before_run = true

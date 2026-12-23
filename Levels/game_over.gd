@@ -23,10 +23,10 @@ func _on_retry_pressed() -> void:
 
 func _on_exit_pressed() -> void:
 	leave("res://Levels/main_menu.tscn")
+	Global.play_music(Global.MENU_MUSIC) #a new run starts its own
 
 func leave(scene: String) -> void:
 	Engine.time_scale = 1
 	Global.submit_score() #an enemy that was already dying can still add points
 	Global.reset()
-	Global.restart_music()
 	get_tree().change_scene_to_file(scene)
