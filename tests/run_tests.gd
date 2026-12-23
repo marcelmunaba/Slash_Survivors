@@ -42,7 +42,7 @@ func start_level() -> void:
 			thing.free()
 
 func end_level() -> void:
-	for action in ["ui_left", "ui_right", "ui_up", "ui_down", "sprint", "attack", "cleave"]:
+	for action in ["ui_left", "ui_right", "ui_up", "ui_down", "sprint", "attack", "cleave", "dash"]:
 		Input.action_release(action)
 	Engine.time_scale = 1
 	Global.touch_mode = false
@@ -561,7 +561,7 @@ func test_map_message_waits_for_the_warning() -> void:
 
 func test_pointer_stays_clear_of_the_hud() -> void:
 	var hud: Node = level.get_node("CanvasLayer")
-	for thing: String in ["stats_panel", "score_panel", "cleave_icon", "event_announce"]:
+	for thing: String in ["stats_panel", "score_panel", "cleave_icon", "dash_icon", "event_announce"]:
 		check(EdgePointer.FREE.intersects(hud.get_node(thing).get_rect()), false, "pointer over " + thing)
 
 func test_low_health_turns_the_edges_red() -> void:
@@ -751,6 +751,110 @@ func test_cleave_needs_energy() -> void:
 	await press("cleave")
 	check(player.cleave.busy(), false, "aiming")
 	check(player.get_node("cleave_note").text, "NEEDS 30 ENERGY", "note")
+
+func test_dash_is_locked_at_first() -> void:
+	spawner.stop()
+	var start: Vector2 = player.position
+	await press("dash")
+	check(player.dash.active(), false, "dash")
+	check(player.get_node("cleave_note").text, "LOCKED", "note")
+	check(Global.energy, 100, "energy")
+	await frames(20)
+	check(player.position, start, "place")
+	Upgrades.take("dash")
+	check(player.dash.locked(), false, "locked after the upgrade")
+
+func test_dash_upgrades() -> void:
+	check(Upgrades.describe("dash").size(), 2, "only a text for the first one")
+	for cooldown: float in [8.0, 6.5, 5.0, 3.5]:
+		Upgrades.take("dash")
+		check(Upgrades.dash_cooldown(Upgrades.count("dash")), cooldown, "cooldown")
+	for i in 20:
+		check("dash" in Upgrades.pick(3), false, "dash offered again")
+
+func test_dash_goes_through_enemies() -> void:
+	spawner.stop()
+	level.get_node("map_events").stop()
+	Upgrades.take("dash")
+	player.position = Vector2(700, 60)
+	var boss: Enemy = add_enemy(MINI_BOSS, Vector2(70, 34))
+	boss.disable_mode = CollisionObject2D.DISABLE_MODE_KEEP_ACTIVE #still solid
+	boss.process_mode = Node.PROCESS_MODE_DISABLED
+	await frames(3)
+	check(player.test_move(player.global_transform, Vector2(140, 0)), true, "the boss is in the way")
+	var before: int = boss.health
+	Input.action_press("ui_right")
+	await press("dash")
+	Input.action_release("ui_right")
+	check(player.dash.active(), true, "dashing")
+	check(Global.energy, 85, "energy")
+	player.take_damage(50)
+	check(Global.health, 100, "health when hit during the dash")
+	check(player.get_node("arrow_hitbox").collision_layer, 0, "arrows can hit")
+	while player.dash.active():
+		await get_tree().process_frame
+	check_near(player.position.x, 880, 3, "place behind the boss")
+	check(boss.health, before, "health of the boss")
+	player.take_damage(5)
+	check(Global.health, 95, "health when hit afterwards")
+	check(player.get_node("arrow_hitbox").collision_layer, 256, "arrows can hit again")
+	await frames(10)
+	check(player.collision_mask & Dash.ENEMIES, Dash.ENEMIES, "blocked by enemies again")
+	await press("dash")
+	check(player.dash.active(), false, "dash during the cooldown")
+
+func test_dash_can_end_in_an_enemy() -> void:
+	spawner.stop()
+	level.get_node("map_events").stop()
+	player.position = Vector2(700, 60)
+	var boss: Enemy = add_enemy(MINI_BOSS, Vector2(180, 34))
+	boss.disable_mode = CollisionObject2D.DISABLE_MODE_KEEP_ACTIVE #still solid
+	boss.process_mode = Node.PROCESS_MODE_DISABLED
+	await frames(3)
+	player.dash.start(Vector2.RIGHT)
+	while player.dash.active():
+		await get_tree().process_frame
+	await frames(5)
+	check(player.collision_mask & Dash.ENEMIES, 0, "free to walk out")
+	Input.action_press("ui_left")
+	await frames(60)
+	check(player.collision_mask & Dash.ENEMIES, Dash.ENEMIES, "blocked once he is out")
+
+func test_dash_stops_at_walls() -> void:
+	spawner.stop()
+	Upgrades.take("dash")
+	var wall: StaticBody2D = StaticBody2D.new()
+	wall.collision_layer = 32
+	var shape: CollisionShape2D = CollisionShape2D.new()
+	shape.shape = RectangleShape2D.new()
+	shape.shape.size = Vector2(8, 300)
+	wall.add_child(shape)
+	player.position = Vector2(700, 60)
+	wall.position = Vector2(780, 60)
+	level.get_node("ysort").add_child(wall)
+	await frames(3)
+	player.dash.start(Vector2.RIGHT)
+	while player.dash.active():
+		await get_tree().process_frame
+	check(player.position.x < 780, true, "in front of the wall")
+
+func test_dash_snippet_stays_in_the_picture() -> void:
+	var snippet: HeroSnippet = HeroSnippet.new()
+	snippet.move = "dash"
+	add_child(snippet)
+	var furthest: float = 0.0
+	var dashes: bool = false
+	for i in 200:
+		await get_tree().process_frame
+		furthest = maxf(furthest, absf(snippet.player.position.x))
+		dashes = dashes or snippet.player.dash.active()
+	check(dashes, true, "dashes")
+	check(furthest < 50, true, "stays in the picture")
+	snippet.free()
+
+func test_dash_touch_button() -> void:
+	level._on_touch_toggled(true)
+	check(level.touch_controls[1].get_node("Base/Dash").action, "dash", "action of the button")
 
 func test_cleave_with_the_touch_pad() -> void:
 	level.get_node("CanvasLayer/pause_menu/enable_touch/Touch").button_pressed = true

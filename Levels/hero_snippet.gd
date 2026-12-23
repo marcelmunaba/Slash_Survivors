@@ -3,9 +3,10 @@ extends Node2D
 #The real hero, showing one of his moves over and over on the information page
 
 const PLAYER = preload("res://Player/Player.tscn")
-const PAUSE = {"attack": 0.6, "cleave": 1.6} #seconds between two times
+const PAUSE = {"attack": 0.6, "cleave": 1.6, "dash": 1.0} #seconds between two times
+const DASH_SHARE = 0.5 #of the real distance, to stay in the picture
 
-var move: String = "attack" #attack, sprint or cleave
+var move: String = "attack" #attack, sprint, cleave or dash
 var wait: float = 0.3
 var player: Player
 var hero: Hero
@@ -18,14 +19,18 @@ func _ready() -> void:
 	add_child(player)
 	hero = player.hero
 	cleave = player.cleave
+	player.dash.get_node("whoosh").stream = null
 	for sound: AudioStreamPlayer in cleave.find_children("*", "AudioStreamPlayer"):
 		sound.stream = null
-	for part: Node in [hero, cleave.get_node("effect"), cleave.aura, player.get_node("dust_layer/dust")]:
+	for part: Node in [hero, cleave.get_node("effect"), cleave.aura, player.get_node("dust_layer/dust"),
+			player.get_node("dust_layer/dash_wind"), player.dash.get_node("wind")]:
 		part.process_mode = PROCESS_MODE_ALWAYS
 	player.get_node("no_energy_icon").hide()
 	player.get_node("powerup_icon").hide()
 	hero.face(Vector2.RIGHT)
 	hero.move(Vector2.ZERO)
+	if move == "dash":
+		player.position.x = -Dash.SPEED * Dash.TIME * DASH_SHARE / 2
 
 func _process(delta: float) -> void:
 	match move:
@@ -36,6 +41,8 @@ func _process(delta: float) -> void:
 				hero.start_swing()
 		"cleave":
 			play_cleave(delta)
+		"dash":
+			play_dash(delta)
 
 func waited(delta: float) -> bool:
 	wait -= delta
@@ -66,3 +73,17 @@ func play_cleave(delta: float) -> void:
 	if not play_swing(delta) and waited(delta):
 		cleave.visible = true
 		cleave.charge = 0.0
+
+#from side to side in the picture. The same steps as in dash.gd
+func play_dash(delta: float) -> void:
+	var dash: Dash = player.dash
+	dash.show_wind(delta)
+	if dash.active():
+		player.position += dash.velocity(delta) * delta * DASH_SHARE
+		hero.move(dash.direction, true)
+	elif waited(delta):
+		var side: Vector2 = Vector2.RIGHT if player.position.x <= 0 else Vector2.LEFT
+		hero.face(side)
+		dash.start(side)
+	else:
+		hero.move(Vector2.ZERO)

@@ -110,11 +110,12 @@ func show_basics() -> void:
 
 func show_keys() -> void:
 	var controls: Array = [["Move", "or arrow keys", ["W", "A", "S", "D"]], ["Basic attack", "or left click", ["Space"]],
-		["Sprint", "hold", ["Shift"]], ["Cleave", "then click", ["Q"]], ["Pause", "", ["Esc"]]]
-	var places: Array = [0.0, 320.0, 630.0, 830.0, 1030.0]
+		["Sprint", "hold", ["Shift"]], ["Cleave", "then click", ["Q"]],
+		["Dash", "upgrade", ["E"]], ["Pause", "", ["Esc"]]]
+	var places: Array = [0.0, 316.0, 612.0, 768.0, 934.0, 1075.0]
 	for i in controls.size():
 		var keys: Array = controls[i][2]
-		var width: float = [300.0, 290.0, 180.0, 180.0, 170.0][i]
+		var width: float = [300.0, 280.0, 140.0, 150.0, 125.0, 125.0][i]
 		var box: Control = card(Rect2(places[i], 10, width, 205))
 		for k in keys.size():
 			icon(box, KEYS % keys[k], Rect2((width - keys.size() * 74) / 2 + k * 74 - 6, 18, 86, 86))
@@ -129,14 +130,15 @@ func show_hero() -> void:
 		["attack", "Basic attack", "%d energy\n\nHits everyone in front." % Player.ATTACK_COST],
 		["sprint", "Sprint", "%d energy per second\n\n%sx speed" % [Player.SPRINT_COST, Player.SPRINT_BOOST]],
 		["cleave", "Cleave", "%d energy\n%d seconds cooldown\n\n%dx damage in a cone\n%d%% lifesteal" % [
-			Cleave.COST, Cleave.COOLDOWN, Cleave.DAMAGE_TIMES, roundi(Cleave.LIFESTEAL * 100)]]]
+			Cleave.COST, Cleave.COOLDOWN, Cleave.DAMAGE_TIMES, roundi(Cleave.LIFESTEAL * 100)]],
+		["dash", "Dash", "%d energy\n%d seconds cooldown\n\nNothing can hit you.\nUnlocked by an upgrade." % [Dash.COST, Dash.COOLDOWN]]]
 	for i in moves.size():
 		var snippet: HeroSnippet = HeroSnippet.new()
 		snippet.move = moves[i][0]
-		var box: Control = snippet_card(i, 3, 60, snippet, moves[i][1], moves[i][2])
+		var box: Control = snippet_card(i, moves.size(), 60, snippet, moves[i][1], moves[i][2])
 		if moves[i][0] == "cleave":
-			snippet.position.x = 90
-		snippet.scale = Vector2.ONE * (0.85 if moves[i][0] == "cleave" else 1.7)
+			snippet.position.x = 75
+		snippet.scale = Vector2.ONE * {"cleave": 0.85, "dash": 1.3}.get(moves[i][0], 1.7)
 		box.move_child(snippet.get_parent(), 0)
 
 func show_enemies() -> void:
@@ -164,7 +166,7 @@ func show_powerups() -> void:
 	powerup.free()
 	var kinds: Array = [
 		["Damage up", "+%d damage\nLonger reach\n\n%d seconds" % [Powerup.DAMAGE_BONUS, time]],
-		["Energy", "%dx energy regain\n%dx faster cleave cooldown\n\n%d seconds" % [Powerup.ENERGY_RATE, Cleave.ENERGY_BOOST, time]],
+		["Energy", "%dx energy regain\n%dx faster cooldowns\n\n%d seconds" % [Powerup.ENERGY_RATE, Cleave.ENERGY_BOOST, time]],
 		["Health", "+%d health\n\nInstant" % Powerup.HP_BONUS],
 		["Speed up", "+%d speed\nFree sprint\n\n%d seconds" % [Powerup.SPEED_BONUS, time]]]
 	for i in kinds.size():
@@ -216,7 +218,7 @@ func show_events() -> void:
 	var events: Array = [
 		[ambush, "Ambush", "Fast soldiers.\n\nThe arrow shows where."],
 		[arrows, "Arrow rain", "%d damage per hit.\n\nAvoid the red." % MapEvents.ARROW_DAMAGE],
-		[supplies, "Supply drop", "Break the crate for two powerups.\n\n%d seconds" % MapEvents.TIMES[MapEvents.Kind.SUPPLIES]],
+		[supplies, "Supply drop", "A knight guards the crate.\n\nBreak it for two powerups.\n\n%d seconds" % MapEvents.TIMES[MapEvents.Kind.SUPPLIES]],
 		[upgrade_cards(), "Upgrade", "Pick 1 of 3.\n\nEvery %d points after %d." % [
 			Spawner.ENDLESS_STEP, Spawner.TIERS[-1].score]]]
 	for i in events.size():

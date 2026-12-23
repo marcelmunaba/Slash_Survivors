@@ -1,4 +1,4 @@
-[gd_scene load_steps=108 format=3 uid="uid://dyys81ow8472u"]
+[gd_scene load_steps=110 format=3 uid="uid://dyys81ow8472u"]
 
 [ext_resource type="Script" path="res://Player/Player.gd" id="1_3moqp"]
 [ext_resource type="Script" path="res://Player/hero.gd" id="hero"]
@@ -16,6 +16,8 @@
 [ext_resource type="AudioStream" uid="uid://cpx14ijl43ov5" path="res://assets/Audio/ough-47202.mp3" id="23_tq1cy"]
 [ext_resource type="AudioStream" uid="uid://dtar3opljo5b3" path="res://assets/Audio/bloody-blade-103593.mp3" id="23_wq0q6"]
 [ext_resource type="PackedScene" path="res://Player/cleave.tscn" id="cleave"]
+[ext_resource type="PackedScene" path="res://Player/dash.tscn" id="dash"]
+[ext_resource type="Script" path="res://Player/dash_wind.gd" id="dash_wind"]
 [ext_resource type="Script" path="res://Player/cleave_aura.gd" id="cleave_aura"]
 [ext_resource type="Texture2D" path="res://assets/Player/player_cleave_sheet.png" id="cleave_sheet"]
 [ext_resource type="Texture2D" path="res://assets/Player/player_death_sheet.png" id="death_sheet"]
@@ -697,6 +699,11 @@ position = Vector2(0, -40)
 position = Vector2(2, 84)
 script = ExtResource("cleave_aura")
 
+[node name="dash_wind" type="Node2D" parent="dust_layer"]
+position = Vector2(2, 84)
+script = ExtResource("dash_wind")
+dash_path = NodePath("../../dash")
+
 [node name="dust" type="CPUParticles2D" parent="dust_layer"]
 position = Vector2(2, 84)
 emitting = false
@@ -864,6 +871,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="cleave" parent="." instance=ExtResource("cleave")]
+
+[node name="dash" parent="." instance=ExtResource("dash")]
 
 [connection signal="body_entered" from="swordd" to="." method="_on_swordd_body_entered"]
 [connection signal="timeout" from="swordd/hitbox_timer" to="." method="_on_hitbox_timer_timeout"]
