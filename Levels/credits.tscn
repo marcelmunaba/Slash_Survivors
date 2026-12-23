@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://c85ewvi5xr6h2"]
+[gd_scene load_steps=10 format=3 uid="uid://c85ewvi5xr6h2"]
 
 [ext_resource type="Script" path="res://Levels/credits.gd" id="1_q2udq"]
 [ext_resource type="AudioStream" uid="uid://c1dpqfnyk1ubt" path="res://assets/Audio/mixkit-interface-click-1126.mp3" id="2_4yyyw"]
@@ -6,6 +6,15 @@
 [ext_resource type="Texture2D" uid="uid://b0uy4t7t28bwa" path="res://assets/GUI/back.PNG" id="2_h4hd8"]
 [ext_resource type="Texture2D" uid="uid://cup65b2xk2gtl" path="res://assets/GUI/back_hover.PNG" id="4_3j2in"]
 [ext_resource type="FontFile" uid="uid://d3pti3a2ynei6" path="res://assets/fonts/04B_30__.TTF" id="6_3c05b"]
+[ext_resource type="Shader" path="res://Levels/title_text.gdshader" id="title"]
+
+[sub_resource type="ShaderMaterial" id="slash"]
+shader = ExtResource("title")
+shader_parameter/colors = PackedColorArray(1, 0.8941, 0.5255, 1, 1, 0.7608, 0.2902, 1, 0.9725, 0.5882, 0.2275, 1, 0.9098, 0.3922, 0.1804, 1)
+
+[sub_resource type="ShaderMaterial" id="survivors"]
+shader = ExtResource("title")
+shader_parameter/colors = PackedColorArray(1, 0.9804, 0.9412, 1, 0.902, 0.9255, 0.9647, 1, 0.7059, 0.7529, 0.8627, 1, 0.5176, 0.5647, 0.7216, 1)
 
 [node name="Control" type="Control"]
 texture_filter = 1
@@ -48,22 +57,39 @@ stream = ExtResource("2_4yyyw")
 volume_db = 15.0
 bus = &"Sfx"
 
-[node name="Credits" type="Label" parent="."]
+[node name="slash" type="Label" parent="."]
 texture_filter = 1
+material = SubResource("slash")
 layout_mode = 0
 offset_left = 216.0
 offset_top = 38.0
-offset_right = 619.0
+offset_right = 356.0
 offset_bottom = 72.0
 scale = Vector2(2.18661, 2.18661)
-theme_override_colors/font_color = Color(1, 0.8, 0.38, 1)
-theme_override_colors/font_shadow_color = Color(0.11, 0.05, 0.16, 1)
-theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
-theme_override_constants/outline_size = 1
-theme_override_constants/shadow_outline_size = 1
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.549, 0.1412, 0.251, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
 theme_override_fonts/font = ExtResource("6_3c05b")
 theme_override_font_sizes/font_size = 30
-text = "SLASH SURVIVORS"
+text = "SLASH"
+
+[node name="survivors" type="Label" parent="."]
+texture_filter = 1
+material = SubResource("survivors")
+layout_mode = 0
+offset_left = 572.4
+offset_top = 38.0
+offset_right = 812.4
+offset_bottom = 72.0
+scale = Vector2(2.18661, 2.18661)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.2745, 0.3137, 0.4863, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("6_3c05b")
+theme_override_font_sizes/font_size = 30
+text = "SURVIVORS"
 
 [node name="line1" type="Label" parent="."]
 texture_filter = 1

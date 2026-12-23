@@ -50,6 +50,7 @@ func _process(_delta: float) -> void:
 		load_files()
 		return
 	if !done:
+		Global.unpack_music(Global.RUN_MUSIC)
 		$loading.text = "Tap to Start" if Global.mobile else "Space / Left Click to Start"
 		$loading.add_theme_font_size_override("font_size", 40)
 		$flashing_timer.start()
