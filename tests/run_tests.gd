@@ -682,6 +682,18 @@ func test_elite_arrow() -> void:
 	check(arrows.size(), 1, "arrows")
 	check(arrows[0].speed, Arrow.ELITE_SPEED, "speed of the arrow")
 
+func test_arrow_rain_is_heard() -> void:
+	var events: MapEvents = level.get_node("map_events")
+	var sound: AudioStreamPlayer = events.get_node("arrow_rain")
+	check(sound.playing, false, "sound before")
+	events.warn(MapEvents.Kind.ARROWS)
+	events.start()
+	await frames(3)
+	check(sound.playing, true, "sound of the volley")
+	check(sound.stream.get_length() > ArrowMark.WARNING, true, "sound lasts until the arrows land")
+	events.stop()
+	check(sound.playing, false, "sound after he died")
+
 func test_arrow_rain_can_be_dodged() -> void:
 	var events: MapEvents = level.get_node("map_events")
 	spawner.stop()
