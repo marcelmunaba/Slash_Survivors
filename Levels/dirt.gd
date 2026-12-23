@@ -7,6 +7,7 @@ const GRAVITY = 110.0 #background pixels per second, every second
 const AMOUNT = 20
 const LIFETIME = 0.7 #seconds
 
+var colors: Array = COLORS
 var speeds: Array[Vector2] = []
 var time: float = 0.0
 
@@ -28,4 +29,4 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	for i in speeds.size():
 		var place: Vector2 = Vector2(4 * signf(speeds[i].x), 0) + speeds[i] * time + Vector2(0, GRAVITY * time * time / 2)
-		draw_rect(Rect2(place.round(), Vector2.ONE), COLORS[i % COLORS.size()])
+		draw_rect(Rect2(place.round(), Vector2.ONE), colors[i % colors.size()])
