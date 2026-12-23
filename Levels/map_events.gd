@@ -88,9 +88,9 @@ func warn(new_kind: Kind) -> void:
 			pointer.point_at(SIDES[side][2].lerp(SIDES[side][3], 0.5))
 			announced.emit("Ambush from the %s!" % side)
 		Kind.ARROWS:
-			announced.emit("Arrows! Leave the red marks")
+			announced.emit("Arrow rain!")
 		Kind.SUPPLIES:
-			announced.emit("Supply drop! Beware of the guard")
+			announced.emit("Supply drop!")
 
 func start() -> void:
 	phase = Phase.RUNNING

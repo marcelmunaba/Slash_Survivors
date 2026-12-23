@@ -2,15 +2,13 @@ class_name ArrowMark
 extends Node2D
 #A red mark on the ground that fills up. Then arrows land in it and hurt the player if he still stands there
 
-const ARROW = preload("res://assets/Enemy/arrow_fly_top.PNG")
 const WARNING = 1.3 #seconds until the arrows land
-const FALL_TIME = 0.3 #of that the arrows can be seen
-const STAY_TIME = 0.8 #the arrows stick in the ground
+const SPREAD_TIME = 0.12 #the arrows of one mark land shortly after each other
+const STAY_TIME = 1.1 #the arrows stick in the ground
 const FEET = Vector2(0, 34) #of the player, from his position
 const RADIUS = Vector2(44, 26)
 const PIXEL = 4.0
-const HEIGHT = 330.0 #the arrows fall from here
-const ARROWS = [Vector2(0, 0), Vector2(-20, -7), Vector2(18, 6)]
+const ARROWS = [Vector2(-3, -12), Vector2(-24, 0), Vector2(22, -2), Vector2(2, 11)]
 const COLOR = Color(1, 0.25, 0.2)
 
 static var ring: ImageTexture
@@ -20,7 +18,7 @@ var damage: int = 0
 var time: float = 0.0
 var landed: bool = false
 var fill: Sprite2D
-var arrows: Array[Sprite2D] = []
+var edge: Sprite2D
 
 func _ready() -> void:
 	add_to_group("arrow_marks")
@@ -28,27 +26,19 @@ func _ready() -> void:
 		ring = draw_ellipse(true)
 		disc = draw_ellipse(false)
 	fill = add_picture(disc)
-	add_picture(ring)
+	edge = add_picture(ring)
+	var angle: float = randf_range(0.2, 0.34) #a volley comes from one side
 	for place: Vector2 in ARROWS:
-		var arrow: Sprite2D = Sprite2D.new()
-		arrow.texture = ARROW
-		arrow.region_enabled = true
-		arrow.region_rect = Rect2(320, 0, 320, 320)
-		arrow.scale = Vector2(0.1875, 0.1875)
-		arrow.rotation = PI #the art points up
-		arrow.texture_filter = TEXTURE_FILTER_NEAREST
-		arrow.z_index = 3 #over the characters while it falls
-		arrow.visible = false
+		var arrow: FallingArrow = FallingArrow.new()
+		arrow.position = place + Vector2(randf_range(-4, 4), randf_range(-3, 3)).round()
+		arrow.angle = angle + randf_range(-0.09, 0.09)
+		arrow.wait = WARNING - FallingArrow.FALL_TIME - randf_range(0, SPREAD_TIME)
+		arrow.stay_time = STAY_TIME
 		add_child(arrow)
-		arrows.append(arrow)
 
 func _process(delta: float) -> void:
 	time += delta
 	fill.modulate.a = snappedf(0.15 + 0.4 * minf(time / WARNING, 1), 0.1)
-	var fall: float = clampf((time - WARNING + FALL_TIME) / FALL_TIME, 0, 1)
-	for i in arrows.size():
-		arrows[i].visible = fall > 0
-		arrows[i].position = ARROWS[i] + Vector2(0, -26 - HEIGHT * (1 - fall))
 	if not landed and time >= WARNING:
 		land()
 	if time > WARNING + STAY_TIME:
@@ -56,9 +46,9 @@ func _process(delta: float) -> void:
 
 func land() -> void:
 	landed = true
-	for picture in get_children():
-		picture.visible = picture in arrows
-		picture.z_index = 0 #stuck in the ground, under the characters
+	fill.hide()
+	edge.modulate = Color(1, 1, 1, 0.6)
+	create_tween().tween_property(edge, "modulate:a", 0.0, 0.25)
 	if player and not player.dead and covers(player.position + FEET):
 		player.take_damage(damage)
 

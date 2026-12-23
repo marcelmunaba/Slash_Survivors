@@ -207,6 +207,19 @@ func test_archer_shoots() -> void:
 	await frames(170)
 	check(Global.health, 95, "health after one arrow")
 
+#as far as the screen shows: wider than high
+func test_archer_range() -> void:
+	player.position = Vector2(600, 400)
+	for offset: Vector2 in [Vector2(-450, 0), Vector2(0, 450)]:
+		var archer: Enemy = add_enemy(ARCHER, offset)
+		for i in 600:
+			await frames(1)
+			if archer.in_reach:
+				break
+		var distance: float = archer.position.distance_to(player.position)
+		check_near(distance, 310 if offset.y == 0 else 190, 25, "distance when he shoots, from %s" % offset)
+		archer.free()
+
 #--- Player ---
 
 func test_attack_costs_energy_and_hits_once() -> void:
