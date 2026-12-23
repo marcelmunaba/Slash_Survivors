@@ -1,4 +1,4 @@
-[gd_scene load_steps=82 format=3 uid="uid://dhsfldurgleep"]
+[gd_scene load_steps=85 format=3 uid="uid://dhsfldurgleep"]
 
 [ext_resource type="PackedScene" uid="uid://dyys81ow8472u" path="res://Player/Player.tscn" id="1_elvri"]
 [ext_resource type="Script" path="res://Levels/glow.gd" id="glow_gd"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://Enemy/routes.gd" id="routes"]
 [ext_resource type="Script" path="res://Levels/map_changes.gd" id="map_changes"]
 [ext_resource type="Script" path="res://Levels/map_events.gd" id="map_events"]
+[ext_resource type="Script" path="res://Levels/low_health.gd" id="low_health"]
 [ext_resource type="Script" path="res://Levels/edge_pointer.gd" id="edge_pointer"]
 [ext_resource type="Shader" path="res://Levels/fog.gdshader" id="fog"]
 [ext_resource type="AudioStream" path="res://assets/Audio/sword_land.wav" id="crash"]
@@ -1650,6 +1651,19 @@ border_width_bottom = 4
 border_color = Color(0.557, 0.329, 0.227, 1)
 anti_aliasing = false
 
+[sub_resource type="Gradient" id="Gradient_low_health"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.62, 0.7, 0.79, 0.89)
+colors = PackedColorArray(0.85, 0.06, 0.1, 0, 0.85, 0.06, 0.1, 0.16, 0.85, 0.06, 0.1, 0.34, 0.85, 0.06, 0.1, 0.55, 0.85, 0.06, 0.1, 0.8)
+
+[sub_resource type="GradientTexture2D" id="low_health_texture"]
+gradient = SubResource("Gradient_low_health")
+width = 160
+height = 90
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1.2, 0.5)
+
 [sub_resource type="ShaderMaterial" id="fog_material"]
 shader = ExtResource("fog")
 shader_parameter/amount = 0.0
@@ -1776,6 +1790,17 @@ mouse_filter = 2
 texture = SubResource("vignette_texture")
 expand_mode = 1
 
+[node name="low_health" type="TextureRect" parent="atmosphere"]
+visible = false
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("low_health_texture")
+expand_mode = 1
+script = ExtResource("low_health")
+
 [node name="embers" type="CPUParticles2D" parent="atmosphere"]
 position = Vector2(640, 740)
 amount = 26
@@ -1805,10 +1830,10 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("hud_panel")
 
 [node name="score_panel" type="Panel" parent="CanvasLayer"]
-offset_left = 956.0
-offset_top = 612.0
-offset_right = 1272.0
-offset_bottom = 710.0
+offset_left = 940.0
+offset_top = 12.0
+offset_right = 1180.0
+offset_bottom = 94.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("hud_panel")
 
@@ -1881,9 +1906,9 @@ offset_bottom = 174.0
 
 [node name="poweruplabel1" type="Label" parent="CanvasLayer"]
 offset_left = 632.0
-offset_top = 17.0
-offset_right = 902.0
-offset_bottom = 72.0
+offset_top = 14.0
+offset_right = 932.0
+offset_bottom = 52.0
 theme_override_colors/font_color = Color(1, 0.5, 0.32, 1)
 theme_override_colors/font_shadow_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
@@ -1895,10 +1920,10 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="poweruplabel2" type="Label" parent="CanvasLayer"]
-offset_left = 910.0
-offset_top = 17.0
-offset_right = 1180.0
-offset_bottom = 72.0
+offset_left = 632.0
+offset_top = 54.0
+offset_right = 932.0
+offset_bottom = 92.0
 theme_override_colors/font_color = Color(0.62, 0.78, 1, 1)
 theme_override_colors/font_shadow_color = Color(0.11, 0.05, 0.16, 1)
 theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
@@ -1925,11 +1950,11 @@ wait_time = 0.1
 one_shot = true
 
 [node name="score_texture" type="TextureRect" parent="CanvasLayer"]
-offset_left = 967.0
-offset_top = 600.0
-offset_right = 1287.0
-offset_bottom = 920.0
-scale = Vector2(0.322889, 0.322889)
+offset_left = 944.0
+offset_top = 8.0
+offset_right = 1264.0
+offset_bottom = 328.0
+scale = Vector2(0.24, 0.24)
 texture = ExtResource("14_rw308")
 
 [node name="score" type="Label" parent="CanvasLayer/score_texture"]

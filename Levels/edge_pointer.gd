@@ -4,7 +4,7 @@ extends Control
 
 const PIXEL = 5.0
 const SIZE = 5 #pixels from the tip to the back
-const FREE = Rect2(50, 120, 1180, 540) #where the arrow can be
+const FREE = Rect2(40, 190, 1200, 490) #where the arrow can be, below the bars, score and messages
 const COLOR = Color(1, 0.8, 0.38)
 const DARK = Color(0.11, 0.05, 0.16)
 

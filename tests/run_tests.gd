@@ -534,6 +534,33 @@ func test_map_message_waits_for_the_warning() -> void:
 	hud.get_node("event_timer").timeout.emit()
 	check(hud.get_node("event_announce").text, "later", "text after the warning")
 
+func test_pointer_stays_clear_of_the_hud() -> void:
+	var hud: Node = level.get_node("CanvasLayer")
+	for thing: String in ["stats_panel", "score_panel", "cleave_icon", "event_announce"]:
+		check(EdgePointer.FREE.intersects(hud.get_node(thing).get_rect()), false, "pointer over " + thing)
+
+func test_low_health_turns_the_edges_red() -> void:
+	var edges: CanvasItem = level.get_node("atmosphere/low_health")
+	spawner.stop()
+	await frames(3)
+	check(edges.visible, false, "red with full health")
+	Global.health = 25
+	await frames(60)
+	check(edges.visible, true, "red with 25 health")
+	var weak: float = 0.0
+	for i in 120:
+		await frames(1)
+		weak = maxf(weak, edges.modulate.a)
+	Global.health = 5
+	var strong: float = 0.0
+	for i in 120:
+		await frames(1)
+		strong = maxf(strong, edges.modulate.a)
+	check(strong > weak, true, "stronger with less health")
+	Global.health = 80
+	await frames(60)
+	check(edges.visible, false, "red after healing")
+
 #--- Cleave ---
 
 func test_cleave_hits_everything_in_front() -> void:
