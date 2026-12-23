@@ -1,7 +1,7 @@
 class_name Player
 extends CharacterBody2D
 #Moves the player, attacks with the sword and takes damage.
-#How he looks is in hero.gd, the skill move in cleave.gd
+#How he looks is in hero.gd, the skill moves in cleave.gd and dash.gd
 
 const ATTACK_DELAY = 0.3 #shortest time between two attacks, in seconds. Longer than a swing (hitbox_timer)
 const ATTACK_COST = 5 #energy
@@ -21,6 +21,7 @@ var hit_this_swing: Array[Node2D] = [] #bodies already damaged by the current sw
 var dead: bool = false
 @onready var hero: Hero = $hero
 @onready var cleave: Cleave = $cleave
+@onready var dash: Dash = $dash
 @onready var hitboxes: Array[CollisionShape2D] = [$swordd/sword_hitbox_side_left,
 	$swordd/sword_hitbox_side_right, $swordd/sword_hitbox_up, $swordd/sword_hitbox_down]
 
@@ -46,7 +47,7 @@ func wants_attack(delta: float) -> bool:
 		attack_queued = EARLY_PRESS
 		aim_at_mouse = Input.is_action_just_pressed("mouse left click") and not Global.touch_mode
 	Input.action_release("attack") #so that a click also counts while space is held
-	return attack_queued > 0 and attack_wait <= 0 and not cleave.busy()
+	return attack_queued > 0 and attack_wait <= 0 and not cleave.busy() and not dash.active()
 
 #he keeps facing the way he swings until the swing is over
 func turn(attacking: bool) -> void:
@@ -74,7 +75,8 @@ func face_mouse() -> void:
 	else:
 		hero.face(Vector2(0, signf(to_mouse.y)))
 
-func move(delta: float) -> void:
+#zero when no direction is pressed
+func pressed_direction() -> Vector2:
 	var input: Vector2 = Vector2.ZERO
 	if Input.is_action_pressed("ui_left"):
 		input.x -= 1
@@ -84,7 +86,21 @@ func move(delta: float) -> void:
 		input.y -= 1
 	if Input.is_action_pressed("ui_down"):
 		input.y += 1
-	velocity = input.normalized() * Global.speed
+	return input.normalized()
+
+#where a dash goes
+func wanted_direction() -> Vector2:
+	var input: Vector2 = pressed_direction()
+	return input if input != Vector2.ZERO else hero.facing()
+
+func move(delta: float) -> void:
+	if dash.active():
+		velocity = dash.velocity(delta)
+		$dust_layer/dust.emitting = true
+		move_and_slide()
+		hero.move(velocity, true)
+		return
+	velocity = pressed_direction() * Global.speed
 	if cleave.charging():
 		velocity *= 0.5
 	hero.speed_scale = 3.0 if Global.speed_boosted() else 1.0
@@ -220,7 +236,7 @@ func hit(body: Node2D) -> void:
 		$kill.play()
 
 func take_damage(amount: int) -> void:
-	if dead:
+	if dead or dash.active():
 		return
 	Global.health -= amount
 	$ough.play(0.1)
@@ -229,6 +245,7 @@ func die() -> void:
 	dead = true
 	end_swing()
 	cleave.stop()
+	dash.stop()
 	$dust_layer/dust.emitting = false
 	$no_energy_icon.visible = false
 	$powerup_icon.visible = false

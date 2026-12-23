@@ -86,6 +86,10 @@ func charging() -> bool:
 func busy() -> bool:
 	return aiming or charging()
 
+#it is there from the start, the dash is not
+func locked() -> bool:
+	return false
+
 func ready_to_use() -> bool:
 	return cooldown == 0 and Global.energy >= COST
 

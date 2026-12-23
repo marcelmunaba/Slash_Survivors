@@ -21,7 +21,7 @@
 [ext_resource type="Texture2D" uid="uid://kdxnhp224pru" path="res://assets/tileSets/shadows_recolored.PNG" id="3_r3spg"]
 [ext_resource type="Texture2D" uid="uid://fnde1eb1p4r3" path="res://assets/icons/energy.PNG" id="3_yqy47"]
 [ext_resource type="FontFile" uid="uid://d3pti3a2ynei6" path="res://assets/fonts/04B_30__.TTF" id="5_wep5j"]
-[ext_resource type="PackedScene" path="res://Levels/cleave_icon.tscn" id="cleave_icon"]
+[ext_resource type="PackedScene" path="res://Levels/skill_icon.tscn" id="skill_icon"]
 [ext_resource type="Texture2D" uid="uid://cibf6dj4eqjt8" path="res://assets/icons/healthbar_empty.PNG" id="5_xwjrp"]
 [ext_resource type="Texture2D" uid="uid://dn5rryr4gff4x" path="res://assets/icons/energy_filled.PNG" id="6_6u8o5"]
 [ext_resource type="Texture2D" uid="uid://dr16233wyq63f" path="res://assets/icons/healthbar_filled.PNG" id="6_6uvdc"]
@@ -1901,11 +1901,19 @@ offset_bottom = 1015.0
 scale = Vector2(0.0664247, 0.057307)
 texture = ExtResource("3_yqy47")
 
-[node name="cleave_icon" parent="CanvasLayer" instance=ExtResource("cleave_icon")]
+[node name="cleave_icon" parent="CanvasLayer" instance=ExtResource("skill_icon")]
 offset_left = 8.0
 offset_top = 102.0
 offset_right = 80.0
 offset_bottom = 174.0
+
+[node name="dash_icon" parent="CanvasLayer" instance=ExtResource("skill_icon")]
+offset_left = 176.0
+offset_top = 102.0
+offset_right = 248.0
+offset_bottom = 174.0
+skill_name = "dash"
+key = "E"
 
 [node name="poweruplabel1" type="Label" parent="CanvasLayer"]
 offset_left = 632.0

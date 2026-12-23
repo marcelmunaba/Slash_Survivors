@@ -3,7 +3,6 @@ extends Control
 #With a click or tap, the keys 1 to 3, or left and right and then enter
 
 const FONT = preload("res://assets/fonts/04B_30__.TTF")
-const CleaveIcon = preload("res://Levels/cleave_icon.gd")
 const CARDS = 3
 const CARD = Vector2(320, 360)
 const GAP = 30.0
@@ -99,22 +98,18 @@ func add_card(index: int, place: Vector2) -> void:
 		picture.mouse_filter = MOUSE_FILTER_IGNORE
 		card.add_child(picture)
 	else:
-		var moon: Control = Control.new()
-		moon.position = Vector2((CARD.x - PICTURE) / 2, 28)
-		moon.mouse_filter = MOUSE_FILTER_IGNORE
-		moon.draw.connect(draw_moon.bind(moon))
-		card.add_child(moon)
+		var picture: Control = Control.new()
+		picture.position = Vector2((CARD.x - PICTURE) / 2, 28)
+		picture.mouse_filter = MOUSE_FILTER_IGNORE
+		picture.draw.connect(draw_skill.bind(picture, about.skill))
+		card.add_child(picture)
 	var facts: Array = Upgrades.describe(id)
 	add_text(card, about.title, 155, 40, 32, GOLD)
 	add_text(card, facts[0], 200, 60, 19, CREAM)
-	add_text(card, "%s > %s" % [facts[1], facts[2]], 270, 50, 32, CREAM)
+	add_text(card, "%s > %s" % [facts[1], facts[2]] if facts.size() > 2 else facts[1], 270, 50, 32, CREAM)
 
-func draw_moon(moon: Control) -> void:
-	var pixel: float = PICTURE / CleaveIcon.PIXELS.size()
-	for y in CleaveIcon.PIXELS.size():
-		for x in CleaveIcon.PIXELS[y].length():
-			if CleaveIcon.PIXELS[y][x] == "#":
-				moon.draw_rect(Rect2(Vector2(x, y) * pixel, Vector2(pixel, pixel)), Color(1, 0.88, 0.3))
+func draw_skill(picture: Control, skill: String) -> void:
+	SkillIcon.draw_pixels(picture, SkillIcon.PIXELS[skill], Vector2(PICTURE, PICTURE), PICTURE / 10, SkillIcon.COLORS[skill])
 
 func add_text(card: Control, words: String, top: float, height: float, font_size: int, color: Color) -> void:
 	var label: Label = Label.new()

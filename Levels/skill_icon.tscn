@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3]
 
-[ext_resource type="Script" path="res://Levels/cleave_icon.gd" id="1"]
+[ext_resource type="Script" path="res://Levels/skill_icon.gd" id="1"]
 [ext_resource type="FontFile" uid="uid://d3pti3a2ynei6" path="res://assets/fonts/04B_30__.TTF" id="2"]
 [ext_resource type="Texture2D" uid="uid://fnde1eb1p4r3" path="res://assets/icons/energy.PNG" id="3"]
 
@@ -16,7 +16,7 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
-[node name="cleave_icon" type="Control"]
+[node name="skill_icon" type="Control"]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 72.0

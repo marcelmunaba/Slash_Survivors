@@ -9,6 +9,7 @@ const ENERGY = 1.0 #per second
 const HEALTH = 0.5 #per second
 const MAX_HEALTH = 20
 const COOLDOWN = 4.0 #seconds of the cleave
+const DASH_COOLDOWN = 1.5 #seconds, from the second time on
 #most = how often it can be chosen
 const LIST = {
 	"damage": {"title": "Damage", "icon": "attack_up", "most": 99},
@@ -16,7 +17,8 @@ const LIST = {
 	"health": {"title": "Healing", "icon": "hp", "most": 3},
 	"max_health": {"title": "Max health", "icon": "health_filled", "most": 5},
 	"energy": {"title": "Energy", "icon": "energy", "most": 3},
-	"cooldown": {"title": "Cleave", "icon": "", "most": 5}, #the moon from the cleave button
+	"cooldown": {"title": "Cleave", "icon": "", "skill": "cleave", "most": 5}, #the picture from its button
+	"dash": {"title": "Dash", "icon": "", "skill": "dash", "most": 4}, #the first one unlocks it
 	"speed": {"title": "Speed", "icon": "speed", "most": 4},
 }
 
@@ -42,7 +44,7 @@ static func take(id: String) -> void:
 			Global.base_speed += SPEED
 			Global.speed += SPEED
 
-#a short note, if the title is not enough, then the number now and after it
+#a short note, if the title is not enough, then the number now and after it, or only one text
 static func describe(id: String) -> Array:
 	var now: int = count(id)
 	match id:
@@ -58,6 +60,10 @@ static func describe(id: String) -> Array:
 			return ["Per second", roundi(Player.ENERGY_REGEN + now * ENERGY), roundi(Player.ENERGY_REGEN + (now + 1) * ENERGY)]
 		"cooldown":
 			return ["Cooldown in seconds", roundi(cooldown(now)), roundi(cooldown(now + 1))]
+		"dash":
+			if now == 0:
+				return ["Unharmed through enemies", "New skill"]
+			return ["Cooldown in seconds", String.num(dash_cooldown(now), 1), String.num(dash_cooldown(now + 1), 1)]
 	return ["", Global.base_speed, Global.base_speed + SPEED]
 
 static func percent(share: float) -> String:
@@ -69,3 +75,6 @@ static func energy_cost(times: int) -> float:
 
 static func cooldown(times: int) -> float:
 	return Cleave.COOLDOWN - COOLDOWN * times
+
+static func dash_cooldown(times: int) -> float:
+	return Dash.COOLDOWN - DASH_COOLDOWN * maxi(times - 1, 0)
