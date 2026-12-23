@@ -208,6 +208,36 @@ func test_archer_shoots() -> void:
 	await frames(170)
 	check(Global.health, 95, "health after one arrow")
 
+func test_arrow_hit_is_shown() -> void:
+	spawner.stop()
+	var hits: Callable = func() -> Array: return player.get_children().filter(func(child: Node) -> bool: return child is ArrowHit)
+	player.take_arrow(5, Vector2.RIGHT)
+	check(Global.health, 95, "health")
+	check(hits.call().size(), 1, "effect")
+	check(hits.call()[0].get_child(0).text, "-5", "number")
+	check(player.hero.modulate, ArrowHit.RED, "red flash")
+	await frames(90)
+	check(hits.call().size(), 0, "effect afterwards")
+	check(player.hero.modulate, Color.WHITE, "color afterwards")
+	check(player.get_node("Camera2D").offset, Vector2.ZERO, "camera afterwards")
+
+func test_eyes_are_known_in_every_frame() -> void:
+	var frames_of_hero: SpriteFrames = player.hero.sprite_frames
+	for animation: String in frames_of_hero.get_animation_names():
+		if animation.contains("side") or animation.contains("front"):
+			check(HeroPoses.EYES[animation].size(), frames_of_hero.get_frame_count(animation), "eyes in " + animation)
+
+func test_damage_up_glows() -> void:
+	spawner.stop()
+	await frames(5)
+	check(player.hero.sword.self_modulate, Color.WHITE, "sword without DAMAGE UP")
+	Global.damage += 20
+	await frames(40)
+	check(player.hero.sword.self_modulate.r > 1.5, true, "sword with DAMAGE UP")
+	Global.damage -= 20
+	await frames(40)
+	check(player.hero.sword.self_modulate, Color.WHITE, "sword afterwards")
+
 #as far as the screen shows: wider than high
 func test_archer_range() -> void:
 	player.position = Vector2(600, 400)
@@ -378,7 +408,6 @@ func test_enemy_limits() -> void:
 
 func test_tiers_change_the_map() -> void:
 	var changes: MapChanges = level.get_node("map_changes")
-	check(MapChanges.MESSAGES.size(), spawner.TIERS.size(), "messages")
 	check(MapChanges.LIGHTS.size(), spawner.TIERS.size(), "lights")
 	await frames(5)
 	check(level.get_node("ysort/campfire").visible, true, "campfire at the start")
@@ -389,10 +418,12 @@ func test_tiers_change_the_map() -> void:
 	Global.score = spawner.TIERS[2].score
 	await frames(2)
 	check(changes.get_node("fog").visible, true, "fog in the third tier")
-	check(level.get_node("CanvasLayer/event_announce").text, MapChanges.MESSAGES[2], "message about the fog")
+	check(level.get_node("CanvasLayer/event_announce").visible, false, "message about the fog")
 	check(changes.fence_broken, false, "fence in the third tier")
 	check(level.get_node("ysort/campfire").visible, true, "campfire in the third tier")
 	Global.score = spawner.TIERS[4].score
+	await frames(2)
+	await scene_over()
 	await frames(200)
 	check(changes.fence_broken, true, "fence in the last tier")
 	check(level.get_node("ysort/campfire").visible, false, "campfire in the last tier")
@@ -403,6 +434,55 @@ func test_tiers_change_the_map() -> void:
 		screen.choose(0)
 	await frames(200)
 	check(changes.get_node("light").color.is_equal_approx(MapChanges.LAST_LIGHT), true, "light in endless levels")
+
+func test_fence_scene() -> void:
+	spawner.stop()
+	spawner.set_process(true)
+	var scene: FenceScene = level.get_node("fence_scene")
+	var camera: Camera2D = player.get_node("Camera2D")
+	player.position = Vector2(500, 450)
+	var enemy: Enemy = add_enemy(SOLDIER, Vector2(200, 0))
+	Global.score = spawner.TIERS[3].score
+	await frames(3)
+	check(scene.playing, true, "scene")
+	check(get_tree().paused, true, "game frozen")
+	check(Global.music().can_process(), true, "music during the scene")
+	check(level.get_node("CanvasLayer").visible, false, "bars and buttons during the scene")
+	check(level.get_node("map_changes").fence_broken, false, "fence before the camera is there")
+	var before: Vector2 = enemy.position
+	var broken_in_view: bool = false
+	var seconds: float = 0.0
+	while scene.playing:
+		await get_tree().process_frame
+		seconds += 1.0 / 60
+		if level.get_node("map_changes").fence_broken and not broken_in_view:
+			var current: Camera2D = get_viewport().get_camera_2d()
+			var seen: Rect2 = Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size / current.zoom)
+			seen.position = current.get_screen_center_position() - seen.size / 2
+			check(seen.encloses(MapChanges.GAP), true, "fence on the screen when it breaks")
+			broken_in_view = true
+	check(broken_in_view, true, "fence broke")
+	check(seconds < 6, true, "short")
+	check_near(enemy.position.distance_to(before), 0, 2, "how far the enemy went")
+	var soldiers: Array = get_tree().get_nodes_in_group("soldiers")
+	check(soldiers.size(), FenceScene.SOLDIERS.size(), "soldiers that came in")
+	var places: Array = soldiers.map(func(soldier: Enemy) -> Vector2: return soldier.position)
+	check(places[0].y > -60, true, "the first are inside")
+	check(get_viewport().get_camera_2d(), camera, "camera afterwards")
+	check(get_tree().paused, false, "still frozen")
+	check(level.get_node("CanvasLayer").visible, true, "bars and buttons afterwards")
+	check(level.get_node("map_changes").can_process(), true, "map changes")
+	await frames(240)
+	for i in soldiers.size():
+		check(soldiers[i].position.y > places[i].y + 60, true, "soldier %d goes on to the player" % i)
+
+func test_soldiers_stop_before_a_player_at_the_fence() -> void:
+	spawner.stop()
+	player.position = Vector2(1072, -60)
+	level.get_node("fence_scene").play()
+	await scene_over()
+	for soldier: Enemy in get_tree().get_nodes_in_group("soldiers"):
+		check(soldier.position.y < player.position.y - 60, true, "room for the player")
 
 func test_only_enemies_use_the_broken_fence() -> void:
 	spawner.stop()
@@ -550,15 +630,6 @@ func test_death_ends_the_event() -> void:
 	check(get_tree().get_nodes_in_group("arrow_marks").size(), 0, "marks after death")
 	check(events.is_processing(), false, "more events")
 
-func test_map_message_waits_for_the_warning() -> void:
-	var hud: Node = level.get_node("CanvasLayer")
-	level.get_node("map_events").warn(MapEvents.Kind.ARROWS)
-	var warning: String = hud.get_node("event_announce").text
-	hud.announce_change("later")
-	check(hud.get_node("event_announce").text, warning, "text during the warning")
-	hud.get_node("event_timer").timeout.emit()
-	check(hud.get_node("event_announce").text, "later", "text after the warning")
-
 func test_pointer_stays_clear_of_the_hud() -> void:
 	var hud: Node = level.get_node("CanvasLayer")
 	for thing: String in ["stats_panel", "score_panel", "cleave_icon", "dash_icon", "event_announce"]:
@@ -593,7 +664,12 @@ func reach_endless(endless_level: int) -> Control:
 	Global.score = spawner.TIERS[-1].score + spawner.ENDLESS_STEP * endless_level
 	for i in 3:
 		await get_tree().process_frame
+	await scene_over()
 	return level.get_node("CanvasLayer/level_up")
+
+func scene_over() -> void:
+	while level.get_node("fence_scene").playing:
+		await get_tree().process_frame
 
 func test_level_up_waits_for_a_choice() -> void:
 	var screen: Control = await reach_endless(1)

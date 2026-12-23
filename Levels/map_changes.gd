@@ -3,12 +3,8 @@ extends Node2D
 #The map gets darker with the difficulty: from the third tier on each one changes something for the rest of the run.
 #Nothing has to be put back, a new run loads the level again
 
-signal announced(text: String)
-
 const Dirt = preload("res://Levels/dirt.gd")
 const COLD_FIRE = preload("res://Levels/cold_campfire.tres")
-#shown when the tier with the same index starts. The red sky comes without a text
-const MESSAGES = ["", "", "Fog", "Broken fence", ""]
 #color of the light, by tier. Enemies and powerups are lit too, so it never gets too dark to see them
 const LIGHTS = [Color.WHITE, Color.WHITE, Color(0.86, 0.87, 0.98), Color(0.86, 0.87, 0.98), Color(1, 0.76, 0.72)]
 const LAST_LIGHT = Color(1, 0.7, 0.65) #reached after ENDLESS_LEVELS
@@ -44,11 +40,9 @@ func _process(delta: float) -> void:
 func start_tier(index: int) -> void:
 	match index:
 		2: bring_fog()
-		3: break_fence()
+		3: $"../fence_scene".play() #calls break_fence
 		4: put_out_fires()
 	fade_light(LIGHTS[index])
-	if MESSAGES[index] != "":
-		announced.emit(MESSAGES[index])
 
 func start_endless(endless_level: int) -> void:
 	fade_light(LIGHTS[-1].lerp(LAST_LIGHT, minf(float(endless_level) / ENDLESS_LEVELS, 1)))
@@ -96,7 +90,9 @@ func break_fence() -> void:
 	for x: float in [0.2, 0.5, 0.8]:
 		burst(self, GAP.position + GAP.size * Vector2(x, 1))
 	$crash.play()
-	#the routes can only see the gap once the physics know about it
+	#the routes can only see the gap once the physics know about it, and those stand still while the game is frozen
+	while get_tree().paused:
+		await get_tree().process_frame
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	level.get_node("ysort/routes").update(GAP.grow(80))

@@ -125,6 +125,11 @@ func save() -> void:
 func music() -> AudioStreamPlayer:
 	return $AudioStreamPlayer
 
+#stops the game but not the music, unlike the pause menu
+func freeze(on: bool) -> void:
+	music().process_mode = PROCESS_MODE_ALWAYS if on else PROCESS_MODE_INHERIT
+	get_tree().paused = on
+
 func restart_music() -> void:
 	music().pitch_scale = 1
 	music().play()

@@ -36,13 +36,12 @@ func start_endless(level: int) -> void:
 		open.call_deferred()
 
 func open() -> void:
-	if waiting <= 0 or Global.health <= 0:
+	if waiting <= 0 or Global.health <= 0 or visible or $"../../fence_scene".playing: #it comes after the scene
 		return
 	waiting -= 1
 	ids = Upgrades.pick(CARDS)
 	open_time = 0.0
-	Global.music().process_mode = PROCESS_MODE_ALWAYS #goes on, unlike in the pause menu
-	get_tree().paused = true
+	Global.freeze(true)
 	for card in cards.get_children():
 		card.free()
 	var width: float = ids.size() * (CARD.x + GAP) - GAP
@@ -74,8 +73,7 @@ func choose(index: int) -> void:
 		return
 	Upgrades.take(ids[index])
 	hide()
-	get_tree().paused = false
-	Global.music().process_mode = PROCESS_MODE_INHERIT
+	Global.freeze(false)
 	if waiting > 0:
 		open()
 

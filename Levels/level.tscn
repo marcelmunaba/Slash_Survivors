@@ -1,4 +1,4 @@
-[gd_scene load_steps=88 format=3 uid="uid://dhsfldurgleep"]
+[gd_scene load_steps=89 format=3 uid="uid://dhsfldurgleep"]
 
 [ext_resource type="PackedScene" uid="uid://dyys81ow8472u" path="res://Player/Player.tscn" id="1_elvri"]
 [ext_resource type="Script" path="res://Levels/glow.gd" id="glow_gd"]
@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" path="res://assets/GUI/info.PNG" id="info"]
 [ext_resource type="Texture2D" path="res://assets/GUI/info_hover.PNG" id="info_hover"]
 [ext_resource type="Script" path="res://Levels/level_up.gd" id="level_up"]
+[ext_resource type="Script" path="res://Levels/fence_scene.gd" id="fence_scene"]
 [ext_resource type="Script" path="res://Levels/edge_pointer.gd" id="edge_pointer"]
 [ext_resource type="Shader" path="res://Levels/fog.gdshader" id="fog"]
 [ext_resource type="AudioStream" path="res://assets/Audio/sword_land.wav" id="crash"]
@@ -1759,6 +1760,9 @@ mouse_filter = 2
 stream = ExtResource("crash")
 bus = &"Sfx"
 
+[node name="fence_scene" type="Node2D" parent="."]
+script = ExtResource("fence_scene")
+
 [node name="glows" type="Node2D" parent="."]
 z_index = 4
 
@@ -2534,6 +2538,6 @@ bus = &"Sfx"
 [connection signal="tier_started" from="spawner" to="map_changes" method="start_tier"]
 [connection signal="endless_started" from="spawner" to="map_changes" method="start_endless"]
 [connection signal="endless_started" from="spawner" to="CanvasLayer/level_up" method="start_endless"]
-[connection signal="announced" from="map_changes" to="CanvasLayer" method="announce_change"]
+[connection signal="finished" from="fence_scene" to="CanvasLayer/level_up" method="open"]
 [connection signal="announced" from="map_events" to="CanvasLayer" method="announce_event"]
 [connection signal="timeout" from="CanvasLayer/event_timer" to="CanvasLayer" method="_on_event_timer_timeout"]

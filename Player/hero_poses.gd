@@ -29,6 +29,20 @@ const HANDS = {
 		Vector3(4.5, 23, 0), Vector3(4.5, 24, 10), Vector3(4.5, 23, 0),
 	],
 }
+#The green of his eyes in each frame: x of the left one, x of the right one, then y. From the side he looks to the left
+const EYES = {
+	"cleave_side": [Vector3i(10, 15, 13), Vector3i(9, 14, 14), Vector3i(9, 14, 14), Vector3i(9, 14, 13), Vector3i(9, 14, 12), Vector3i(10, 15, 12)],
+	"cleave_front": [Vector3i(13, 18, 13), Vector3i(14, 19, 14), Vector3i(14, 19, 14), Vector3i(13, 18, 13), Vector3i(12, 17, 12), Vector3i(12, 17, 12)],
+	"attack_front_slash": [Vector3i(13, 18, 11), Vector3i(13, 18, 12), Vector3i(13, 18, 12)],
+	"idle_front": [Vector3i(13, 18, 11), Vector3i(13, 18, 12), Vector3i(13, 18, 12), Vector3i(13, 18, 11)],
+	"run_front": [Vector3i(13, 18, 12), Vector3i(13, 18, 13), Vector3i(13, 18, 12), Vector3i(13, 18, 13)],
+	"walk_front": [Vector3i(13, 18, 11), Vector3i(13, 18, 11), Vector3i(13, 18, 12), Vector3i(13, 18, 11)],
+	"attack_side_slash": [Vector3i(11, 16, 11), Vector3i(11, 16, 12), Vector3i(11, 16, 12)],
+	"idle_side": [Vector3i(11, 16, 11), Vector3i(11, 16, 12), Vector3i(11, 16, 12), Vector3i(11, 16, 11)],
+	"run_side": [Vector3i(9, 14, 11), Vector3i(9, 14, 12), Vector3i(9, 14, 11), Vector3i(9, 14, 12)],
+	"walk_side": [Vector3i(11, 16, 12), Vector3i(11, 16, 12), Vector3i(11, 16, 11), Vector3i(11, 16, 11), Vector3i(11, 16, 12), Vector3i(11, 16, 12), Vector3i(11, 16, 11), Vector3i(11, 16, 11)],
+}
+
 #first entry of each kind of animation in HANDS, matching the frames in Player.tscn
 const FIRST_FRAME = {"idle": 0, "walk": 4, "attack": 8, "run": 11}
 const SIDE_WALK = 16 #walking sideways has more frames, in a row of its own

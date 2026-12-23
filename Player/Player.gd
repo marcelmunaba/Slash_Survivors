@@ -27,6 +27,7 @@ var dead: bool = false
 
 func _ready() -> void:
 	cleave.slashed.connect(_on_cleave_slashed)
+	hero.add_child(BurningEyes.new())
 
 func _process(delta: float) -> void:
 	if dead:
@@ -240,6 +241,13 @@ func take_damage(amount: int) -> void:
 		return
 	Global.health -= amount
 	$ough.play(0.1)
+
+#like take_damage, but easy to notice, because nobody stands next to him
+func take_arrow(amount: int, direction: Vector2) -> void:
+	if dead or dash.active():
+		return
+	take_damage(amount)
+	ArrowHit.show_on(self, amount, direction)
 
 func die() -> void:
 	dead = true

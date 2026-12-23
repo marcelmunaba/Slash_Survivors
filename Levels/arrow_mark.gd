@@ -50,7 +50,7 @@ func land() -> void:
 	edge.modulate = Color(1, 1, 1, 0.6)
 	create_tween().tween_property(edge, "modulate:a", 0.0, 0.25)
 	if player and not player.dead and covers(player.position + FEET):
-		player.take_damage(damage)
+		player.take_arrow(damage, Vector2.DOWN)
 
 func covers(place: Vector2) -> bool:
 	return ((place - position) / RADIUS).length() <= 1
