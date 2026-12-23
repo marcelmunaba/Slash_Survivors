@@ -2534,16 +2534,16 @@ autostart = true
 [node name="map_events" type="Node" parent="."]
 script = ExtResource("map_events")
 
+[node name="game_loaded" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8_frajs")
+bus = &"Sfx"
+
 [node name="opening_scene" type="Node2D" parent="."]
 script = ExtResource("opening_scene")
 
 [node name="sword_draw" type="AudioStreamPlayer" parent="opening_scene"]
 stream = ExtResource("sword_draw")
 volume_db = -6.0
-bus = &"Sfx"
-
-[node name="game_loaded" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("8_frajs")
 bus = &"Sfx"
 
 [connection signal="pressed" from="CanvasLayer/pause" to="." method="_on_pause_pressed"]
