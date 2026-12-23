@@ -129,10 +129,10 @@ func show_hero() -> void:
 	var moves: Array = [
 		["attack", "Basic attack", "%d energy\n\nHits everyone in front." % Player.ATTACK_COST],
 		["sprint", "Sprint", "%d energy per second\n\n%sx speed" % [Player.SPRINT_COST, Player.SPRINT_BOOST]],
-		["cleave", "Cleave", "%d energy\n%d seconds cooldown\n\n%dx damage in a cone\n%d%% lifesteal" % [
+		["cleave", "Cleave", "%d energy\n%ds cooldown\n\n%dx damage in a cone\n%d%% lifesteal" % [
 			Cleave.COST, Cleave.COOLDOWN, Cleave.DAMAGE_TIMES, roundi(Cleave.LIFESTEAL * 100)]],
-		["dash", "Dash", "%d energy\n%d seconds cooldown\n\nNothing can hit you.\nUpgrade only." % [Dash.COST, Dash.COOLDOWN]],
-		["shockwave", "Shockwave", "%d energy\n%d seconds cooldown\n\nStuns for %s seconds.\nUpgrade only." % [Shockwave.COST, Shockwave.COOLDOWN, Shockwave.STUN]]]
+		["dash", "Dash", "%d energy\n%ds cooldown\n\nInvulnerable during the dash.\nUpgrade only." % [Dash.COST, Dash.COOLDOWN]],
+		["shockwave", "Shockwave", "%d energy\n%ds cooldown\n\nKnocks back and stuns surrounding enemies for %s seconds.\nUpgrade only." % [Shockwave.COST, Shockwave.COOLDOWN, Shockwave.STUN]]]
 	for i in moves.size():
 		var snippet: HeroSnippet = HeroSnippet.new()
 		snippet.move = moves[i][0]
@@ -273,7 +273,7 @@ func snippet_card(index: int, count: int, top: float, snippet: Node2D, title: St
 	snippet.position = stage.size / 2
 	stage.add_child(snippet)
 	text(box, title, Rect2(0, PICTURE + 12, width, 40), 28 if count < 5 else 22, GOLD)
-	text(box, about, Rect2(12, PICTURE + 56, width - 24, 485 - top - PICTURE - 60), 19, CREAM).vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	text(box, about, Rect2(12, PICTURE + 56, width - 24, 485 - top - PICTURE - 60), 19 if count < 5 else 17, CREAM).vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	return box
 
 func text(parent: Node, words: String, rect: Rect2, font_size: int, color: Color, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_CENTER) -> Label:
