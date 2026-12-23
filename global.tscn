@@ -8,7 +8,6 @@ script = ExtResource("1_tgbay")
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2_ec2jw")
-autoplay = true
 bus = &"Music"
 
 [connection signal="finished" from="AudioStreamPlayer" to="." method="_on_audio_stream_player_finished"]

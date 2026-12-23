@@ -988,6 +988,9 @@ func test_movement_pad_lets_go_when_paused_or_hidden() -> void:
 func test_menu_intro_plays_once() -> void:
 	var scene: PackedScene = load("res://Levels/main_menu.tscn")
 	Global.intro_played = false
+	var music: AudioStreamPlayer = Global.music()
+	check(music.autoplay, false, "music before the menu")
+	music.stop()
 	var menu: Control = scene.instantiate()
 	add_child(menu)
 	var bg: Node2D = menu.get_node("bg")
@@ -1002,12 +1005,15 @@ func test_menu_intro_plays_once() -> void:
 	check(bg.scale, Vector2(20, 20), "no zoom while it wobbles")
 	check(menu.sword.get_node("dirt").speeds.size() > 0, true, "dirt in the air")
 	check(menu.get_node("sword_land").playing, true, "landing sound")
+	check(music.playing, false, "music before the zoom")
 	await frames(240)
 	check(menu.sword, null, "thrown sword after the intro")
 	check(bg.position, Vector2(640, 360), "background after the intro")
 	check(bg.scale, Vector2(4, 4), "background size after the intro")
 	check(button.modulate.a, 1.0, "menu after the intro")
+	check(music.playing and music.stream == Global.MENU_MUSIC, true, "music after the zoom")
 	menu.free()
+	music.stop()
 	Global.intro_played = false
 	menu = scene.instantiate()
 	add_child(menu)
@@ -1018,6 +1024,7 @@ func test_menu_intro_plays_once() -> void:
 	click.pressed = true
 	get_viewport().push_input(click, true)
 	check(menu.get_node("Button").modulate.a, 1.0, "menu after skipping")
+	check(music.playing, true, "music after skipping")
 	check(menu.get_node("bg").scale, Vector2(4, 4), "background size after skipping")
 	check(menu.get_node("button delay").is_stopped(), true, "play button left alone")
 	menu.free()
