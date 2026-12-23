@@ -113,8 +113,6 @@ func test_hud_shows_the_stats() -> void:
 	var hud: CanvasLayer = level.get_node("CanvasLayer")
 	check(hud.get_node("score_texture/score").text, ": 45", "score")
 	check(hud.get_node("health_bar").value, 60.0, "health bar")
-	check(hud.get_node("poweruplabel1").text, "DAMAGE UP!", "damage label")
-	check(hud.get_node("poweruplabel2").text, "", "speed label")
 
 #--- Enemies ---
 
@@ -359,6 +357,38 @@ func test_powerups() -> void:
 	await frames(2)
 	check(Global.damage, 15, "damage afterwards")
 	check(player.get_node("powerup_icon/both").visible, false, "double icon with one powerup left")
+
+func test_powerup_timers() -> void:
+	var timers: PowerupTimers = level.get_node("CanvasLayer/powerup_timers")
+	check(timers.running(), {}, "timers at the start")
+	pick_up(2)
+	check(timers.running(), {}, "timers after a health powerup")
+	var first: Node2D = pick_up(0)
+	pick_up(1)
+	pick_up(3)
+	await frames(60)
+	check(timers.running().keys().size(), 3, "timers")
+	check_near(timers.running()[0], 9, 0.1, "seconds left")
+	#a second one lasts as long as it says, also when the first is over
+	pick_up(0)
+	check_near(timers.running()[0], 10, 0.1, "seconds left with a second one")
+	check(Global.damage, 55, "damage with two")
+	first._on_buff_timer_timeout()
+	check(Global.damage, 35, "damage with one left")
+	check(timers.running().has(0), true, "timer of the second one")
+
+func test_health_powerup_is_shown() -> void:
+	var hud: CanvasLayer = level.get_node("CanvasLayer")
+	var effects: Callable = func() -> int: return hud.get_children().filter(func(node: Node) -> bool: return node is HealEffect).size()
+	Global.health = 50
+	Global.health += 5
+	check(effects.call(), 0, "effect without a powerup")
+	pick_up(2)
+	check(effects.call(), 1, "effect")
+	await frames(75)
+	check(effects.call(), 0, "effect afterwards")
+	check(hud.get_node("heart").scale.is_equal_approx(hud.heart_size), true, "heart has its usual size")
+	check(hud.get_node("heart").position.is_equal_approx(hud.heart_place), true, "heart is in its place")
 
 func test_speed_up_makes_him_run() -> void:
 	Input.action_press("ui_right")
