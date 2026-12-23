@@ -8,5 +8,5 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	#the delay keeps the key press that paused the game from also ending the pause
-	if $"../pause/delay".is_stopped() and Input.is_action_just_pressed("pause.unpause"):
+	if visible and $"../pause/delay".is_stopped() and Input.is_action_just_pressed("pause.unpause"):
 		$"../.."._on_resume_button_pressed()

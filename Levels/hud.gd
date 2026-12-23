@@ -13,7 +13,11 @@ func _ready() -> void:
 
 func update_stats() -> void:
 	$score_texture/score.text = ": " + str(Global.score)
-	$health_bar/Label.text = str(Global.health) + "%"
+	#percent only makes sense while the bar goes up to 100
+	$health_bar/Label.text = str(Global.health) + ("%" if Global.max_health == 100 else "/" + str(Global.max_health))
+	$health_bar/Label.reset_size()
+	$health_bar/Label.position.x = ($health_bar.size.x - $health_bar/Label.size.x * $health_bar/Label.scale.x) / 2
+	$health_bar.max_value = Global.max_health
 	$health_bar.value = Global.health
 	set_process(true)
 	$poweruplabel1.text = "DAMAGE UP!" if Global.damage_boosted() else ""

@@ -1,4 +1,4 @@
-[gd_scene load_steps=85 format=3 uid="uid://dhsfldurgleep"]
+[gd_scene load_steps=86 format=3 uid="uid://dhsfldurgleep"]
 
 [ext_resource type="PackedScene" uid="uid://dyys81ow8472u" path="res://Player/Player.tscn" id="1_elvri"]
 [ext_resource type="Script" path="res://Levels/glow.gd" id="glow_gd"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://Levels/map_changes.gd" id="map_changes"]
 [ext_resource type="Script" path="res://Levels/map_events.gd" id="map_events"]
 [ext_resource type="Script" path="res://Levels/low_health.gd" id="low_health"]
+[ext_resource type="Script" path="res://Levels/level_up.gd" id="level_up"]
 [ext_resource type="Script" path="res://Levels/edge_pointer.gd" id="edge_pointer"]
 [ext_resource type="Shader" path="res://Levels/fog.gdshader" id="fog"]
 [ext_resource type="AudioStream" path="res://assets/Audio/sword_land.wav" id="crash"]
@@ -2289,6 +2290,40 @@ offset_bottom = 720.0
 mouse_filter = 2
 script = ExtResource("edge_pointer")
 
+[node name="level_up" type="Control" parent="CanvasLayer"]
+visible = false
+texture_filter = 1
+offset_right = 1280.0
+offset_bottom = 720.0
+script = ExtResource("level_up")
+
+[node name="shade" type="ColorRect" parent="CanvasLayer/level_up"]
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.1, 0.055, 0.15, 0.8)
+
+[node name="title" type="Label" parent="CanvasLayer/level_up"]
+offset_top = 90.0
+offset_right = 1280.0
+offset_bottom = 150.0
+theme_override_colors/font_color = Color(1, 0.8, 0.38, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("5_wep5j")
+theme_override_font_sizes/font_size = 56
+text = "LEVEL UP!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="cards" type="Control" parent="CanvasLayer/level_up"]
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+
+[node name="sound" type="AudioStreamPlayer" parent="CanvasLayer/level_up"]
+stream = ExtResource("8_frajs")
+bus = &"Sfx"
+
 [node name="ysort" type="Node2D" parent="."]
 y_sort_enabled = true
 
@@ -2477,6 +2512,7 @@ bus = &"Sfx"
 [connection signal="announced" from="spawner" to="CanvasLayer" method="announce"]
 [connection signal="tier_started" from="spawner" to="map_changes" method="start_tier"]
 [connection signal="endless_started" from="spawner" to="map_changes" method="start_endless"]
+[connection signal="endless_started" from="spawner" to="CanvasLayer/level_up" method="start_endless"]
 [connection signal="announced" from="map_changes" to="CanvasLayer" method="announce_change"]
 [connection signal="announced" from="map_events" to="CanvasLayer" method="announce_event"]
 [connection signal="timeout" from="CanvasLayer/event_timer" to="CanvasLayer" method="_on_event_timer_timeout"]

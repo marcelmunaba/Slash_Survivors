@@ -3,15 +3,16 @@ extends Node
 
 signal stats_changed #health, energy, score, damage or speed
 
-const MAX_HEALTH = 100
+const MAX_HEALTH = 100 #at the start
 const MAX_ENERGY = 100
 const MAX_SPEED = 500
 const START_DAMAGE = 15
 const START_SPEED = 150
 
+var max_health: int = MAX_HEALTH #goes up with an upgrade
 var health: int = MAX_HEALTH:
 	set(value):
-		health = clampi(value, 0, MAX_HEALTH)
+		health = clampi(value, 0, max_health)
 		stats_changed.emit()
 var energy: int = MAX_ENERGY:
 	set(value):
@@ -33,6 +34,7 @@ var speed: int = START_SPEED:
 var base_damage: int = START_DAMAGE #goes up with the difficulty
 var base_speed: int = START_SPEED
 var rate: int = 1 #energy rate
+var upgrades: Dictionary = {} #chosen at a level up: how often, see upgrades.gd
 var high_score: int = 0
 var first_run: bool = true #nobody played here yet, so the information page comes before the run
 var before_run: bool = false #the information page was opened on the way to a run, not from the menu
@@ -79,12 +81,14 @@ func speed_boosted() -> bool:
 func reset() -> void:
 	base_speed = START_SPEED
 	base_damage = START_DAMAGE
-	health = MAX_HEALTH
+	max_health = MAX_HEALTH
+	health = max_health
 	energy = MAX_ENERGY
 	damage = base_damage
 	speed = base_speed
 	score = 0
 	rate = 1
+	upgrades.clear()
 
 func set_mouse_attack(enabled: bool) -> void:
 	for event in InputMap.action_get_events("attack"):

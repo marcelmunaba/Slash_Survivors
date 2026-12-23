@@ -12,7 +12,7 @@ const COOLDOWN = 30.0
 const WINDUP = 0.7 #seconds of charging before the slash
 const NOTE_TIME = 0.9 #seconds the reason why it can't be used, or the healing, stays visible
 const DAMAGE_TIMES = 3 #times the sword's damage
-const LIFESTEAL = 0.3 #share of the health that the enemies lose
+const LIFESTEAL = 0.1 #share of the health that the enemies lose
 const HEAL_COLOR = Color(0.5, 0.95, 0.45)
 const DENY_COLOR = Color(1, 0.42, 0.36)
 const TIP = Vector2(-50, 0) #the cone starts a bit behind the player, so that it is as wide as him where he stands
@@ -148,7 +148,7 @@ func start_charging() -> void:
 		deny_energy()
 		return
 	Global.energy -= COST
-	cooldown = COOLDOWN
+	cooldown = Upgrades.cooldown(Upgrades.count("cooldown"))
 	charge = 0.0
 
 func slash() -> void:
@@ -189,7 +189,7 @@ func heal() -> void:
 	if amount <= 0 or Global.health <= 0: #too late when he is dead
 		return
 	healed += amount
-	if Global.health < Global.MAX_HEALTH:
+	if Global.health < Global.max_health:
 		Global.health += amount
 		show_text("+" + str(healed), -100, HEAL_COLOR)
 

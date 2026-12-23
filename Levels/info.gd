@@ -179,7 +179,7 @@ func show_waves() -> void:
 		row.color = SHADE if y == 0 else CARD
 		for x in rows[y].size():
 			text(row, str(rows[y][x]), Rect2(x * WIDTH / 5, 0, WIDTH / 5, 50), 17 if y == 0 else 24, GOLD if y == 0 or x == 0 else CREAM)
-	text($page, "Each step also changes the map. After the last one, enemies get stronger every %d points." % Spawner.ENDLESS_STEP,
+	text($page, "Each step also changes the map. After the last one, every %d points make enemies stronger and let you choose an upgrade." % Spawner.ENDLESS_STEP,
 		Rect2(40, 415, WIDTH - 80, 70), 20, CREAM)
 
 func show_events() -> void:
