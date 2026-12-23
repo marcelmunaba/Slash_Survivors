@@ -204,6 +204,7 @@ func show_events() -> void:
 		var snippet: EnemySnippet = EnemySnippet.new(soldier)
 		snippet.steps = [["walk_side", -1, EnemySnippet.WALK_TIME]]
 		soldier.free()
+		Soldier.heat(snippet.sprite)
 		snippet.position = Vector2(i * 70 - 70, (i % 2) * 20 - 10)
 		ambush.add_child(snippet)
 	var supplies: Node2D = Node2D.new()

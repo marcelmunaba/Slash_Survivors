@@ -11,9 +11,9 @@ const FIRST_PAUSE = 35.0 #seconds before the first warning
 const PAUSE = 42.0 #seconds between two events
 const WARNING = 3.0
 const TIMES = [12.0, 12.0, 20.0] #seconds, by kind
-#an ambush: a line of fast soldiers from one side. More of them in every tier
+#an ambush: a line of fast soldiers with burning eyes from one side. More of them in every tier
 const AMBUSH_SIZE = 5
-const AMBUSH_SPEED = 85.0
+const AMBUSH_SPEED = 110.0
 const SIDES = {
 	"left": [Vector2(-24, 290), Vector2(-24, 350), Vector2(-24, 410), Vector2(-24, 470), Vector2(-24, 530), Vector2(-24, 590)],
 	"right": [Vector2(1262, 550), Vector2(1262, 610), Vector2(1262, 670), Vector2(1262, 730), Vector2(1262, 790), Vector2(1262, 850)],
@@ -135,7 +135,7 @@ func send_ambush() -> void:
 		var place: Vector2 = places[left_to_come % places.size()]
 		if left_to_come >= places.size():
 			place += Vector2(30, 0) if side == "south" else Vector2(0, 30)
-		spawner.add_soldier(place).speed = AMBUSH_SPEED
+		spawner.add_soldier(place).rush(AMBUSH_SPEED)
 
 func shoot_volley() -> void:
 	add_mark(player.position + ArrowMark.FEET)

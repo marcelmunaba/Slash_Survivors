@@ -533,6 +533,9 @@ func test_ambush() -> void:
 		await frames(2)
 		var soldiers: Array = get_tree().get_nodes_in_group("soldiers")
 		check(soldiers.size(), MapEvents.AMBUSH_SIZE, "soldiers from the " + side)
+		for soldier: Soldier in soldiers:
+			check(soldier.eyes != null and soldier.eyes.burning, true, "burning eyes")
+			check(soldier.speed, MapEvents.AMBUSH_SPEED, "speed")
 		var before: Array = soldiers.map(func(soldier: Enemy) -> float: return soldier.position.distance_to(player.position))
 		await frames(120)
 		for i in soldiers.size():
@@ -540,6 +543,14 @@ func test_ambush() -> void:
 			soldiers[i].free()
 		events.finish()
 		check(spawner.get_node("enemy_spawn_1").paused, false, "usual soldiers go on")
+	var usual: Soldier = spawner.add_soldier(Vector2(5000, 6000))
+	check(usual.eyes, null, "eyes of the usual soldiers")
+	usual.rush(MapEvents.AMBUSH_SPEED)
+	for animation: String in Soldier.EYES:
+		check(Soldier.EYES[animation].size(), usual.sprite.sprite_frames.get_frame_count(animation), "eyes in " + animation)
+	usual.die()
+	check(usual.eyes.burning, false, "eyes after he died")
+	usual.free()
 	#never more than the limit, the others wait for room
 	for i in spawner.MAX_SOLDIERS - 2:
 		spawner.add_soldier(Vector2(5000 + i * 100, 5000))
