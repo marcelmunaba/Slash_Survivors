@@ -5,8 +5,6 @@ const BAR_MIDDLE = Vector2(160, 156.5) #in the pictures of the bars
 const ENERGY_SPEED = 40.0 #per second, how fast the bar follows when a lot changes at once
 
 var shown_energy: float = Global.energy
-var event_shown: bool = false #the warning of an event can be read
-var next_change: String = ""
 
 func _ready() -> void:
 	Global.stats_changed.connect(update_stats)
@@ -46,17 +44,6 @@ func announce(text: String, color: Color) -> void:
 
 #what happens on the map, at the top so that both messages can be read
 func announce_event(text: String) -> void:
-	event_shown = true
-	show_event(text)
-
-#a change of the map can wait until the warning of an event was read
-func announce_change(text: String) -> void:
-	if event_shown:
-		next_change = text
-	else:
-		show_event(text)
-
-func show_event(text: String) -> void:
 	$event_announce.text = text
 	$event_announce.visible = true
 	$event_timer.start()
@@ -66,7 +53,3 @@ func _on_announce_timer_timeout() -> void:
 
 func _on_event_timer_timeout() -> void:
 	$event_announce.visible = false
-	event_shown = false
-	if next_change != "":
-		show_event(next_change)
-		next_change = ""

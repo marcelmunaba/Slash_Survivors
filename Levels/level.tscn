@@ -2539,6 +2539,5 @@ bus = &"Sfx"
 [connection signal="endless_started" from="spawner" to="map_changes" method="start_endless"]
 [connection signal="endless_started" from="spawner" to="CanvasLayer/level_up" method="start_endless"]
 [connection signal="finished" from="fence_scene" to="CanvasLayer/level_up" method="open"]
-[connection signal="announced" from="map_changes" to="CanvasLayer" method="announce_change"]
 [connection signal="announced" from="map_events" to="CanvasLayer" method="announce_event"]
 [connection signal="timeout" from="CanvasLayer/event_timer" to="CanvasLayer" method="_on_event_timer_timeout"]

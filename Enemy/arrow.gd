@@ -27,5 +27,5 @@ func _physics_process(delta: float) -> void:
 func _on_area_entered(area: Area2D) -> void:
 	if is_queued_for_deletion():
 		return
-	area.get_parent().take_damage(damage)
+	area.get_parent().take_arrow(damage, direction)
 	queue_free()
