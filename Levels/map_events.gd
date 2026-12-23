@@ -60,6 +60,7 @@ func _process(delta: float) -> void:
 func stop() -> void:
 	finish()
 	set_process(false)
+	$arrow_rain.stop()
 	for mark in get_tree().get_nodes_in_group("arrow_marks"):
 		mark.queue_free()
 
@@ -137,7 +138,9 @@ func send_ambush() -> void:
 			place += Vector2(30, 0) if side == "south" else Vector2(0, 30)
 		spawner.add_soldier(place).speed = AMBUSH_SPEED
 
+#one sound for all: far bows, then the arrows come down when the marks are full
 func shoot_volley() -> void:
+	$arrow_rain.play()
 	add_mark(player.position + ArrowMark.FEET)
 	for i in VOLLEY_SIZE - 1 + maxi(spawner.tier_index, 0):
 		var place: Vector2 = player.position + Vector2.from_angle(randf() * TAU) * randf_range(80, VOLLEY_RANGE)

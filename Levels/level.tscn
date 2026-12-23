@@ -1,4 +1,4 @@
-[gd_scene load_steps=89 format=3 uid="uid://dhsfldurgleep"]
+[gd_scene load_steps=90 format=3 uid="uid://dhsfldurgleep"]
 
 [ext_resource type="PackedScene" uid="uid://dyys81ow8472u" path="res://Player/Player.tscn" id="1_elvri"]
 [ext_resource type="Script" path="res://Levels/glow.gd" id="glow_gd"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://Levels/map_changes.gd" id="map_changes"]
 [ext_resource type="Script" path="res://Levels/map_events.gd" id="map_events"]
 [ext_resource type="Script" path="res://Levels/low_health.gd" id="low_health"]
+[ext_resource type="AudioStream" path="res://assets/Audio/arrow_rain.wav" id="arrow_rain"]
 [ext_resource type="Texture2D" path="res://assets/GUI/info.PNG" id="info"]
 [ext_resource type="Texture2D" path="res://assets/GUI/info_hover.PNG" id="info_hover"]
 [ext_resource type="Script" path="res://Levels/level_up.gd" id="level_up"]
@@ -2531,6 +2532,12 @@ autostart = true
 
 [node name="map_events" type="Node" parent="."]
 script = ExtResource("map_events")
+
+[node name="arrow_rain" type="AudioStreamPlayer" parent="map_events"]
+stream = ExtResource("arrow_rain")
+volume_db = -4.0
+max_polyphony = 2
+bus = &"Sfx"
 
 [node name="game_loaded" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("8_frajs")
