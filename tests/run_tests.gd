@@ -1043,8 +1043,17 @@ func test_runs_have_their_own_music() -> void:
 	music.pitch_scale = 0.6
 	Global.play_music(Global.MENU_MUSIC)
 	check(music.stream, Global.MENU_MUSIC, "music of the menu")
+	check(music.volume_db < -40, true, "starts softly")
+	await frames(75)
+	check(music.volume_db > -12 and music.volume_db < -2, true, "getting louder")
+	await frames(100)
+	check_near(music.volume_db, 0.0, 0.01, "full volume")
+	Global.play_music(Global.MENU_MUSIC)
+	await frames(5)
 	check(music.pitch_scale, 1.0, "speed after dying")
 	Global.play_music(Global.RUN_MUSIC)
+	await frames(5)
+	check_near(music.volume_db, 0.0, 0.01, "the run starts at full volume")
 
 func test_info_page() -> void:
 	Global.first_run = true
