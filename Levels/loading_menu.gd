@@ -58,6 +58,7 @@ func _process(_delta: float) -> void:
 		return
 	#just_pressed also catches clicks shorter than one frame
 	if Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("mouse left click"):
+		Global.opening = true
 		get_tree().change_scene_to_packed(loaded[-1])
 
 func _on_flashing_timer_timeout() -> void:

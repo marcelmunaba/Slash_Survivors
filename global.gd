@@ -44,6 +44,7 @@ var first_run: bool = true #nobody played here yet, so the information page come
 var before_run: bool = false #the information page was opened on the way to a run, not from the menu
 var save_path: String = "user://highscore.cfg"
 var intro_played: bool = false #the menu zooms out from the sword only when the game starts
+var opening: bool = false #the next run starts with the scene at the house, not after a retry
 var fade: Tween #of the menu music
 var mobile: bool = false #on a phone or tablet, as an app or in the browser
 #In touch mode a tap anywhere would also count as a mouse click, so only the touch button attacks
