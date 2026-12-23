@@ -8,6 +8,7 @@ const FRONT_WIDTH = 30.0 #less than this to the side when he dies: he is seen fr
 const ROUTE_TIME = 0.25 #seconds between two looks for a route
 const CORNER_REACHED = 4.0 #pixels
 const PUSH_TIME = 0.3 #seconds that he slides after a push
+const ELITE_SPEED = 110.0 #the player walks at 150
 const GUARD_RANGE = 230.0 #a guard attacks when the player is closer
 
 var speed: float = 60.0 #pixels per second
@@ -27,6 +28,14 @@ var push: Vector2 = Vector2.ZERO #speed after a shockwave, gets slower
 var push_slowdown: float = 0.0
 var weight: float = 1.0 #heavier ones slide less far
 var head: float = 42.0 #how high over the middle of the picture the stars are
+#an elite is faster, with burning eyes and a glowing weapon, like the hero with DAMAGE UP
+var elite: bool = false
+var elite_pictures: SpriteFrames
+var eye_places: Dictionary #like HeroPoses.EYES
+var pixel: float = 10.0 #size of one pixel in his pictures
+var frame_size: Vector2
+var step_speed: float = 1.0 #how fast his legs move
+var eyes: BurningEyes #only of an elite
 @onready var routes: EnemyRoutes = $"../routes"
 @onready var collision: CollisionShape2D = $CollisionShape2D
 @onready var player: Node2D = $"../Player"
@@ -49,6 +58,16 @@ func _physics_process(delta: float) -> void:
 		else:
 			walk(delta)
 	move_and_slide() #also pushes him out of others while he stands still
+
+#can be called before he is in the scene
+func become_elite() -> void:
+	elite = true
+	step_speed = ELITE_SPEED / speed
+	speed = ELITE_SPEED
+	var picture: AnimatedSprite2D = $AnimatedSprite2D
+	picture.sprite_frames = elite_pictures
+	eyes = BurningEyes.new(eye_places, pixel, frame_size)
+	picture.add_child(eyes)
 
 #true while an attack has to be finished, even if the player is gone
 func attacking() -> bool:
@@ -109,6 +128,7 @@ func show_walk(to_target: Vector2, side_height: float) -> void:
 	if absf(to_target.y) >= side_height:
 		view = "back" if to_target.y < 0 else "front"
 	sprite.flip_h = view == "side" and to_target.x >= 0 #the art faces left
+	sprite.speed_scale = step_speed
 	sprite.play("walk_" + view)
 
 func take_damage(amount: int) -> void:
@@ -129,6 +149,9 @@ func flash() -> void:
 #he disappears when death_timer runs out
 func die() -> void:
 	dead = true
+	sprite.speed_scale = 1
+	if elite:
+		eyes.burning = false
 	$attack_timer.stop()
 	$CollisionShape2D.set_deferred("disabled", true)
 	$death_timer.start()

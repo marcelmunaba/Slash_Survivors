@@ -532,33 +532,60 @@ func test_ambush() -> void:
 		events.start()
 		await frames(2)
 		var soldiers: Array = get_tree().get_nodes_in_group("soldiers")
-		check(soldiers.size(), MapEvents.AMBUSH_SIZE, "soldiers from the " + side)
-		for soldier: Soldier in soldiers:
-			check(soldier.eyes != null and soldier.eyes.burning, true, "burning eyes")
-			check(soldier.speed, MapEvents.AMBUSH_SPEED, "speed")
-		var before: Array = soldiers.map(func(soldier: Enemy) -> float: return soldier.position.distance_to(player.position))
+		var archers: Array = get_tree().get_nodes_in_group("archers")
+		check(soldiers.size(), MapEvents.AMBUSH_SOLDIERS, "soldiers from the " + side)
+		check(archers.size(), MapEvents.AMBUSH_ARCHERS, "archers from the " + side)
+		var group: Array = soldiers + archers
+		for enemy: Enemy in group:
+			check(enemy.elite and enemy.eyes.burning, true, "burning eyes")
+			check(enemy.speed, Enemy.ELITE_SPEED, "speed")
+		var before: Array = group.map(func(enemy: Enemy) -> float: return enemy.position.distance_to(player.position))
 		await frames(120)
-		for i in soldiers.size():
-			check(soldiers[i].position.distance_to(player.position) < before[i] - 60, true, "soldier from the %s gets closer" % side)
-			soldiers[i].free()
+		for i in group.size():
+			var closer: bool = group[i].position.distance_to(player.position) < before[i] - 60
+			check(closer or group[i].in_reach, true, "%s from the %s gets closer" % [group[i].name, side])
+			group[i].free()
 		events.finish()
 		check(spawner.get_node("enemy_spawn_1").paused, false, "usual soldiers go on")
-	var usual: Soldier = spawner.add_soldier(Vector2(5000, 6000))
-	check(usual.eyes, null, "eyes of the usual soldiers")
-	usual.rush(MapEvents.AMBUSH_SPEED)
-	for animation: String in Soldier.EYES:
-		check(Soldier.EYES[animation].size(), usual.sprite.sprite_frames.get_frame_count(animation), "eyes in " + animation)
-	usual.die()
-	check(usual.eyes.burning, false, "eyes after he died")
-	usual.free()
 	#never more than the limit, the others wait for room
 	for i in spawner.MAX_SOLDIERS - 2:
 		spawner.add_soldier(Vector2(5000 + i * 100, 5000))
+	for i in spawner.MAX_ARCHERS - 1:
+		spawner.add_archer(Vector2(5000 + i * 100, 6000))
 	events.warn(MapEvents.Kind.AMBUSH)
 	events.start()
 	await frames(3)
 	check(get_tree().get_nodes_in_group("soldiers").size(), spawner.MAX_SOLDIERS, "soldiers when it is crowded")
-	check(events.left_to_come, MapEvents.AMBUSH_SIZE - 2, "soldiers that wait")
+	check(get_tree().get_nodes_in_group("archers").size(), spawner.MAX_ARCHERS, "archers when it is crowded")
+	check(events.soldiers_to_come, MapEvents.AMBUSH_SOLDIERS - 2, "soldiers that wait")
+	check(events.archers_to_come, MapEvents.AMBUSH_ARCHERS - 1, "archers that wait")
+
+func test_elites() -> void:
+	for scene: PackedScene in [spawner.SOLDIER, ARCHER]:
+		var usual: Enemy = add_enemy(scene, Vector2(5000, 5000))
+		check(usual.eyes, null, "eyes of a usual enemy")
+		usual.free()
+		var elite: Enemy = add_enemy(scene, Vector2(-450, 60))
+		elite.become_elite()
+		for animation: String in elite.sprite.sprite_frames.get_animation_names():
+			if animation.contains("dead") or animation.contains("back"):
+				continue
+			check(elite.eye_places[animation].size(), elite.sprite.sprite_frames.get_frame_count(animation), "eyes in " + animation)
+		await frames(3)
+		check(elite.sprite.speed_scale > 1, true, "faster legs")
+		elite.attack()
+		check(elite.sprite.speed_scale, 1.0, "speed of the attack")
+		elite.die()
+		check(elite.eyes.burning, false, "eyes after he died")
+		elite.free()
+
+func test_elite_arrow() -> void:
+	var archer: Enemy = add_enemy(ARCHER, Vector2(-250, 60))
+	archer.become_elite()
+	archer._on_damage_rate_timeout()
+	var arrows: Array = level.get_node("ysort").get_children().filter(func(node: Node) -> bool: return node is Arrow)
+	check(arrows.size(), 1, "arrows")
+	check(arrows[0].speed, Arrow.ELITE_SPEED, "speed of the arrow")
 
 func test_arrow_rain_can_be_dodged() -> void:
 	var events: MapEvents = level.get_node("map_events")
