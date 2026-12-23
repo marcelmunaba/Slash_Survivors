@@ -148,14 +148,30 @@ func show_enemies() -> void:
 		[Spawner.SOLDIER, "Soldier", last.soldier_health, 0, "Dodge when he lights up."],
 		[Spawner.ARCHER, "Archer", 0, 0, "Dies in one hit."],
 		[Spawner.MINI_BOSS, "Commander", last.boss_health, last.boss_damage, "Back off when his sword glows."]]
+	var cards: int = kinds.size() + 1
 	for i in kinds.size():
 		var enemy: Enemy = kinds[i][0].instantiate()
-		var stats: String = "Health %s\nDamage %s\nSpeed %d\nPoints %d, energy +%d" % [
+		var stats: String = "Health %s\nDamage %s\nSpeed %d\nPoints %d\nEnergy +%d" % [
 			growing(enemy.health, kinds[i][2]), growing(enemy.damage, kinds[i][3]), enemy.speed, enemy.points, enemy.kill_energy]
 		var snippet: EnemySnippet = EnemySnippet.new(enemy)
 		enemy.free()
-		snippet_card(i, 3, 5, snippet, kinds[i][1], stats + "\n\n" + kinds[i][4])
+		snippet_card(i, cards, 5, snippet, kinds[i][1], stats + "\n\n" + kinds[i][4])
 		snippet.scale = Vector2.ONE * 1.45
+	snippet_card(cards - 1, cards, 5, elites([Spawner.SOLDIER, Spawner.ARCHER], 45), "Elites",
+		"Soldiers and archers\nSpeed %d\nFaster arrows\n\nCome in an ambush." % Enemy.ELITE_SPEED)
+
+#walking next to each other, two times gap apart
+func elites(scenes: Array, gap: float) -> Node2D:
+	var group: Node2D = Node2D.new()
+	for i in scenes.size():
+		var enemy: Enemy = scenes[i].instantiate()
+		enemy.become_elite()
+		var snippet: EnemySnippet = EnemySnippet.new(enemy)
+		snippet.steps = [["walk_side", -1, EnemySnippet.WALK_TIME]]
+		enemy.free()
+		snippet.position = Vector2((i * 2 - scenes.size() + 1) * gap, (i % 2) * 20 - 10)
+		group.add_child(snippet)
+	return group
 
 #a number that gets higher during a run
 func growing(first: int, last: int) -> String:
@@ -198,14 +214,6 @@ func show_waves() -> void:
 		Rect2(40, 415, WIDTH - 80, 70), 20, CREAM)
 
 func show_events() -> void:
-	var ambush: Node2D = Node2D.new()
-	for i in 3:
-		var soldier: Enemy = Spawner.SOLDIER.instantiate()
-		var snippet: EnemySnippet = EnemySnippet.new(soldier)
-		snippet.steps = [["walk_side", -1, EnemySnippet.WALK_TIME]]
-		soldier.free()
-		snippet.position = Vector2(i * 70 - 70, (i % 2) * 20 - 10)
-		ambush.add_child(snippet)
 	var supplies: Node2D = Node2D.new()
 	var crate: Node = SUPPLY_CRATE.instantiate()
 	for part: String in ["glow", "picture"]:
@@ -217,7 +225,7 @@ func show_events() -> void:
 	var arrows: ArrowSnippet = ArrowSnippet.new()
 	arrows.scale = Vector2.ONE * 0.8 #four cards are narrow
 	var events: Array = [
-		[ambush, "Ambush", "Fast soldiers"],
+		[elites([Spawner.ARCHER, Spawner.SOLDIER, Spawner.SOLDIER], 38), "Ambush", "Elite soldiers and archers"],
 		[arrows, "Arrow rain", "%d damage\n\nAvoid the red" % MapEvents.ARROW_DAMAGE],
 		[supplies, "Supply drop", "Guarded by a knight\n\nTwo powerups\n\n%d seconds" % MapEvents.TIMES[MapEvents.Kind.SUPPLIES]],
 		[upgrade_cards(), "Upgrade", "Pick 1 of 3\n\nEvery %d points after %d" % [

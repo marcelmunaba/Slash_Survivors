@@ -21,6 +21,7 @@ const WALL_RIGHT = [Vector2(303, -3), Vector2(376, -3), Vector2(450, 26), Vector
 
 var foggy: bool = false
 var fence_broken: bool = false
+var house_hit: bool = false #by the flaming arrows
 @onready var level: Node = get_parent()
 
 #the fog is drawn invisibly once: the web build stops for a moment when it sees a new shader
@@ -45,6 +46,9 @@ func start_tier(index: int) -> void:
 	fade_light(LIGHTS[index])
 
 func start_endless(endless_level: int) -> void:
+	if not house_hit:
+		house_hit = true
+		$"../house_scene".play()
 	fade_light(LIGHTS[-1].lerp(LAST_LIGHT, minf(float(endless_level) / ENDLESS_LEVELS, 1)))
 
 func fade_light(color: Color) -> void:

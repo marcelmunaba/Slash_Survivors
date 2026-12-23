@@ -11,9 +11,9 @@ const FIRST_PAUSE = 35.0 #seconds before the first warning
 const PAUSE = 42.0 #seconds between two events
 const WARNING = 3.0
 const TIMES = [12.0, 12.0, 20.0] #seconds, by kind
-#an ambush: a line of fast soldiers from one side. More of them in every tier
-const AMBUSH_SIZE = 5
-const AMBUSH_SPEED = 85.0
+#an ambush: a line of elites from one side. More soldiers in every tier
+const AMBUSH_SOLDIERS = 3
+const AMBUSH_ARCHERS = 2
 const SIDES = {
 	"left": [Vector2(-24, 290), Vector2(-24, 350), Vector2(-24, 410), Vector2(-24, 470), Vector2(-24, 530), Vector2(-24, 590)],
 	"right": [Vector2(1262, 550), Vector2(1262, 610), Vector2(1262, 670), Vector2(1262, 730), Vector2(1262, 790), Vector2(1262, 850)],
@@ -36,7 +36,8 @@ var time: float = FIRST_PAUSE #left in this phase
 var kind: Kind
 var next_kinds: Array = [] #so that every kind comes before one comes again
 var side: String
-var left_to_come: int = 0 #soldiers of the ambush
+var soldiers_to_come: int = 0 #of the ambush
+var archers_to_come: int = 0
 var volley_time: float = 0.0
 var crate: SupplyCrate
 @onready var level: Node = get_parent()
@@ -60,6 +61,7 @@ func _process(delta: float) -> void:
 func stop() -> void:
 	finish()
 	set_process(false)
+	$arrow_rain.stop()
 	for mark in get_tree().get_nodes_in_group("arrow_marks"):
 		mark.queue_free()
 
@@ -98,7 +100,8 @@ func start() -> void:
 	match kind:
 		Kind.AMBUSH:
 			pointer.clear()
-			left_to_come = AMBUSH_SIZE + maxi(spawner.tier_index, 0)
+			soldiers_to_come = AMBUSH_SOLDIERS + maxi(spawner.tier_index, 0)
+			archers_to_come = AMBUSH_ARCHERS
 		Kind.ARROWS:
 			volley_time = 0.0
 		Kind.SUPPLIES:
@@ -120,24 +123,31 @@ func run(delta: float) -> void:
 func finish() -> void:
 	phase = Phase.PAUSE
 	time = PAUSE
-	left_to_come = 0
+	soldiers_to_come = 0
+	archers_to_come = 0
 	spawner.hold_soldiers(false)
 	pointer.clear()
 	if is_instance_valid(crate):
 		crate.queue_free()
 
 #as many as there is room for, the others follow
+#the archers at the ends of the line, the soldiers between them
 func send_ambush() -> void:
-	while left_to_come > 0 and not spawner.is_full("soldiers"):
-		left_to_come -= 1
-		var places: Array = SIDES[side]
-		#a second line behind the first one
-		var place: Vector2 = places[left_to_come % places.size()]
-		if left_to_come >= places.size():
-			place += Vector2(30, 0) if side == "south" else Vector2(0, 30)
-		spawner.add_soldier(place).speed = AMBUSH_SPEED
+	var places: Array = SIDES[side]
+	while archers_to_come > 0 and not spawner.is_full("archers"):
+		archers_to_come -= 1
+		spawner.add_archer(places[0 if archers_to_come == 0 else -1]).become_elite()
+	while soldiers_to_come > 0 and not spawner.is_full("soldiers"):
+		soldiers_to_come -= 1
+		var between: int = places.size() - 2
+		#every further line behind the one before
+		var back: Vector2 = Vector2(30, 0) if side == "south" else Vector2(0, 30)
+		var place: Vector2 = places[1 + soldiers_to_come % between]
+		spawner.add_soldier(place + back * floori(soldiers_to_come / float(between))).become_elite()
 
+#one sound for all: far bows, then the arrows come down when the marks are full
 func shoot_volley() -> void:
+	$arrow_rain.play()
 	add_mark(player.position + ArrowMark.FEET)
 	for i in VOLLEY_SIZE - 1 + maxi(spawner.tier_index, 0):
 		var place: Vector2 = player.position + Vector2.from_angle(randf() * TAU) * randf_range(80, VOLLEY_RANGE)
