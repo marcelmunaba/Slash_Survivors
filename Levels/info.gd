@@ -1,6 +1,6 @@
 extends Control
 #The information page: how to play, the hero, the enemies, the powerups, the waves and the events.
-#Opened from the main menu, and once by itself before the first run.
+#Opened from the main menu, from the pause menu, and once by itself before the first run.
 #The numbers and pictures come from the game itself, so they stay right when the balance changes
 
 const Spawner = preload("res://Levels/spawner.gd")
@@ -19,17 +19,22 @@ const WIDTH = 1200.0 #of a page
 const GAP = 20.0
 const PICTURE = 180.0 #height of the moving pictures
 
+signal closed #only from the pause menu, otherwise the scene changes
+
 var page: int = 0
+var over_game: bool = false #opened from the pause menu, set before it is added
 var next_scene: String = ""
+var before_run: bool = false
 @onready var tabs: Array[Node] = $tabs.get_children()
 @onready var builders: Array[Callable] = [show_basics, show_hero, show_enemies, show_powerups, show_waves, show_events]
 
 func _ready() -> void:
+	before_run = Global.before_run and not over_game
 	$bg.play("default")
 	for i in tabs.size():
 		tabs[i].pressed.connect(open.bind(i))
-	$skip.visible = Global.before_run
-	if not Global.before_run: #no need to show it again before the first run
+	$skip.visible = before_run
+	if not before_run: #no need to show it again before the first run
 		mark_as_seen()
 	open(0)
 
@@ -40,14 +45,14 @@ func open(index: int) -> void:
 	for i in tabs.size():
 		tabs[i].button_pressed = i == page
 	var last: bool = page == tabs.size() - 1
-	$next/label.text = "NEXT" if not last else "PLAY" if Global.before_run else "DONE"
+	$next/label.text = "NEXT" if not last else "PLAY" if before_run else "DONE"
 	builders[page].call()
 
 func _on_next_pressed() -> void:
 	if page < tabs.size() - 1:
 		$AudioStreamPlayer.play(0.1)
 		open(page + 1)
-	elif Global.before_run:
+	elif before_run:
 		play()
 	else:
 		leave("res://Levels/main_menu.tscn")
@@ -62,7 +67,11 @@ func play() -> void:
 	leave("res://Levels/loading_menu.tscn")
 
 func _on_back_pressed() -> void:
-	leave("res://Levels/mode_select.tscn" if Global.before_run else "res://Levels/main_menu.tscn")
+	leave("res://Levels/mode_select.tscn" if before_run else "res://Levels/main_menu.tscn")
+
+func _input(event: InputEvent) -> void:
+	if over_game and event.is_action_pressed("pause.unpause"):
+		_on_back_pressed()
 
 #waits for the click sound
 func leave(scene: String) -> void:
@@ -71,7 +80,11 @@ func leave(scene: String) -> void:
 	$button_delay.start()
 
 func _on_button_delay_timeout() -> void:
-	get_tree().change_scene_to_file(next_scene)
+	if over_game: #back to the pause menu
+		closed.emit()
+		queue_free()
+	else:
+		get_tree().change_scene_to_file(next_scene)
 
 #--- Pages ---
 
@@ -86,10 +99,10 @@ func show_basics() -> void:
 	else:
 		show_keys()
 	var rules: Array = [
-		["health_filled", "Stay alive! The run ends at 0% health."],
-		["energy", "Moves use energy. You regain %d per second, plus some per kill." % Player.ENERGY_REGEN],
-		["score", "Kills give points. More points bring stronger enemies."],
-		["speed", "Walk over a powerup to use it."]]
+		["health_filled", "Stay above 0% health."],
+		["energy", "Moves cost energy. +%d per second, more per kill." % Player.ENERGY_REGEN],
+		["score", "More points, stronger enemies."],
+		["speed", "Walk over powerups to use them."]]
 	for i in rules.size():
 		var top: float = 250 + i * 60
 		icon($page, ICONS % rules[i][0], Rect2(40, top, 46, 46))
@@ -113,7 +126,7 @@ func show_hero() -> void:
 	for i in stats.size():
 		text($page, "%s %d" % stats[i], Rect2(i * WIDTH / 4, 5, WIDTH / 4, 40), 22, GOLD)
 	var moves: Array = [
-		["attack", "Basic attack", "%d energy\n\nHits all enemies in front of you." % Player.ATTACK_COST],
+		["attack", "Basic attack", "%d energy\n\nHits everyone in front." % Player.ATTACK_COST],
 		["sprint", "Sprint", "%d energy per second\n\n%sx speed" % [Player.SPRINT_COST, Player.SPRINT_BOOST]],
 		["cleave", "Cleave", "%d energy\n%d seconds cooldown\n\n%dx damage in a cone\n%d%% lifesteal" % [
 			Cleave.COST, Cleave.COOLDOWN, Cleave.DAMAGE_TIMES, roundi(Cleave.LIFESTEAL * 100)]]]
@@ -129,9 +142,9 @@ func show_hero() -> void:
 func show_enemies() -> void:
 	var last: Dictionary = Spawner.TIERS[-1]
 	var kinds: Array = [
-		[Spawner.SOLDIER, "Soldier", last.soldier_health, 0, "Step aside when he lights up."],
-		[Spawner.ARCHER, "Archer", 0, 0, "Shoots from afar. Dies in one hit."],
-		[Spawner.MINI_BOSS, "Commander", last.boss_health, last.boss_damage, "Slow but strong. Back off when his sword glows."]]
+		[Spawner.SOLDIER, "Soldier", last.soldier_health, 0, "Dodge when he lights up."],
+		[Spawner.ARCHER, "Archer", 0, 0, "Dies in one hit."],
+		[Spawner.MINI_BOSS, "Commander", last.boss_health, last.boss_damage, "Back off when his sword glows."]]
 	for i in kinds.size():
 		var enemy: Enemy = kinds[i][0].instantiate()
 		var stats: String = "Health %s\nDamage %s\nSpeed %d\nPoints %d, energy +%d" % [
@@ -170,20 +183,18 @@ func take_icon() -> PowerupIcon:
 	return picture
 
 func show_waves() -> void:
-	text($page, "More points bring stronger enemies, but also more damage for you.", Rect2(0, 5, WIDTH, 40), 22, CREAM)
 	var rows: Array = [["Points", "Base damage", "Soldier health", "Commander health", "Enemies / min"]]
 	for tier: Dictionary in Spawner.TIERS:
 		rows.append([tier.score, tier.damage, tier.soldier_health, tier.boss_health, per_minute(tier)])
 	for y in rows.size():
-		var row: Control = card(Rect2(0, 58 + y * 58, WIDTH, 50))
+		var row: Control = card(Rect2(0, 20 + y * 62, WIDTH, 54))
 		row.color = SHADE if y == 0 else CARD
 		for x in rows[y].size():
 			text(row, str(rows[y][x]), Rect2(x * WIDTH / 5, 0, WIDTH / 5, 50), 17 if y == 0 else 24, GOLD if y == 0 or x == 0 else CREAM)
-	text($page, "Each step also changes the map. After the last one, enemies get stronger every %d points." % Spawner.ENDLESS_STEP,
+	text($page, "Then every %d points: stronger enemies and an upgrade." % Spawner.ENDLESS_STEP,
 		Rect2(40, 415, WIDTH - 80, 70), 20, CREAM)
 
 func show_events() -> void:
-	text($page, "About once a minute something happens. You get a warning first.", Rect2(0, 5, WIDTH, 40), 22, CREAM)
 	var ambush: Node2D = Node2D.new()
 	for i in 3:
 		var soldier: Enemy = Spawner.SOLDIER.instantiate()
@@ -200,12 +211,34 @@ func show_events() -> void:
 		picture.owner = null
 		supplies.add_child(picture)
 	crate.free()
+	var arrows: ArrowSnippet = ArrowSnippet.new()
+	arrows.scale = Vector2.ONE * 0.8 #four cards are narrow
 	var events: Array = [
-		[ambush, "Ambush", "A line of fast soldiers comes from one side.\n\nThe arrow shows you where."],
-		[ArrowSnippet.new(), "Arrow rain", "%d damage per hit\n\nLeave the red marks before the arrows land." % MapEvents.ARROW_DAMAGE],
-		[supplies, "Supply drop", "Health and one more powerup, guarded by a commander.\n\nBreak the crate within %d seconds." % MapEvents.TIMES[MapEvents.Kind.SUPPLIES]]]
+		[ambush, "Ambush", "Fast soldiers.\n\nThe arrow shows where."],
+		[arrows, "Arrow rain", "%d damage per hit.\n\nAvoid the red." % MapEvents.ARROW_DAMAGE],
+		[supplies, "Supply drop", "Break the crate for two powerups.\n\n%d seconds" % MapEvents.TIMES[MapEvents.Kind.SUPPLIES]],
+		[upgrade_cards(), "Upgrade", "Pick 1 of 3.\n\nEvery %d points after %d." % [
+			Spawner.ENDLESS_STEP, Spawner.TIERS[-1].score]]]
 	for i in events.size():
-		snippet_card(i, 3, 60, events[i][0], events[i][1], events[i][2])
+		snippet_card(i, events.size(), 5, events[i][0], events[i][1], events[i][2])
+
+#three small cards like on the upgrade screen
+func upgrade_cards() -> Node2D:
+	var cards: Node2D = Node2D.new()
+	var ids: Array = ["damage", "max_health", "energy"]
+	for i in ids.size():
+		var edge: ColorRect = ColorRect.new()
+		edge.color = GOLD if i == 1 else Color(0.557, 0.329, 0.227)
+		edge.position = Vector2(i * 80 - 115, -48)
+		edge.size = Vector2(70, 96)
+		cards.add_child(edge)
+		var inside: ColorRect = ColorRect.new()
+		inside.color = Color(0.2, 0.11, 0.27)
+		inside.position = Vector2(4, 4)
+		inside.size = edge.size - Vector2(8, 8)
+		edge.add_child(inside)
+		icon(edge, ICONS % Upgrades.LIST[ids[i]].icon, Rect2(12, 25, 46, 46))
+	return cards
 
 func per_minute(tier: Dictionary) -> int:
 	var count: float = 0.0

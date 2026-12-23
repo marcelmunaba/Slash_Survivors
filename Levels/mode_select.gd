@@ -1,7 +1,7 @@
 extends Control
 
-const ENDLESS_TEXT = "Fight your way through endless waves of enemies and collect as much points as possible."
-const NORMAL_TEXT = "A hack and slash mode with objectives and expanding maps. Currently still in development."
+const ENDLESS_TEXT = "Survive endless waves."
+const NORMAL_TEXT = "Objectives and growing maps. In development."
 
 var next_scene: String = ""
 

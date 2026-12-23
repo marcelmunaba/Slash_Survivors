@@ -1,16 +1,16 @@
 class_name MapChanges
 extends Node2D
-#The map gets darker with the difficulty: every tier after the first changes something for the rest of the run.
+#The map gets darker with the difficulty: from the third tier on each one changes something for the rest of the run.
 #Nothing has to be put back, a new run loads the level again
 
 signal announced(text: String)
 
 const Dirt = preload("res://Levels/dirt.gd")
 const COLD_FIRE = preload("res://Levels/cold_campfire.tres")
-#shown when the tier with the same index starts
-const MESSAGES = ["", "The campfires go out", "Fog rolls in", "The fence breaks open", "The sky turns red"]
+#shown when the tier with the same index starts. The red sky comes without a text
+const MESSAGES = ["", "", "Fog rolls in", "The fence breaks open", ""]
 #color of the light, by tier. Enemies and powerups are lit too, so it never gets too dark to see them
-const LIGHTS = [Color.WHITE, Color(0.86, 0.87, 0.98), Color(0.86, 0.87, 0.98), Color(0.86, 0.87, 0.98), Color(1, 0.76, 0.72)]
+const LIGHTS = [Color.WHITE, Color.WHITE, Color(0.86, 0.87, 0.98), Color(0.86, 0.87, 0.98), Color(1, 0.76, 0.72)]
 const LAST_LIGHT = Color(1, 0.7, 0.65) #reached after ENDLESS_LEVELS
 const ENDLESS_LEVELS = 5
 const FADE_TIME = 2.5 #seconds
@@ -43,9 +43,9 @@ func _process(delta: float) -> void:
 
 func start_tier(index: int) -> void:
 	match index:
-		1: put_out_fires()
 		2: bring_fog()
 		3: break_fence()
+		4: put_out_fires()
 	fade_light(LIGHTS[index])
 	if MESSAGES[index] != "":
 		announced.emit(MESSAGES[index])

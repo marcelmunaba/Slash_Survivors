@@ -1,4 +1,4 @@
-[gd_scene load_steps=85 format=3 uid="uid://dhsfldurgleep"]
+[gd_scene load_steps=88 format=3 uid="uid://dhsfldurgleep"]
 
 [ext_resource type="PackedScene" uid="uid://dyys81ow8472u" path="res://Player/Player.tscn" id="1_elvri"]
 [ext_resource type="Script" path="res://Levels/glow.gd" id="glow_gd"]
@@ -9,6 +9,9 @@
 [ext_resource type="Script" path="res://Levels/map_changes.gd" id="map_changes"]
 [ext_resource type="Script" path="res://Levels/map_events.gd" id="map_events"]
 [ext_resource type="Script" path="res://Levels/low_health.gd" id="low_health"]
+[ext_resource type="Texture2D" path="res://assets/GUI/info.PNG" id="info"]
+[ext_resource type="Texture2D" path="res://assets/GUI/info_hover.PNG" id="info_hover"]
+[ext_resource type="Script" path="res://Levels/level_up.gd" id="level_up"]
 [ext_resource type="Script" path="res://Levels/edge_pointer.gd" id="edge_pointer"]
 [ext_resource type="Shader" path="res://Levels/fog.gdshader" id="fog"]
 [ext_resource type="AudioStream" path="res://assets/Audio/sword_land.wav" id="crash"]
@@ -2009,19 +2012,29 @@ vertical_alignment = 1
 
 [node name="resume_button" type="TextureButton" parent="CanvasLayer/pause_menu"]
 layout_mode = 0
-offset_left = 358.77
+offset_left = 312.77
 offset_top = 293.785
-offset_right = 678.77
+offset_right = 632.77
 offset_bottom = 613.785
 scale = Vector2(0.248127, 0.248127)
 texture_normal = ExtResource("8_8ugxy")
 texture_hover = ExtResource("15_rdxb8")
 
+[node name="info_button" type="TextureButton" parent="CanvasLayer/pause_menu"]
+layout_mode = 0
+offset_left = 404.8
+offset_top = 293.8
+offset_right = 724.8
+offset_bottom = 613.8
+scale = Vector2(0.25, 0.25)
+texture_normal = ExtResource("info")
+texture_hover = ExtResource("info_hover")
+
 [node name="quit_button" type="TextureButton" parent="CanvasLayer/pause_menu"]
 layout_mode = 0
-offset_left = 450.832
+offset_left = 496.832
 offset_top = 293.909
-offset_right = 770.832
+offset_right = 816.832
 offset_bottom = 613.909
 scale = Vector2(0.252378, 0.252378)
 texture_normal = ExtResource("10_qt1x6")
@@ -2289,6 +2302,40 @@ offset_bottom = 720.0
 mouse_filter = 2
 script = ExtResource("edge_pointer")
 
+[node name="level_up" type="Control" parent="CanvasLayer"]
+visible = false
+texture_filter = 1
+offset_right = 1280.0
+offset_bottom = 720.0
+script = ExtResource("level_up")
+
+[node name="shade" type="ColorRect" parent="CanvasLayer/level_up"]
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.1, 0.055, 0.15, 0.8)
+
+[node name="title" type="Label" parent="CanvasLayer/level_up"]
+offset_top = 90.0
+offset_right = 1280.0
+offset_bottom = 150.0
+theme_override_colors/font_color = Color(1, 0.8, 0.38, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("5_wep5j")
+theme_override_font_sizes/font_size = 56
+text = "CHOOSE AN UPGRADE!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="cards" type="Control" parent="CanvasLayer/level_up"]
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+
+[node name="sound" type="AudioStreamPlayer" parent="CanvasLayer/level_up"]
+stream = ExtResource("8_frajs")
+bus = &"Sfx"
+
 [node name="ysort" type="Node2D" parent="."]
 y_sort_enabled = true
 
@@ -2471,12 +2518,14 @@ bus = &"Sfx"
 
 [connection signal="pressed" from="CanvasLayer/pause" to="." method="_on_pause_pressed"]
 [connection signal="pressed" from="CanvasLayer/pause_menu/resume_button" to="." method="_on_resume_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/pause_menu/info_button" to="CanvasLayer/pause_menu" method="_on_info_pressed"]
 [connection signal="pressed" from="CanvasLayer/pause_menu/quit_button" to="." method="_on_quit_button_pressed"]
 [connection signal="toggled" from="CanvasLayer/pause_menu/enable_touch/Touch" to="." method="_on_touch_toggled"]
 [connection signal="timeout" from="CanvasLayer/announce_timer" to="CanvasLayer" method="_on_announce_timer_timeout"]
 [connection signal="announced" from="spawner" to="CanvasLayer" method="announce"]
 [connection signal="tier_started" from="spawner" to="map_changes" method="start_tier"]
 [connection signal="endless_started" from="spawner" to="map_changes" method="start_endless"]
+[connection signal="endless_started" from="spawner" to="CanvasLayer/level_up" method="start_endless"]
 [connection signal="announced" from="map_changes" to="CanvasLayer" method="announce_change"]
 [connection signal="announced" from="map_events" to="CanvasLayer" method="announce_event"]
 [connection signal="timeout" from="CanvasLayer/event_timer" to="CanvasLayer" method="_on_event_timer_timeout"]

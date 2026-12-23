@@ -46,6 +46,7 @@ func end_level() -> void:
 		Input.action_release(action)
 	Engine.time_scale = 1
 	Global.touch_mode = false
+	get_tree().paused = false
 	level.queue_free()
 	await get_tree().process_frame
 
@@ -375,28 +376,31 @@ func test_enemy_limits() -> void:
 
 #--- Map changes and events ---
 
-func test_every_tier_changes_the_map() -> void:
+func test_tiers_change_the_map() -> void:
 	var changes: MapChanges = level.get_node("map_changes")
 	check(MapChanges.MESSAGES.size(), spawner.TIERS.size(), "messages")
 	check(MapChanges.LIGHTS.size(), spawner.TIERS.size(), "lights")
-	for i in range(1, spawner.TIERS.size()):
-		check(MapChanges.MESSAGES[i] != "", true, "message for tier %d" % i)
 	await frames(5)
 	check(level.get_node("ysort/campfire").visible, true, "campfire at the start")
 	check(changes.get_node("fog").visible, false, "fog at the start")
 	Global.score = spawner.TIERS[1].score
 	await frames(2)
-	check(level.get_node("ysort/campfire").visible, false, "campfire in the second tier")
-	check(level.get_node("CanvasLayer/event_announce").text, MapChanges.MESSAGES[1], "message")
+	check(level.get_node("CanvasLayer/event_announce").visible, false, "message in the second tier")
 	Global.score = spawner.TIERS[2].score
 	await frames(2)
 	check(changes.get_node("fog").visible, true, "fog in the third tier")
+	check(level.get_node("CanvasLayer/event_announce").text, MapChanges.MESSAGES[2], "message about the fog")
 	check(changes.fence_broken, false, "fence in the third tier")
+	check(level.get_node("ysort/campfire").visible, true, "campfire in the third tier")
 	Global.score = spawner.TIERS[4].score
 	await frames(200)
 	check(changes.fence_broken, true, "fence in the last tier")
+	check(level.get_node("ysort/campfire").visible, false, "campfire in the last tier")
 	check(changes.get_node("light").color.is_equal_approx(MapChanges.LIGHTS[4]), true, "light in the last tier")
-	Global.score = spawner.TIERS[4].score + spawner.ENDLESS_STEP * 20
+	var screen: Control = await reach_endless(20)
+	while screen.visible:
+		screen.open_time = 1
+		screen.choose(0)
 	await frames(200)
 	check(changes.get_node("light").color.is_equal_approx(MapChanges.LAST_LIGHT), true, "light in endless levels")
 
@@ -582,6 +586,121 @@ func test_low_health_turns_the_edges_red() -> void:
 	await frames(60)
 	check(edges.visible, false, "red after healing")
 
+#--- Level up ---
+
+func reach_endless(endless_level: int) -> Control:
+	spawner.set_process(true)
+	Global.score = spawner.TIERS[-1].score + spawner.ENDLESS_STEP * endless_level
+	for i in 3:
+		await get_tree().process_frame
+	return level.get_node("CanvasLayer/level_up")
+
+func test_level_up_waits_for_a_choice() -> void:
+	var screen: Control = await reach_endless(1)
+	check(screen.visible, true, "level up at the first endless level")
+	check(get_tree().paused, true, "game paused")
+	var message: Label = level.get_node("CanvasLayer/event_announce")
+	check(message.modulate.a, 0.0, "message behind the title")
+	check(screen.ids.size(), 3, "choices")
+	check(screen.ids[0] != screen.ids[1] and screen.ids[1] != screen.ids[2] and screen.ids[0] != screen.ids[2], true, "all different")
+	screen.choose(0)
+	check(screen.visible, true, "a choice right away doesn't count")
+	Input.action_press("pause.unpause")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	Input.action_release("pause.unpause")
+	check(get_tree().paused, true, "paused after the pause key")
+	screen.open_time = 1
+	screen.choose(0)
+	check(message.modulate.a, 1.0, "message after the choice")
+	check(Global.upgrades.size(), 1, "upgrades")
+	check(screen.visible, false, "screen after the choice")
+	check(get_tree().paused, false, "paused after the choice")
+
+func test_two_levels_give_two_choices() -> void:
+	var screen: Control = await reach_endless(2)
+	for i in 2:
+		check(screen.visible, true, "choice %d" % (i + 1))
+		screen.open_time = 1
+		screen.choose(0)
+	check(screen.visible, false, "after both")
+	check(get_tree().paused, false, "paused after both")
+
+func test_no_level_up_for_the_dead() -> void:
+	Global.health = 0
+	var screen: Control = await reach_endless(1)
+	check(screen.visible, false, "level up")
+	check(get_tree().paused, false, "paused")
+
+func test_level_up_texts_fit() -> void:
+	TextServerManager.get_primary_interface().font_set_global_oversampling(1)
+	var screen: Control = level.get_node("CanvasLayer/level_up")
+	for id: String in Upgrades.LIST:
+		screen.ids = [id]
+		screen.add_card(0, Vector2.ZERO)
+	screen.show()
+	await get_tree().process_frame
+	for label: Label in screen.find_children("*", "Label", true, false):
+		check(label.get_line_count() * label.get_line_height() <= label.size.y + 1, true, "room for '%s'" % label.text)
+	screen.hide()
+
+func test_upgrades() -> void:
+	spawner.stop()
+	level.get_node("map_events").stop()
+	await frames(2)
+	pick_up(0)
+	Upgrades.take("damage")
+	check(Global.base_damage, 20, "base damage")
+	check(Global.damage, 40, "damage with DAMAGE UP")
+	Upgrades.take("speed")
+	check(Global.speed, 162, "speed")
+	check(Global.speed_boosted(), false, "running without SPEED UP")
+	Upgrades.take("saver")
+	Upgrades.take("saver")
+	Global.energy = 100
+	for i in 10:
+		player.use_energy(Player.ATTACK_COST)
+	check(Global.energy, 65, "energy after ten attacks, 30% saved")
+	Upgrades.take("energy")
+	Global.energy = 50
+	Global.health = 50
+	Upgrades.take("health")
+	await frames(242)
+	check_near(Global.energy, 62, 1, "energy after 4 seconds")
+	check(Global.health, 52, "health after 4 seconds")
+	Upgrades.take("cooldown")
+	Global.energy = 100
+	player.cleave.start_charging()
+	check(player.cleave.cooldown, 26.0, "cleave cooldown")
+	Global.reset()
+	check(Global.upgrades.size(), 0, "upgrades in the next run")
+
+func test_max_health_upgrade() -> void:
+	spawner.stop()
+	Global.health = 60
+	Upgrades.take("max_health")
+	check(Global.health, 80, "health")
+	Global.health = 500
+	check(Global.health, 120, "full health")
+	var bar: Node = level.get_node("CanvasLayer/health_bar")
+	check(bar.max_value, 120.0, "length of the bar")
+	check(bar.get_node("Label").text, "120/120", "text on the bar")
+	var energy: Node = level.get_node("CanvasLayer/energy_bar")
+	await frames(2)
+	var middle: Vector2 = bar.get_node("Label").get_global_rect().get_center()
+	check_near(middle.x, bar.get_global_rect().get_center().x, 1, "middle of the text")
+	check_near(middle.y, energy.get_node("Label2").get_global_rect().get_center().y, 2, "height of both texts")
+	Global.reset()
+	check(Global.health, 100, "health in the next run")
+
+func test_used_up_upgrades_are_not_offered() -> void:
+	for id: String in Upgrades.LIST:
+		for i in Upgrades.LIST[id].most:
+			if id != "damage":
+				Upgrades.take(id)
+	check(Upgrades.pick(3), ["damage"], "left to choose")
+	check(Upgrades.energy_cost(Upgrades.count("saver")) > 0, true, "attacks still cost energy")
+
 #--- Cleave ---
 
 func test_cleave_hits_everything_in_front() -> void:
@@ -612,8 +731,8 @@ func test_cleave_heals() -> void:
 	await press("attack")
 	await frames(60)
 	check(boss.health, 105, "boss health")
-	check(Global.health, 68, "health, 30% of 45 from the boss and the 15 the soldier had")
-	check(player.get_node("cleave_note").text, "+18", "note")
+	check(Global.health, 56, "health, 10% of 45 from the boss and the 15 the soldier had")
+	check(player.get_node("cleave_note").text, "+6", "note")
 
 func test_energy_powerup_halves_the_cooldown() -> void:
 	var cleave: Cleave = player.cleave
@@ -815,6 +934,29 @@ func test_info_page() -> void:
 	info.open(info.tabs.size() - 1)
 	check(info.get_node("next/label").text, "DONE", "last button from the menu")
 	info.free()
+
+func test_info_page_from_the_pause_menu() -> void:
+	Global.before_run = true #stays so during the first run
+	var menu: Control = level.get_node("CanvasLayer/pause_menu")
+	level._on_pause_pressed()
+	menu._on_info_pressed()
+	var info: Control = level.get_node("CanvasLayer").get_children()[-1]
+	check(menu.visible, false, "pause menu behind the page")
+	check(info.get_node("skip").visible, false, "skip button")
+	info.open(info.tabs.size() - 1)
+	check(info.get_node("next/label").text, "DONE", "last button")
+	await frames(30)
+	var key: InputEventAction = InputEventAction.new()
+	key.action = "pause.unpause"
+	key.pressed = true
+	Input.parse_input_event(key)
+	await frames(2)
+	Input.action_release("pause.unpause")
+	await frames(30)
+	check(is_instance_valid(info), false, "page after the pause key")
+	check(menu.visible, true, "pause menu again")
+	check(get_tree().paused, true, "still paused")
+	Global.before_run = false
 
 func test_info_hero_stats_fit_on_one_line() -> void:
 	var info: Control = load("res://Levels/info.tscn").instantiate()

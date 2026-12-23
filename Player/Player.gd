@@ -13,8 +13,9 @@ const ENERGY_REGEN = 2.0 #energy per second
 var attack_wait: float = 0.0 #seconds until the next attack is allowed
 var attack_queued: float = 0.0 #seconds that a press still counts
 var aim_at_mouse: bool = false #the attack was a mouse click
-var sprint_used: float = 0.0 #energy used by sprinting that is not yet taken from the bar
+var energy_used: float = 0.0 #by attacks and sprinting, not yet taken from the bar
 var energy_gained: float = 0.0 #regained energy that is not yet added to the bar
+var health_gained: float = 0.0 #the same for health, which only comes back with an upgrade
 var exhausted: bool = false #ran out of energy while sprinting: let go of sprint to use it again
 var hit_this_swing: Array[Node2D] = [] #bodies already damaged by the current swing
 var dead: bool = false
@@ -30,6 +31,7 @@ func _process(delta: float) -> void:
 	if dead:
 		return
 	regain_energy(delta)
+	regain_health(delta)
 	show_status()
 	var attacking: bool = wants_attack(delta)
 	turn(attacking)
@@ -108,10 +110,24 @@ func animate(delta: float, running: bool) -> void:
 
 #one by one instead of several at once, so the bar rises steadily
 func regain_energy(delta: float) -> void:
-	energy_gained += ENERGY_REGEN * Global.rate * delta
+	energy_gained += (ENERGY_REGEN + Upgrades.ENERGY * Upgrades.count("energy")) * Global.rate * delta
 	if energy_gained >= 1:
 		Global.energy += int(energy_gained)
 		energy_gained -= int(energy_gained)
+
+func regain_health(delta: float) -> void:
+	health_gained += Upgrades.HEALTH * Upgrades.count("health") * delta
+	if health_gained >= 1:
+		health_gained -= 1
+		if Global.health > 0: #too late when he is dead
+			Global.health += 1
+
+#less with an upgrade. Parts of a point are kept until they are a whole one
+func use_energy(amount: float) -> void:
+	energy_used += amount * Upgrades.energy_cost(Upgrades.count("saver"))
+	var whole: int = int(energy_used + 0.0001) #0.85 can't be stored exactly
+	Global.energy -= whole
+	energy_used -= whole
 
 #uses energy and returns true while the player is sprinting
 func sprinting(delta: float) -> bool:
@@ -125,9 +141,7 @@ func sprinting(delta: float) -> bool:
 		$AudioStreamPlayer.play() #no energy sound
 		return false
 	if get_real_velocity().length() > 10: #free while stuck behind something
-		sprint_used += SPRINT_COST * delta
-	Global.energy -= int(sprint_used)
-	sprint_used -= int(sprint_used)
+		use_energy(SPRINT_COST * delta)
 	return true
 
 #the icons over the player and the reach that comes with DAMAGE UP
@@ -158,7 +172,7 @@ func attack() -> void:
 	active_hitbox().disabled = false
 	hit_this_swing.clear()
 	attack_wait = ATTACK_DELAY
-	Global.energy -= ATTACK_COST
+	use_energy(ATTACK_COST)
 	$slash_sound.play()
 	$swordd/hitbox_timer.start()
 	hero.start_swing()
