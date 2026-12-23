@@ -237,6 +237,31 @@ func test_damage_up_glows() -> void:
 	check(player.hero.sword.self_modulate, Color.WHITE, "sword afterwards")
 
 #as far as the screen shows: wider than high
+func test_archer_finishes_his_shot() -> void:
+	spawner.stop()
+	player.position = Vector2(600, 400)
+	var archer: Enemy = add_enemy(ARCHER, Vector2(-200, 0))
+	var waited: int = 0
+	while not archer.attacking() and waited < 120:
+		await frames(1)
+		waited += 1
+	check(archer.attacking(), true, "draws his bow")
+	var place: Vector2 = archer.position
+	player.position += Vector2(550, 0) #far out of his range
+	await frames(30)
+	check(archer.in_reach, false, "player in his range")
+	check(archer.attacking(), true, "still draws his bow")
+	check(archer.position.distance_to(place) < 2, true, "stands while he draws")
+	await frames(45)
+	var arrows: Array = level.get_node("ysort").get_children().filter(func(node: Node) -> bool: return node is Arrow)
+	check(arrows.size(), 1, "arrows")
+	await frames(30)
+	check(archer.position.x > place.x + 10, true, "follows him afterwards")
+	#a stun still stops him
+	archer.attack()
+	archer.stun(1, Vector2.ZERO)
+	check(archer.attacking(), false, "draws his bow while stunned")
+
 func test_archer_range() -> void:
 	player.position = Vector2(600, 400)
 	for offset: Vector2 in [Vector2(-450, 0), Vector2(0, 450)]:
@@ -506,6 +531,46 @@ func test_fence_scene() -> void:
 	for i in soldiers.size():
 		check(soldiers[i].position.y > places[i].y + 60, true, "soldier %d goes on to the player" % i)
 
+func test_house_burns_in_endless() -> void:
+	spawner.stop()
+	spawner.set_process(true)
+	var fire: HouseFire = level.get_node("ysort/house/fire")
+	var scene: HouseScene = level.get_node("house_scene")
+	var screen: Control = level.get_node("CanvasLayer/level_up")
+	check(HouseFire.FLAMES.all(func(flame: Array) -> bool: return flame[2] >= 0), true, "times")
+	level.get_node("map_changes").fence_broken = true
+	spawner.tier_index = spawner.TIERS.size() - 1
+	Global.score = spawner.TIERS[-1].score + 100
+	await frames(3)
+	check(scene.playing or fire.burning, false, "house in the last tier")
+	Global.score = spawner.TIERS[-1].score + spawner.ENDLESS_STEP
+	await frames(3)
+	check(scene.playing, true, "scene at the first endless level")
+	check(get_tree().paused, true, "game frozen")
+	check(fire.burning, false, "fire before the camera is there")
+	var seen: bool = false
+	var seconds: float = 0.0
+	while scene.playing:
+		await get_tree().process_frame
+		seconds += 1.0 / 60
+		if fire.burning and not seen:
+			seen = true
+			check(screen.visible, false, "upgrades during the scene")
+			check(get_viewport().get_camera_2d().get_screen_center_position().distance_to(level.get_node("ysort/house").position) < 60, true, "house on the screen")
+	check(seen, true, "burning")
+	check(seconds < 6, true, "short")
+	check(screen.visible, true, "upgrades after the scene")
+	while screen.visible:
+		screen.open_time = 1
+		screen.choose(0)
+	check(get_viewport().get_camera_2d(), player.get_node("Camera2D"), "camera afterwards")
+	var before: float = fire.time
+	await frames(30)
+	check(fire.time > before, true, "burns on")
+	Global.score += spawner.ENDLESS_STEP
+	await frames(3)
+	check(scene.playing, false, "scene at the next level")
+
 func test_soldiers_stop_before_a_player_at_the_fence() -> void:
 	spawner.stop()
 	player.position = Vector2(1072, -60)
@@ -562,22 +627,60 @@ func test_ambush() -> void:
 		events.start()
 		await frames(2)
 		var soldiers: Array = get_tree().get_nodes_in_group("soldiers")
-		check(soldiers.size(), MapEvents.AMBUSH_SIZE, "soldiers from the " + side)
-		var before: Array = soldiers.map(func(soldier: Enemy) -> float: return soldier.position.distance_to(player.position))
+		var archers: Array = get_tree().get_nodes_in_group("archers")
+		check(soldiers.size(), MapEvents.AMBUSH_SOLDIERS, "soldiers from the " + side)
+		check(archers.size(), MapEvents.AMBUSH_ARCHERS, "archers from the " + side)
+		var group: Array = soldiers + archers
+		for enemy: Enemy in group:
+			check(enemy.elite and enemy.eyes.burning, true, "burning eyes")
+			check(enemy.speed, Enemy.ELITE_SPEED, "speed")
+		var before: Array = group.map(func(enemy: Enemy) -> float: return enemy.position.distance_to(player.position))
 		await frames(120)
-		for i in soldiers.size():
-			check(soldiers[i].position.distance_to(player.position) < before[i] - 60, true, "soldier from the %s gets closer" % side)
-			soldiers[i].free()
+		for i in group.size():
+			var closer: bool = group[i].position.distance_to(player.position) < before[i] - 60
+			check(closer or group[i].in_reach, true, "%s from the %s gets closer" % [group[i].name, side])
+			group[i].free()
 		events.finish()
 		check(spawner.get_node("enemy_spawn_1").paused, false, "usual soldiers go on")
 	#never more than the limit, the others wait for room
 	for i in spawner.MAX_SOLDIERS - 2:
 		spawner.add_soldier(Vector2(5000 + i * 100, 5000))
+	for i in spawner.MAX_ARCHERS - 1:
+		spawner.add_archer(Vector2(5000 + i * 100, 6000))
 	events.warn(MapEvents.Kind.AMBUSH)
 	events.start()
 	await frames(3)
 	check(get_tree().get_nodes_in_group("soldiers").size(), spawner.MAX_SOLDIERS, "soldiers when it is crowded")
-	check(events.left_to_come, MapEvents.AMBUSH_SIZE - 2, "soldiers that wait")
+	check(get_tree().get_nodes_in_group("archers").size(), spawner.MAX_ARCHERS, "archers when it is crowded")
+	check(events.soldiers_to_come, MapEvents.AMBUSH_SOLDIERS - 2, "soldiers that wait")
+	check(events.archers_to_come, MapEvents.AMBUSH_ARCHERS - 1, "archers that wait")
+
+func test_elites() -> void:
+	for scene: PackedScene in [spawner.SOLDIER, ARCHER]:
+		var usual: Enemy = add_enemy(scene, Vector2(5000, 5000))
+		check(usual.eyes, null, "eyes of a usual enemy")
+		usual.free()
+		var elite: Enemy = add_enemy(scene, Vector2(-450, 60))
+		elite.become_elite()
+		for animation: String in elite.sprite.sprite_frames.get_animation_names():
+			if animation.contains("dead") or animation.contains("back"):
+				continue
+			check(elite.eye_places[animation].size(), elite.sprite.sprite_frames.get_frame_count(animation), "eyes in " + animation)
+		await frames(3)
+		check(elite.sprite.speed_scale > 1, true, "faster legs")
+		elite.attack()
+		check(elite.sprite.speed_scale, 1.0, "speed of the attack")
+		elite.die()
+		check(elite.eyes.burning, false, "eyes after he died")
+		elite.free()
+
+func test_elite_arrow() -> void:
+	var archer: Enemy = add_enemy(ARCHER, Vector2(-250, 60))
+	archer.become_elite()
+	archer._on_damage_rate_timeout()
+	var arrows: Array = level.get_node("ysort").get_children().filter(func(node: Node) -> bool: return node is Arrow)
+	check(arrows.size(), 1, "arrows")
+	check(arrows[0].speed, Arrow.ELITE_SPEED, "speed of the arrow")
 
 func test_arrow_rain_can_be_dodged() -> void:
 	var events: MapEvents = level.get_node("map_events")
@@ -641,6 +744,26 @@ func test_cleave_breaks_the_crate() -> void:
 	await frames(60)
 	check(is_instance_valid(events.crate), false, "crate after a cleave")
 
+class PauseCounter extends Node:
+	var pauses: int = 0
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_PAUSED:
+			pauses += 1
+
+#a paused song would start again in the browser
+func test_music_plays_through_a_scene() -> void:
+	var counter: PauseCounter = PauseCounter.new()
+	Global.music().add_child(counter)
+	Global.freeze(true)
+	check(get_tree().paused, true, "game during the scene")
+	Global.freeze(false)
+	check(get_tree().paused, false, "game after the scene")
+	check(counter.pauses, 0, "pauses of the music")
+	get_tree().paused = true
+	check(counter.pauses, 1, "the pause menu still pauses it")
+	get_tree().paused = false
+	counter.free()
+
 func test_supplies_can_be_reached() -> void:
 	spawner.stop()
 	var soldier: Enemy = spawner.add_soldier(Vector2(600, 400))
@@ -698,7 +821,7 @@ func reach_endless(endless_level: int) -> Control:
 	return level.get_node("CanvasLayer/level_up")
 
 func scene_over() -> void:
-	while level.get_node("fence_scene").playing:
+	while level.get_node("fence_scene").playing or level.get_node("house_scene").playing:
 		await get_tree().process_frame
 
 func test_level_up_waits_for_a_choice() -> void:

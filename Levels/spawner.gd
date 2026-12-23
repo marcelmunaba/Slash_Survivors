@@ -108,10 +108,15 @@ func add_boss(place: Vector2) -> Enemy:
 	spawn(boss, place)
 	return boss
 
+func add_archer(place: Vector2) -> Enemy:
+	var archer: Enemy = ARCHER.instantiate()
+	spawn(archer, place)
+	return archer
+
 func spawn_archer() -> void:
 	if not is_full("archers"):
 		var markers: Array = $StartPositions.get_children().filter(func(marker: Node) -> bool: return marker.name != "Marker2D7")
-		spawn(ARCHER.instantiate(), markers.pick_random().position) #never behind the fence, nobody could reach him there
+		add_archer(markers.pick_random().position) #never behind the fence, nobody could reach him there
 
 func spawn_powerup() -> void:
 	add_powerup($powerup_locations.get_child(randi_range(0, 2)).position, randi_range(0, 3))

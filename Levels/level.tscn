@@ -14,6 +14,9 @@
 [ext_resource type="Texture2D" path="res://assets/GUI/info_hover.PNG" id="info_hover"]
 [ext_resource type="Script" path="res://Levels/level_up.gd" id="level_up"]
 [ext_resource type="Script" path="res://Levels/fence_scene.gd" id="fence_scene"]
+[ext_resource type="Script" path="res://Levels/house_scene.gd" id="house_scene"]
+[ext_resource type="Script" path="res://Levels/house_fire.gd" id="house_fire"]
+[ext_resource type="AudioStream" path="res://assets/Audio/fire_hit.wav" id="fire_hit"]
 [ext_resource type="Script" path="res://Levels/edge_pointer.gd" id="edge_pointer"]
 [ext_resource type="Shader" path="res://Levels/fog.gdshader" id="fog"]
 [ext_resource type="AudioStream" path="res://assets/Audio/sword_land.wav" id="crash"]
@@ -1764,6 +1767,9 @@ bus = &"Sfx"
 [node name="fence_scene" type="Node2D" parent="."]
 script = ExtResource("fence_scene")
 
+[node name="house_scene" type="Node2D" parent="."]
+script = ExtResource("house_scene")
+
 [node name="glows" type="Node2D" parent="."]
 z_index = 4
 
@@ -2349,6 +2355,35 @@ position = Vector2(593, 19)
 scale = Vector2(0.687089, 0.687089)
 collision_mask = 67
 
+[node name="fire" type="Node2D" parent="ysort/house"]
+modulate = Color(1.4706, 1.5152, 1.2821, 1)
+texture_filter = 1
+scale = Vector2(1.45542, 1.45542)
+script = ExtResource("house_fire")
+
+[node name="glows" type="Node2D" parent="ysort/house/fire"]
+
+[node name="glow0" type="Sprite2D" parent="ysort/house/fire/glows"]
+visible = false
+material = SubResource("glow_material")
+position = Vector2(-120, -70)
+scale = Vector2(4.2, 4.2)
+texture = SubResource("glow_texture")
+script = ExtResource("glow_gd")
+
+[node name="glow1" type="Sprite2D" parent="ysort/house/fire/glows"]
+visible = false
+material = SubResource("glow_material")
+position = Vector2(120, -70)
+scale = Vector2(4.2, 4.2)
+texture = SubResource("glow_texture")
+script = ExtResource("glow_gd")
+
+[node name="hit" type="AudioStreamPlayer" parent="ysort/house/fire"]
+stream = ExtResource("fire_hit")
+max_polyphony = 4
+bus = &"Sfx"
+
 [node name="Player" parent="ysort" instance=ExtResource("1_elvri")]
 y_sort_enabled = true
 position = Vector2(604, 78)
@@ -2528,5 +2563,6 @@ bus = &"Sfx"
 [connection signal="endless_started" from="spawner" to="map_changes" method="start_endless"]
 [connection signal="endless_started" from="spawner" to="CanvasLayer/level_up" method="start_endless"]
 [connection signal="finished" from="fence_scene" to="CanvasLayer/level_up" method="open"]
+[connection signal="finished" from="house_scene" to="CanvasLayer/level_up" method="open"]
 [connection signal="announced" from="map_events" to="CanvasLayer" method="announce_event"]
 [connection signal="timeout" from="CanvasLayer/event_timer" to="CanvasLayer" method="_on_event_timer_timeout"]
