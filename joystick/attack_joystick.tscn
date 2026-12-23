@@ -1,9 +1,11 @@
-[gd_scene load_steps=6 format=3 uid="uid://b7r7q05453xsq"]
+[gd_scene load_steps=8 format=3 uid="uid://b7r7q05453xsq"]
 
 [ext_resource type="Texture2D" uid="uid://bm30au8mjfc2f" path="res://joystick/textures/joystick_base_outline.png" id="1_ybxt2"]
 [ext_resource type="Script" path="res://joystick/attack_joystick.gd" id="1_yw6ph"]
 [ext_resource type="Texture2D" uid="uid://bkvmydfn5saxg" path="res://joystick/textures/joystick_tip.png" id="2_6057d"]
 [ext_resource type="FontFile" uid="uid://d3pti3a2ynei6" path="res://assets/fonts/04B_30__.TTF" id="3_mw57g"]
+[ext_resource type="PackedScene" path="res://Levels/skill_icon.tscn" id="skill_icon"]
+[ext_resource type="Script" path="res://joystick/cleave_pad.gd" id="cleave_pad"]
 [ext_resource type="Texture2D" uid="uid://be6j4b4cdics0" path="res://joystick/textures/joystick_tip_pressed.png" id="4_qkpfh"]
 
 [node name="Control" type="Control"]
@@ -17,7 +19,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_yw6ph")
 
-[node name="Base" type="TextureRect" parent="."]
+[node name="Base" type="Control" parent="."]
 modulate = Color(1, 1, 1, 0.784314)
 layout_mode = 1
 anchors_preset = 8
@@ -33,8 +35,6 @@ grow_horizontal = 2
 grow_vertical = 2
 pivot_offset = Vector2(100, 100)
 mouse_force_pass_scroll_events = false
-texture = ExtResource("1_ybxt2")
-stretch_mode = 5
 
 [node name="Tip" type="TouchScreenButton" parent="Base"]
 position = Vector2(28, 29)
@@ -52,5 +52,77 @@ theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_fonts/font = ExtResource("3_mw57g")
 theme_override_font_sizes/font_size = 80
 text = "X"
+
+[node name="Sprint" type="TouchScreenButton" parent="Base"]
+position = Vector2(-142, 105)
+texture_normal = ExtResource("2_6057d")
+texture_pressed = ExtResource("4_qkpfh")
+action = "sprint"
+
+[node name="Label" type="Label" parent="Base/Sprint"]
+offset_right = 100.0
+offset_bottom = 100.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("3_mw57g")
+theme_override_font_sizes/font_size = 40
+text = ">>"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Dash" type="TouchScreenButton" parent="Base"]
+position = Vector2(110, -95)
+texture_normal = ExtResource("2_6057d")
+texture_pressed = ExtResource("4_qkpfh")
+action = "dash"
+
+[node name="icon" parent="Base/Dash" instance=ExtResource("skill_icon")]
+offset_right = 100.0
+offset_bottom = 100.0
+framed = false
+skill_name = "dash"
+
+[node name="Shockwave" type="TouchScreenButton" parent="Base"]
+position = Vector2(-10, -225)
+texture_normal = ExtResource("2_6057d")
+texture_pressed = ExtResource("4_qkpfh")
+action = "shockwave"
+
+[node name="icon" parent="Base/Shockwave" instance=ExtResource("skill_icon")]
+offset_right = 100.0
+offset_bottom = 100.0
+framed = false
+skill_name = "shockwave"
+
+[node name="Cleave" type="Control" parent="Base"]
+layout_mode = 0
+offset_left = -120.0
+offset_top = -115.0
+offset_right = 40.0
+offset_bottom = 45.0
+mouse_filter = 2
+script = ExtResource("cleave_pad")
+
+[node name="Ring" type="TextureRect" parent="Base/Cleave"]
+layout_mode = 0
+offset_right = 160.0
+offset_bottom = 160.0
+mouse_filter = 2
+texture = ExtResource("1_ybxt2")
+expand_mode = 1
+
+[node name="Button" type="TextureRect" parent="Base/Cleave"]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 30.0
+offset_right = 130.0
+offset_bottom = 130.0
+mouse_filter = 2
+texture = ExtResource("2_6057d")
+
+[node name="icon" parent="Base/Cleave/Button" instance=ExtResource("skill_icon")]
+layout_mode = 0
+offset_right = 100.0
+offset_bottom = 100.0
+framed = false
 
 [connection signal="pressed" from="Base/Tip" to="." method="_on_tip_pressed"]

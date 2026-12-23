@@ -1,2 +1,24 @@
 # Godot 4+ specific ignores
 .godot/
+*.tmp
+
+# iOS export output
+*.xcframework/
+Slash Survivors.xcodeproj/
+Slash Survivors/
+PrivacyInfo.xcprivacy
+
+# Launch video and logo working folders
+brag-output/
+logo_redesign/
+
+# Build output and tools
+*.pck
+rcedit-x86.exe
+
+# Personal notes
+TODO_*.md
+
+# Local machine and editor files
+.DS_Store
+.claude/

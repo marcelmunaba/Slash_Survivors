@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://dmqcxxicl0d0i"]
+[gd_scene load_steps=16 format=3 uid="uid://dmqcxxicl0d0i"]
 
 [ext_resource type="Script" path="res://Levels/main_menu.gd" id="1_tj4gb"]
 [ext_resource type="PackedScene" uid="uid://u0bkmsttce0b" path="res://Levels/bg.tscn" id="2_paaua"]
@@ -9,6 +9,18 @@
 [ext_resource type="Texture2D" uid="uid://bryh3jokmhjjo" path="res://assets/GUI/settings.PNG" id="4_q0spk"]
 [ext_resource type="Texture2D" uid="uid://cxd7vjum6hs4k" path="res://assets/GUI/plain_button_hover.PNG" id="5_ar0vv"]
 [ext_resource type="Texture2D" uid="uid://byo7b6732k78g" path="res://assets/GUI/settings_hover.PNG" id="7_euexl"]
+[ext_resource type="Texture2D" path="res://assets/GUI/info.PNG" id="info"]
+[ext_resource type="Texture2D" path="res://assets/GUI/info_hover.PNG" id="info_hover"]
+[ext_resource type="AudioStream" path="res://assets/Audio/sword_throw.wav" id="throw"]
+[ext_resource type="AudioStream" path="res://assets/Audio/sword_land.wav" id="land"]
+
+[sub_resource type="AtlasTexture" id="button"]
+atlas = ExtResource("4_pq4te")
+region = Rect2(20, 90, 280, 130)
+
+[sub_resource type="AtlasTexture" id="button_hover"]
+atlas = ExtResource("5_ar0vv")
+region = Rect2(20, 90, 280, 130)
 
 [node name="Control" type="Control"]
 texture_filter = 1
@@ -21,96 +33,96 @@ grow_vertical = 2
 script = ExtResource("1_tj4gb")
 
 [node name="bg" parent="." instance=ExtResource("2_paaua")]
-position = Vector2(641.448, 363.124)
-scale = Vector2(1.18806, 1.0191)
+position = Vector2(640, 360)
+scale = Vector2(4, 4)
 
 [node name="TextureRect" type="TextureRect" parent="."]
 texture_filter = 1
 layout_mode = 0
-offset_left = -12.0
-offset_top = -49.0
-offset_right = 1268.0
-offset_bottom = 371.0
+offset_left = 328.0
+offset_top = 28.0
+offset_right = 948.0
+offset_bottom = 224.0
 texture = ExtResource("3_aqmrr")
 
 [node name="Button" type="TextureButton" parent="."]
 layout_mode = 0
-offset_left = 467.0
-offset_top = 161.0
-offset_right = 787.0
-offset_bottom = 481.0
-scale = Vector2(1.1612, 0.704254)
-texture_normal = ExtResource("4_pq4te")
-texture_hover = ExtResource("5_ar0vv")
+offset_left = 472.0
+offset_top = 272.0
+offset_right = 752.0
+offset_bottom = 402.0
+scale = Vector2(1.2, 0.8)
+texture_normal = SubResource("button")
+texture_hover = SubResource("button_hover")
 
 [node name="label" type="Label" parent="Button"]
 texture_filter = 1
 layout_mode = 0
-offset_left = 63.727
-offset_top = 112.175
-offset_right = 170.727
-offset_bottom = 141.175
-scale = Vector2(1.84793, 3.01793)
-theme_override_colors/font_color = Color(0.913725, 0.913725, 0.913725, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 336.0
+offset_bottom = 104.0
+scale = Vector2(0.833333, 1.25)
+theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
+theme_override_colors/font_shadow_color = Color(0.11, 0.05, 0.16, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
+theme_override_constants/outline_size = 8
 theme_override_fonts/font = ExtResource("3_6f6s4")
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 42
 text = "PLAY"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Button2" type="TextureButton" parent="."]
 layout_mode = 0
-offset_left = 467.0
-offset_top = 306.0
-offset_right = 787.0
-offset_bottom = 626.0
-scale = Vector2(1.16722, 0.760059)
-texture_normal = ExtResource("4_pq4te")
-texture_hover = ExtResource("5_ar0vv")
+offset_left = 472.0
+offset_top = 408.0
+offset_right = 752.0
+offset_bottom = 538.0
+scale = Vector2(1.2, 0.8)
+texture_normal = SubResource("button")
+texture_hover = SubResource("button_hover")
 
 [node name="label2" type="Label" parent="Button2"]
 texture_filter = 1
 layout_mode = 0
-offset_left = 16.278
-offset_top = 111.833
-offset_right = 173.278
-offset_bottom = 140.833
-scale = Vector2(1.84793, 3.01793)
-theme_override_colors/font_color = Color(0.913725, 0.913725, 0.913725, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 336.0
+offset_bottom = 104.0
+scale = Vector2(0.833333, 1.25)
+theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
+theme_override_constants/outline_size = 8
 theme_override_fonts/font = ExtResource("3_6f6s4")
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 42
 text = "CREDITS"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Button3" type="TextureButton" parent="."]
+[node name="Button3" type="TextureButton" parent="." groups=["desktop_only"]]
 layout_mode = 0
-offset_left = 466.0
-offset_top = 463.0
-offset_right = 786.0
-offset_bottom = 783.0
-scale = Vector2(1.18782, 0.744396)
-texture_normal = ExtResource("4_pq4te")
-texture_hover = ExtResource("5_ar0vv")
+offset_left = 472.0
+offset_top = 544.0
+offset_right = 752.0
+offset_bottom = 674.0
+scale = Vector2(1.2, 0.8)
+texture_normal = SubResource("button")
+texture_hover = SubResource("button_hover")
 
 [node name="label3" type="Label" parent="Button3"]
 texture_filter = 1
 layout_mode = 0
-offset_left = 63.983
-offset_top = 112.843
-offset_right = 170.983
-offset_bottom = 141.843
-scale = Vector2(1.84793, 3.01793)
-theme_override_colors/font_color = Color(0.913725, 0.913725, 0.913725, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 336.0
+offset_bottom = 104.0
+scale = Vector2(0.833333, 1.25)
+theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.16, 1)
+theme_override_constants/outline_size = 8
 theme_override_fonts/font = ExtResource("3_6f6s4")
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 42
 text = "QUIT"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -134,9 +146,53 @@ scale = Vector2(0.265134, 0.265134)
 texture_normal = ExtResource("4_q0spk")
 texture_hover = ExtResource("7_euexl")
 
-[connection signal="button_down" from="Button" to="." method="_on_button_button_down"]
+[node name="info" type="TextureButton" parent="."]
+layout_mode = 0
+offset_left = 133.0
+offset_top = 604.0
+offset_right = 453.0
+offset_bottom = 924.0
+scale = Vector2(0.265134, 0.265134)
+texture_normal = ExtResource("info")
+texture_hover = ExtResource("info_hover")
+
+[node name="sword_throw" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("throw")
+bus = &"Sfx"
+
+[node name="sword_land" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("land")
+bus = &"Sfx"
+
+[node name="start_screen" type="ColorRect" parent="."]
+visible = false
+z_index = 10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.09, 0.05, 0.14, 1)
+
+[node name="Label" type="Label" parent="start_screen"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
+theme_override_fonts/font = ExtResource("3_6f6s4")
+theme_override_font_sizes/font_size = 48
+text = "Click to start"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [connection signal="pressed" from="Button" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="Button2" to="." method="_on_button_2_pressed"]
 [connection signal="pressed" from="Button3" to="." method="_on_button_3_pressed"]
 [connection signal="timeout" from="button delay" to="." method="_on_button_delay_timeout"]
+[connection signal="pressed" from="info" to="." method="_on_info_pressed"]
 [connection signal="pressed" from="settings" to="." method="_on_settings_pressed"]

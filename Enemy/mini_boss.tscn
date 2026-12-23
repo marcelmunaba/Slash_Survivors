@@ -1,15 +1,186 @@
-[gd_scene load_steps=44 format=3 uid="uid://d02htprg20v78"]
+[gd_scene load_steps=86 format=3 uid="uid://d02htprg20v78"]
 
 [ext_resource type="Script" path="res://Enemy/mini_boss.gd" id="1_15nvh"]
 [ext_resource type="Texture2D" uid="uid://dnrr1prh0aahe" path="res://assets/Enemy/mini_boss_front.PNG" id="1_lu6na"]
 [ext_resource type="Texture2D" uid="uid://bu130eog00bsc" path="res://assets/Enemy/mini_boss_back.PNG" id="2_3csv1"]
 [ext_resource type="Texture2D" uid="uid://da0ecc2w0mc14" path="res://assets/icons/healthbar_red.PNG" id="3_r8ljw"]
 [ext_resource type="Texture2D" uid="uid://dl3fqnmjdh2qu" path="res://assets/Enemy/mini_boss_side.PNG" id="4_yyo82"]
-[ext_resource type="Texture2D" uid="uid://b2s76ipg0jqbx" path="res://assets/Enemy/mini_boss_back_dead.PNG" id="5_7op3u"]
 [ext_resource type="AudioStream" uid="uid://dr3dkiytgvo4y" path="res://assets/Audio/slash1-94367.mp3" id="5_xdbhk"]
-[ext_resource type="Texture2D" uid="uid://sn2qk61jomqm" path="res://assets/Enemy/mini_boss_front_dead.PNG" id="6_qkct5"]
 [ext_resource type="Texture2D" uid="uid://dr16233wyq63f" path="res://assets/icons/healthbar_filled.PNG" id="7_0ipxf"]
-[ext_resource type="Texture2D" uid="uid://cwan88y4qoa88" path="res://assets/Enemy/mini_boss_side_dead.PNG" id="7_wiuwm"]
+[ext_resource type="Texture2D" path="res://assets/Enemy/mini_boss_side_windup.png" id="windup_side"]
+[ext_resource type="Texture2D" path="res://assets/Enemy/mini_boss_front_windup.png" id="windup_front"]
+[ext_resource type="Texture2D" path="res://assets/Enemy/mini_boss_back_windup.png" id="windup_back"]
+[ext_resource type="Texture2D" path="res://assets/Enemy/mini_boss_side_death.png" id="death_side"]
+[ext_resource type="Texture2D" path="res://assets/Enemy/mini_boss_front_death.png" id="death_front"]
+[ext_resource type="Texture2D" path="res://assets/Enemy/mini_boss_back_death.png" id="death_back"]
+
+[sub_resource type="AtlasTexture" id="death_side_0"]
+atlas = ExtResource("death_side")
+region = Rect2(0, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_side_1"]
+atlas = ExtResource("death_side")
+region = Rect2(96, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_side_2"]
+atlas = ExtResource("death_side")
+region = Rect2(192, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_side_3"]
+atlas = ExtResource("death_side")
+region = Rect2(288, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_side_4"]
+atlas = ExtResource("death_side")
+region = Rect2(384, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_side_5"]
+atlas = ExtResource("death_side")
+region = Rect2(480, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_side_6"]
+atlas = ExtResource("death_side")
+region = Rect2(576, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_side_7"]
+atlas = ExtResource("death_side")
+region = Rect2(672, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_side_8"]
+atlas = ExtResource("death_side")
+region = Rect2(768, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_side_9"]
+atlas = ExtResource("death_side")
+region = Rect2(864, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_front_0"]
+atlas = ExtResource("death_front")
+region = Rect2(0, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_front_1"]
+atlas = ExtResource("death_front")
+region = Rect2(96, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_front_2"]
+atlas = ExtResource("death_front")
+region = Rect2(192, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_front_3"]
+atlas = ExtResource("death_front")
+region = Rect2(288, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_front_4"]
+atlas = ExtResource("death_front")
+region = Rect2(384, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_front_5"]
+atlas = ExtResource("death_front")
+region = Rect2(480, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_front_6"]
+atlas = ExtResource("death_front")
+region = Rect2(576, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_front_7"]
+atlas = ExtResource("death_front")
+region = Rect2(672, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_front_8"]
+atlas = ExtResource("death_front")
+region = Rect2(768, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_front_9"]
+atlas = ExtResource("death_front")
+region = Rect2(864, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_back_0"]
+atlas = ExtResource("death_back")
+region = Rect2(0, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_back_1"]
+atlas = ExtResource("death_back")
+region = Rect2(96, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_back_2"]
+atlas = ExtResource("death_back")
+region = Rect2(192, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_back_3"]
+atlas = ExtResource("death_back")
+region = Rect2(288, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_back_4"]
+atlas = ExtResource("death_back")
+region = Rect2(384, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_back_5"]
+atlas = ExtResource("death_back")
+region = Rect2(480, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_back_6"]
+atlas = ExtResource("death_back")
+region = Rect2(576, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_back_7"]
+atlas = ExtResource("death_back")
+region = Rect2(672, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_back_8"]
+atlas = ExtResource("death_back")
+region = Rect2(768, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="death_back_9"]
+atlas = ExtResource("death_back")
+region = Rect2(864, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="windup_side_0"]
+atlas = ExtResource("windup_side")
+region = Rect2(0, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_side_1"]
+atlas = ExtResource("windup_side")
+region = Rect2(640, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_side_2"]
+atlas = ExtResource("windup_side")
+region = Rect2(1280, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_side_3"]
+atlas = ExtResource("windup_side")
+region = Rect2(1920, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_front_0"]
+atlas = ExtResource("windup_front")
+region = Rect2(0, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_front_1"]
+atlas = ExtResource("windup_front")
+region = Rect2(640, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_front_2"]
+atlas = ExtResource("windup_front")
+region = Rect2(1280, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_front_3"]
+atlas = ExtResource("windup_front")
+region = Rect2(1920, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_back_0"]
+atlas = ExtResource("windup_back")
+region = Rect2(0, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_back_1"]
+atlas = ExtResource("windup_back")
+region = Rect2(640, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_back_2"]
+atlas = ExtResource("windup_back")
+region = Rect2(1280, 0, 640, 640)
+
+[sub_resource type="AtlasTexture" id="windup_back_3"]
+atlas = ExtResource("windup_back")
+region = Rect2(1920, 0, 640, 640)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_63ki2"]
 atlas = ExtResource("2_3csv1")
@@ -46,18 +217,6 @@ region = Rect2(480, 0, 480, 480)
 [sub_resource type="AtlasTexture" id="AtlasTexture_lmaqt"]
 atlas = ExtResource("4_yyo82")
 region = Rect2(960, 0, 480, 480)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_v706i"]
-atlas = ExtResource("2_3csv1")
-region = Rect2(0, 0, 480, 480)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_xvt0r"]
-atlas = ExtResource("1_lu6na")
-region = Rect2(0, 0, 480, 480)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_fdd7p"]
-atlas = ExtResource("4_yyo82")
-region = Rect2(0, 0, 480, 480)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_bjnn1"]
 atlas = ExtResource("2_3csv1")
@@ -135,6 +294,57 @@ region = Rect2(1440, 0, 480, 480)
 animations = [{
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("windup_side_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("windup_side_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("windup_side_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("windup_side_3")
+}],
+"loop": false,
+"name": &"windup_side",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("windup_front_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("windup_front_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("windup_front_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("windup_front_3")
+}],
+"loop": false,
+"name": &"windup_front",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("windup_back_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("windup_back_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("windup_back_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("windup_back_3")
+}],
+"loop": false,
+"name": &"windup_back",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_63ki2")
 }, {
 "duration": 1.0,
@@ -149,10 +359,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_pdyhx")
+"texture": SubResource("AtlasTexture_hymxw")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_hymxw")
+"texture": SubResource("AtlasTexture_pdyhx")
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_1762n")
@@ -177,36 +387,108 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("5_7op3u")
+"texture": SubResource("death_back_0")
+}, {
+"duration": 1.4,
+"texture": SubResource("death_back_1")
+}, {
+"duration": 1.2,
+"texture": SubResource("death_back_2")
+}, {
+"duration": 3.0,
+"texture": SubResource("death_back_3")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_v706i")
+"texture": SubResource("death_back_4")
+}, {
+"duration": 1.2,
+"texture": SubResource("death_back_5")
+}, {
+"duration": 2.5,
+"texture": SubResource("death_back_6")
+}, {
+"duration": 1.2,
+"texture": SubResource("death_back_7")
+}, {
+"duration": 1.2,
+"texture": SubResource("death_back_8")
+}, {
+"duration": 1.2,
+"texture": SubResource("death_back_9")
 }],
-"loop": true,
+"loop": false,
 "name": &"dead_back",
-"speed": 5.0
+"speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("6_qkct5")
+"texture": SubResource("death_front_0")
+}, {
+"duration": 1.4,
+"texture": SubResource("death_front_1")
+}, {
+"duration": 1.2,
+"texture": SubResource("death_front_2")
+}, {
+"duration": 3.0,
+"texture": SubResource("death_front_3")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_xvt0r")
+"texture": SubResource("death_front_4")
+}, {
+"duration": 1.2,
+"texture": SubResource("death_front_5")
+}, {
+"duration": 2.5,
+"texture": SubResource("death_front_6")
+}, {
+"duration": 1.2,
+"texture": SubResource("death_front_7")
+}, {
+"duration": 1.2,
+"texture": SubResource("death_front_8")
+}, {
+"duration": 1.2,
+"texture": SubResource("death_front_9")
 }],
-"loop": true,
+"loop": false,
 "name": &"dead_front",
-"speed": 5.0
+"speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("7_wiuwm")
+"texture": SubResource("death_side_0")
+}, {
+"duration": 1.4,
+"texture": SubResource("death_side_1")
+}, {
+"duration": 1.2,
+"texture": SubResource("death_side_2")
+}, {
+"duration": 3.0,
+"texture": SubResource("death_side_3")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_fdd7p")
+"texture": SubResource("death_side_4")
+}, {
+"duration": 1.2,
+"texture": SubResource("death_side_5")
+}, {
+"duration": 2.5,
+"texture": SubResource("death_side_6")
+}, {
+"duration": 1.2,
+"texture": SubResource("death_side_7")
+}, {
+"duration": 1.2,
+"texture": SubResource("death_side_8")
+}, {
+"duration": 1.2,
+"texture": SubResource("death_side_9")
 }],
-"loop": true,
+"loop": false,
 "name": &"dead_side",
-"speed": 5.0
+"speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -303,6 +585,8 @@ radius = 161.154
 scale = Vector2(0.379332, 0.379332)
 collision_layer = 64
 collision_mask = 39
+motion_mode = 1
+wall_min_slide_angle = 0.0
 script = ExtResource("1_15nvh")
 
 [node name="health_bar" type="TextureProgressBar" parent="."]
@@ -348,12 +632,7 @@ bus = &"Sfx"
 wait_time = 1.5
 one_shot = true
 
-[node name="damage_rate" type="Timer" parent="."]
-wait_time = 1.1
-one_shot = true
-
-[connection signal="body_entered" from="attacking_area" to="." method="_on_attacking_area_body_entered"]
-[connection signal="body_exited" from="attacking_area" to="." method="_on_attacking_area_body_exited"]
+[connection signal="body_entered" from="attacking_area" to="." method="_on_reach_body_entered"]
+[connection signal="body_exited" from="attacking_area" to="." method="_on_reach_body_exited"]
 [connection signal="timeout" from="attack_timer" to="." method="_on_attack_timer_timeout"]
 [connection signal="timeout" from="death_timer" to="." method="_on_death_timer_timeout"]
-[connection signal="timeout" from="damage_rate" to="." method="_on_damage_rate_timeout"]

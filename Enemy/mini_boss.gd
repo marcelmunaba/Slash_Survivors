@@ -1,98 +1,41 @@
-extends CharacterBody2D
+extends MeleeEnemy
 
-var speed = 100
-var BOSS_SPEED = 100
-var health = 150
-var player_chase = false
-@onready var player = $"../Player"
-var damage = 20
-var dead = false
-var direction #0 = side, 1 = back, 2 = front
+const DEATH_SCALE = 10 #the death sheets have one pixel per art pixel, the others ten
+const SPREAD = 0.4 #a hit does up to 40% more or less than damage
 
-func _ready():
+func _init() -> void:
+	speed = 45
+	health = 150
+	damage = 15
+	points = 50
+	kill_energy = 20
+	weight = 2.0
+	head = 58.0
+
+func _ready() -> void:
+	swing.windup = 0.8
+	swing.recover = 0.7
+	swing.windup_art = true
+	swing.strike_frame = 1
+	swing.rest_frame = 0
+	swing.struck.connect($AudioStreamPlayer2D.play)
+	super()
+	$health_bar.max_value = health
 	$health_bar.value = health
-	
-func _physics_process(_delta):
-	if !player_chase and !dead:
-		$AnimatedSprite2D.speed_scale = 1
-		if $damage_rate.time_left > 0:
-			$damage_rate.stop()
-		position += ((player.position - position)/speed).normalized()
-		if (player.position.x - position.x) < 0 and (absf(player.position.y - position.y) < 70):
-			$AnimatedSprite2D.flip_h = false
-			direction = 0
-			$AnimatedSprite2D.play("walk_side")
-		elif (player.position.x - position.x) >= 0 and (absf(player.position.y - position.y) < 70):
-			$AnimatedSprite2D.flip_h = true
-			direction = 0
-			$AnimatedSprite2D.play("walk_side")
-		elif (player.position.y - position.y) < 0:
-			$AnimatedSprite2D.flip_h = false
-			direction = 1
-			$AnimatedSprite2D.play("walk_back")
-		else:
-			$AnimatedSprite2D.flip_h = false
-			direction = 2
-			$AnimatedSprite2D.play("walk_front")
-	else:
-		if $damage_rate.time_left == 0:
-			$damage_rate.start()
 
-func _process(_delta):
-	if dead and $death_timer.time_left == 0:
-		match direction:
-			0:
-				$AnimatedSprite2D.play("dead_side")
-			1:
-				$AnimatedSprite2D.play("dead_back")
-			2:
-				$AnimatedSprite2D.play("dead_front")
-		$death_timer.start() 
-		$attack_timer.stop()
-		$damage_rate.stop()
-		$CollisionShape2D.disabled = true
-		speed = 0
-	velocity = Vector2.ZERO
-	velocity = velocity.normalized() * speed
-	move_and_slide()
-	
-func take_damage(damage):
-	health -= damage
+func take_damage(amount: int) -> void:
+	super(amount)
 	$health_bar.value = health
-	if health <= 0:
-		dead = true
-	
-func _on_attacking_area_body_entered(body):
-	player = body
-	$attack_timer.start()
-	speed = 1
 
-func _on_attacking_area_body_exited(body):
-	player = body
-	player_chase = false
-	$attack_timer.stop()
-	$damage_rate.stop()
-	speed = BOSS_SPEED
+#drops his sword, falls over and burns away. The animation is as long as death_timer
+func play_death() -> void:
+	#keeps looking the way he walked or attacked: the animations are named like walk_side
+	var view: String = sprite.animation.get_slice("_", 1)
+	$health_bar.visible = false
+	sprite.scale *= DEATH_SCALE
+	sprite.texture_filter = TEXTURE_FILTER_NEAREST
+	sprite.speed_scale = 1
+	sprite.play("dead_" + view)
 
-func _on_attack_timer_timeout():
-	player_chase = true
-
-func _on_death_timer_timeout():
-	Global.score += 50
-	Global.energy += 10
-	print(Global.score)
-	queue_free()
-
-func _on_damage_rate_timeout():
-	if !dead:
-		$AnimatedSprite2D.speed_scale = 0.7
-		if (player.position.y - position.y > 0) and (absf(player.position.x - position.x) < 30):
-			$AnimatedSprite2D.play("attack_front")
-		elif (player.position.y - position.y <= 0) and (absf(player.position.x - position.x) < 30):
-			$AnimatedSprite2D.play("attack_back")
-		elif (absf(player.position.x - position.x)) >= 30:
-			$AnimatedSprite2D.play("attack_side")
-		$AudioStreamPlayer2D.play()
-		randomize()
-		damage = randi_range(10, 30)
-		player.take_damage(damage)
+func _on_swing_landed() -> void:
+	player.take_damage(roundi(damage * randf_range(1 - SPREAD, 1 + SPREAD)))
