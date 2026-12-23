@@ -51,6 +51,9 @@ const CLEAVE_HANDS = {
 		Vector3(27, 15.5, 335), Vector3(28.5, 19.5, 370),
 	],
 }
+#the shockwave, seen from the front
+const THRUST_UP = Vector3(5, 9, 90)
+const THRUST_DOWN = Vector3(15.5, 23, 90)
 const SWORD_ANGLE = 130 #degrees from where the sword art points to the right
 
 #end time in seconds of each pose

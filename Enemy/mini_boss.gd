@@ -9,6 +9,8 @@ func _init() -> void:
 	damage = 15
 	points = 50
 	kill_energy = 20
+	weight = 2.0
+	head = 58.0
 
 func _ready() -> void:
 	swing.windup = 0.8

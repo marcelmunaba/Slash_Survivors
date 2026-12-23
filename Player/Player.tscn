@@ -1,4 +1,4 @@
-[gd_scene load_steps=110 format=3 uid="uid://dyys81ow8472u"]
+[gd_scene load_steps=111 format=3 uid="uid://dyys81ow8472u"]
 
 [ext_resource type="Script" path="res://Player/Player.gd" id="1_3moqp"]
 [ext_resource type="Script" path="res://Player/hero.gd" id="hero"]
@@ -17,6 +17,7 @@
 [ext_resource type="AudioStream" uid="uid://dtar3opljo5b3" path="res://assets/Audio/bloody-blade-103593.mp3" id="23_wq0q6"]
 [ext_resource type="PackedScene" path="res://Player/cleave.tscn" id="cleave"]
 [ext_resource type="PackedScene" path="res://Player/dash.tscn" id="dash"]
+[ext_resource type="PackedScene" path="res://Player/shockwave.tscn" id="shockwave"]
 [ext_resource type="Script" path="res://Player/dash_wind.gd" id="dash_wind"]
 [ext_resource type="Script" path="res://Player/cleave_aura.gd" id="cleave_aura"]
 [ext_resource type="Texture2D" path="res://assets/Player/player_cleave_sheet.png" id="cleave_sheet"]
@@ -873,6 +874,8 @@ vertical_alignment = 1
 [node name="cleave" parent="." instance=ExtResource("cleave")]
 
 [node name="dash" parent="." instance=ExtResource("dash")]
+
+[node name="shockwave" parent="." instance=ExtResource("shockwave")]
 
 [connection signal="body_entered" from="swordd" to="." method="_on_swordd_body_entered"]
 [connection signal="timeout" from="swordd/hitbox_timer" to="." method="_on_hitbox_timer_timeout"]

@@ -81,6 +81,18 @@ offset_bottom = 100.0
 framed = false
 skill_name = "dash"
 
+[node name="Shockwave" type="TouchScreenButton" parent="Base"]
+position = Vector2(-10, -225)
+texture_normal = ExtResource("2_6057d")
+texture_pressed = ExtResource("4_qkpfh")
+action = "shockwave"
+
+[node name="icon" parent="Base/Shockwave" instance=ExtResource("skill_icon")]
+offset_right = 100.0
+offset_bottom = 100.0
+framed = false
+skill_name = "shockwave"
+
 [node name="Cleave" type="Control" parent="Base"]
 layout_mode = 0
 offset_left = -120.0

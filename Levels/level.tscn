@@ -1915,6 +1915,14 @@ offset_bottom = 174.0
 skill_name = "dash"
 key = "E"
 
+[node name="shockwave_icon" parent="CanvasLayer" instance=ExtResource("skill_icon")]
+offset_left = 344.0
+offset_top = 102.0
+offset_right = 416.0
+offset_bottom = 174.0
+skill_name = "shockwave"
+key = "R"
+
 [node name="poweruplabel1" type="Label" parent="CanvasLayer"]
 offset_left = 632.0
 offset_top = 14.0

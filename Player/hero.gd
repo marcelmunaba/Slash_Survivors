@@ -105,6 +105,19 @@ func show_cleave(index: int) -> void:
 	#behind him at the hip, in front of him while it slashes
 	grip.z_index = 1 if index > 2 and view != "back" else 0
 
+func stop_swing() -> void:
+	swing_time = -1.0
+	arc.visible = false
+
+#the shockwave: the sword high over him with the tip down, then in the ground before him
+func show_thrust(in_ground: bool) -> void:
+	face(Vector2.DOWN)
+	show_frame("cleave_front" if in_ground else "attack_front_slash", 1 if in_ground else 0)
+	put_grip(HeroPoses.THRUST_DOWN if in_ground else HeroPoses.THRUST_UP, false)
+	grip.rotation_degrees = 90 + HeroPoses.SWORD_ANGLE
+	sword.scale.x = absf(sword.scale.x)
+	grip.z_index = 1
+
 #start and end direction of the backhand slash, in radians
 func cleave_sweep() -> Vector2:
 	var hands: Array = HeroPoses.CLEAVE_HANDS[view]

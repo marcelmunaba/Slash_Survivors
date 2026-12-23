@@ -42,7 +42,7 @@ func start_level() -> void:
 			thing.free()
 
 func end_level() -> void:
-	for action in ["ui_left", "ui_right", "ui_up", "ui_down", "sprint", "attack", "cleave", "dash"]:
+	for action in ["ui_left", "ui_right", "ui_up", "ui_down", "sprint", "attack", "cleave", "dash", "shockwave"]:
 		Input.action_release(action)
 	Engine.time_scale = 1
 	Global.touch_mode = false
@@ -561,7 +561,7 @@ func test_map_message_waits_for_the_warning() -> void:
 
 func test_pointer_stays_clear_of_the_hud() -> void:
 	var hud: Node = level.get_node("CanvasLayer")
-	for thing: String in ["stats_panel", "score_panel", "cleave_icon", "dash_icon", "event_announce"]:
+	for thing: String in ["stats_panel", "score_panel", "cleave_icon", "dash_icon", "shockwave_icon", "event_announce"]:
 		check(EdgePointer.FREE.intersects(hud.get_node(thing).get_rect()), false, "pointer over " + thing)
 
 func test_low_health_turns_the_edges_red() -> void:
@@ -856,6 +856,82 @@ func test_dash_stops_at_walls() -> void:
 		await get_tree().process_frame
 	check(player.position.x < 780, true, "in front of the wall")
 
+func test_shockwave_is_locked_at_first() -> void:
+	spawner.stop()
+	await press("shockwave")
+	check(player.shockwave.active(), false, "shockwave")
+	check(Global.energy, 100, "energy")
+	check(player.get_node("cleave_note").text, "LOCKED", "note")
+	check(Upgrades.describe("shockwave").size(), 2, "only a text for the first one")
+	for cooldown: float in [20.0, 16.0, 12.0, 8.0]:
+		Upgrades.take("shockwave")
+		check(Upgrades.shockwave_cooldown(Upgrades.count("shockwave")), cooldown, "cooldown")
+	check(player.shockwave.locked(), false, "locked after the upgrade")
+
+func test_shockwave_throws_back_and_stuns() -> void:
+	spawner.stop()
+	Upgrades.take("shockwave")
+	player.position = Vector2(600, 480)
+	var enemies: Array = [add_enemy(SOLDIER, Vector2(-60, 0)), add_enemy(ARCHER, Vector2(80, 0)),
+		add_enemy(MINI_BOSS, Vector2(0, 100)), add_enemy(SOLDIER, Vector2(300, 0))]
+	await frames(3)
+	var before: Array = enemies.map(func(enemy: Enemy) -> Vector2: return enemy.position)
+	var health: Array = enemies.map(func(enemy: Enemy) -> int: return enemy.health)
+	await press("shockwave")
+	check(player.shockwave.active(), true, "shockwave")
+	check(Global.energy, 75, "energy")
+	check(player.shockwave.charging(), true, "charging")
+	while player.shockwave.charging():
+		check(enemies[0].stunned > 0, false, "stunned before the thrust")
+		await get_tree().process_frame
+	check(player.hero.sword.modulate, Color.WHITE, "sword after charging")
+	before = enemies.map(func(enemy: Enemy) -> Vector2: return enemy.position)
+	Global.health = 100
+	await frames(37)
+	var pushed: Array = []
+	for i in 4:
+		pushed.append(enemies[i].position.distance_to(before[i]))
+		check(enemies[i].health, health[i], "health of enemy %d" % i)
+		check(enemies[i].stunned > 0, i < 3, "enemy %d stunned" % i)
+	check(pushed[0] > 60, true, "soldier thrown back, %s" % pushed[0])
+	check(pushed[1] > 60, true, "archer thrown back, %s" % pushed[1])
+	check(pushed[2] > 20 and pushed[2] < pushed[0], true, "the commander is heavier, %s" % pushed[2])
+	var places: Array = enemies.map(func(enemy: Enemy) -> Vector2: return enemy.position)
+	await frames(25)
+	check_near(enemies[0].position.distance_to(places[0]), 0, 1, "stunned soldier stays")
+	check(Global.health, 100, "health of the player")
+	await frames(60)
+	check(enemies[0].stunned > 0, false, "stunned after 1.5 seconds")
+	check(enemies[0].position.distance_to(player.position) < places[0].distance_to(player.position) - 5, true, "comes back")
+	await press("shockwave")
+	check(player.shockwave.active(), false, "during the cooldown")
+
+func test_shockwave_charge_makes_him_slow() -> void:
+	spawner.stop()
+	player.position = Vector2(500, 450)
+	var start: float = player.position.x
+	player.shockwave.start()
+	Input.action_press("ui_right")
+	while player.shockwave.charging():
+		await get_tree().process_frame
+	var charged: float = player.position.x
+	check_near(charged - start, Global.speed * 0.5 * Shockwave.WINDUP, 8, "way while charging")
+	await frames(10)
+	Input.action_release("ui_right")
+	check_near(player.position.x, charged, 3, "stands with the sword in the ground")
+
+func test_stun_stops_attacks() -> void:
+	spawner.stop()
+	var soldier: Enemy = add_enemy(SOLDIER, Vector2(-30, 10))
+	while not soldier.attacking():
+		await get_tree().physics_frame
+	soldier.stun(1.5, Vector2.ZERO)
+	check(soldier.attacking(), false, "attack")
+	await frames(80)
+	check(Global.health, 100, "health while he is stunned")
+	await frames(80)
+	check(Global.health, 96, "he attacks again afterwards")
+
 func test_dash_snippet_stays_in_the_picture() -> void:
 	var snippet: HeroSnippet = HeroSnippet.new()
 	snippet.move = "dash"
@@ -873,6 +949,7 @@ func test_dash_snippet_stays_in_the_picture() -> void:
 func test_dash_touch_button() -> void:
 	level._on_touch_toggled(true)
 	check(level.touch_controls[1].get_node("Base/Dash").action, "dash", "action of the button")
+	check(level.touch_controls[1].get_node("Base/Shockwave").action, "shockwave", "action of the shockwave button")
 
 func test_cleave_with_the_touch_pad() -> void:
 	level.get_node("CanvasLayer/pause_menu/enable_touch/Touch").button_pressed = true

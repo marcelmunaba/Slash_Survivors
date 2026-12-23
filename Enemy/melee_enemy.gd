@@ -16,6 +16,9 @@ func attacking() -> bool:
 func attack() -> void:
 	swing.start(player)
 
+func stop_attack() -> void:
+	swing.stop()
+
 func die() -> void:
 	swing.stop()
 	super()

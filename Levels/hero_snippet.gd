@@ -3,10 +3,10 @@ extends Node2D
 #The real hero, showing one of his moves over and over on the information page
 
 const PLAYER = preload("res://Player/Player.tscn")
-const PAUSE = {"attack": 0.6, "cleave": 1.6, "dash": 1.0} #seconds between two times
+const PAUSE = {"attack": 0.6, "cleave": 1.6, "dash": 1.0, "shockwave": 1.4} #seconds between two times
 const DASH_SHARE = 0.5 #of the real distance, to stay in the picture
 
-var move: String = "attack" #attack, sprint, cleave or dash
+var move: String = "attack" #attack, sprint, cleave, dash or shockwave
 var wait: float = 0.3
 var player: Player
 var hero: Hero
@@ -20,6 +20,8 @@ func _ready() -> void:
 	hero = player.hero
 	cleave = player.cleave
 	player.dash.get_node("whoosh").stream = null
+	player.shockwave.get_node("boom").stream = null
+	player.shockwave.top_level = false #or it would not be in the picture
 	for sound: AudioStreamPlayer in cleave.find_children("*", "AudioStreamPlayer"):
 		sound.stream = null
 	for part: Node in [hero, cleave.get_node("effect"), cleave.aura, player.get_node("dust_layer/dust"),
@@ -43,6 +45,8 @@ func _process(delta: float) -> void:
 			play_cleave(delta)
 		"dash":
 			play_dash(delta)
+		"shockwave":
+			play_shockwave(delta)
 
 func waited(delta: float) -> bool:
 	wait -= delta
@@ -87,3 +91,14 @@ func play_dash(delta: float) -> void:
 		dash.start(side)
 	else:
 		hero.move(Vector2.ZERO)
+
+#the same steps as in shockwave.gd
+func play_shockwave(delta: float) -> void:
+	var wave: Shockwave = player.shockwave
+	wave.advance(delta)
+	if wave.active():
+		hero.show_thrust(wave.in_ground())
+		return
+	hero.move(Vector2.ZERO)
+	if wave.time < 0 and waited(delta):
+		wave.start()

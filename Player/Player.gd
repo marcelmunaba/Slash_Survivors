@@ -1,7 +1,7 @@
 class_name Player
 extends CharacterBody2D
 #Moves the player, attacks with the sword and takes damage.
-#How he looks is in hero.gd, the skill moves in cleave.gd and dash.gd
+#How he looks is in hero.gd, the skill moves in cleave.gd, dash.gd and shockwave.gd
 
 const ATTACK_DELAY = 0.3 #shortest time between two attacks, in seconds. Longer than a swing (hitbox_timer)
 const ATTACK_COST = 5 #energy
@@ -22,6 +22,7 @@ var dead: bool = false
 @onready var hero: Hero = $hero
 @onready var cleave: Cleave = $cleave
 @onready var dash: Dash = $dash
+@onready var shockwave: Shockwave = $shockwave
 @onready var hitboxes: Array[CollisionShape2D] = [$swordd/sword_hitbox_side_left,
 	$swordd/sword_hitbox_side_right, $swordd/sword_hitbox_up, $swordd/sword_hitbox_down]
 
@@ -47,10 +48,12 @@ func wants_attack(delta: float) -> bool:
 		attack_queued = EARLY_PRESS
 		aim_at_mouse = Input.is_action_just_pressed("mouse left click") and not Global.touch_mode
 	Input.action_release("attack") #so that a click also counts while space is held
-	return attack_queued > 0 and attack_wait <= 0 and not cleave.busy() and not dash.active()
+	return attack_queued > 0 and attack_wait <= 0 and not cleave.busy() and not dash.active() and not shockwave.active()
 
 #he keeps facing the way he swings until the swing is over
 func turn(attacking: bool) -> void:
+	if shockwave.active():
+		return
 	if not hero.swinging() and cleave.leads_player():
 		hero.face_towards(Vector2.from_angle(cleave.rotation))
 	elif not hero.swinging() or attacking:
@@ -94,6 +97,12 @@ func wanted_direction() -> Vector2:
 	return input if input != Vector2.ZERO else hero.facing()
 
 func move(delta: float) -> void:
+	if shockwave.active():
+		velocity = pressed_direction() * Global.speed * 0.5 if shockwave.charging() else Vector2.ZERO
+		$dust_layer/dust.emitting = false
+		move_and_slide()
+		hero.show_thrust(shockwave.in_ground())
+		return
 	if dash.active():
 		velocity = dash.velocity(delta)
 		$dust_layer/dust.emitting = true
@@ -246,6 +255,7 @@ func die() -> void:
 	end_swing()
 	cleave.stop()
 	dash.stop()
+	shockwave.stop()
 	$dust_layer/dust.emitting = false
 	$no_energy_icon.visible = false
 	$powerup_icon.visible = false

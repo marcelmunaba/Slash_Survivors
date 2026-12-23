@@ -7,6 +7,7 @@ const SIDE_HEIGHT = 70.0 #less than this above or below the player: he is seen f
 const FRONT_WIDTH = 30.0 #less than this to the side when he dies: he is seen from the front or back
 const ROUTE_TIME = 0.25 #seconds between two looks for a route
 const CORNER_REACHED = 4.0 #pixels
+const PUSH_TIME = 0.3 #seconds that he slides after a push
 const GUARD_RANGE = 230.0 #a guard attacks when the player is closer
 
 var speed: float = 60.0 #pixels per second
@@ -21,6 +22,11 @@ var route_time: float = randf() * ROUTE_TIME #until the next look. Random, so th
 var looked_from: Vector2 = Vector2.INF #where he was at the last look
 var waiting: bool = false #behind other enemies
 var guarding: bool = false #stands still until the player comes close or hits him
+var stunned: float = 0.0 #seconds left
+var push: Vector2 = Vector2.ZERO #speed after a shockwave, gets slower
+var push_slowdown: float = 0.0
+var weight: float = 1.0 #heavier ones slide less far
+var head: float = 42.0 #how high over the middle of the picture the stars are
 @onready var routes: EnemyRoutes = $"../routes"
 @onready var collision: CollisionShape2D = $CollisionShape2D
 @onready var player: Node2D = $"../Player"
@@ -30,7 +36,11 @@ func _physics_process(delta: float) -> void:
 	if dead:
 		return
 	velocity = Vector2.ZERO
-	if guarding:
+	if stunned > 0:
+		stunned -= delta
+		velocity = push
+		push = push.move_toward(Vector2.ZERO, push_slowdown * delta)
+	elif guarding:
 		sprite.play("idle_front")
 		guarding = position.distance_to(player.position) > GUARD_RANGE
 	elif not attacking():
@@ -45,6 +55,27 @@ func attacking() -> bool:
 	return false
 
 func attack() -> void:
+	pass
+
+#thrown back by way, then he can't do anything until the time is over
+func stun(seconds: float, way: Vector2) -> void:
+	if dead:
+		return
+	if stunned <= 0:
+		var stars: StunStars = StunStars.new()
+		stars.position = sprite.position - Vector2(0, head) / scale
+		add_child(stars)
+	stunned = seconds
+	guarding = false
+	waiting = false
+	push = way / weight * 2 / PUSH_TIME #slows down evenly, so twice as fast at first
+	push_slowdown = push.length() / PUSH_TIME
+	stop_attack()
+	var view: String = sprite.animation.get_slice("_", 1)
+	sprite.play("walk_" + view)
+	sprite.pause()
+
+func stop_attack() -> void:
 	pass
 
 #straight at the player, or along the route if something is in the way
@@ -131,6 +162,7 @@ func step_back() -> void:
 	if dead:
 		return
 	set_physics_process(false)
+	stunned = 0.0
 	var away: Vector2 = position - player.position
 	if absf(away.x) < 40: #to the sides, he lies in the middle
 		away.x = 40.0 if away.x >= 0 else -40.0

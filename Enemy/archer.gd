@@ -27,6 +27,9 @@ func attack() -> void:
 	sprite.play("attack_" + facing)
 	$damage_rate.start()
 
+func stop_attack() -> void:
+	$damage_rate.stop()
+
 func die() -> void:
 	$damage_rate.stop()
 	super()
